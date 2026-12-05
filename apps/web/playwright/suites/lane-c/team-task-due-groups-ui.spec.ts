@@ -183,7 +183,7 @@ test('groups team tasks by due date and keeps the grouping after reload', async 
 		{ id: '19191919-1111-4111-8111-111111111113', title: 'Outline the next brief', dueDate: null }
 	];
 	await serveTeamTasks(page, fixture, tasks);
-	await page.clock.setFixedTime(new Date('2027-01-20T12:00:00.000Z'));
+	await page.clock.setFixedTime(new Date(2027, 0, 20, 12));
 	await signInAndVisit(page, fixture, '/team/tasks', { requireShell: false });
 	const grid = page.getByRole('grid', { name: "Team's tasks", exact: true });
 	const rows = tasks.map(({ id }) => grid.locator(`[data-task-id="${id}"]`));
@@ -196,19 +196,22 @@ test('groups team tasks by due date and keeps the grouping after reload', async 
 	const overdue = grid.getByRole('button', { name: /^Overdue\s*1$/ });
 	const tomorrow = grid.getByRole('button', { name: /^Tomorrow\s*1$/ });
 	const undated = grid.getByRole('button', { name: /^No due date\s*1$/ });
-	await expect(tomorrow).toBeVisible();
-	await expect(undated).toBeVisible();
-	await overdue.click();
-	await expect(overdue).toHaveAttribute('aria-expanded', 'false');
-	await expect(rows[0]).toBeHidden();
-	await expect(rows[1]).toBeVisible();
-	await expect(rows[2]).toBeVisible();
-	await overdue.click();
-	await expect(rows[0]).toBeVisible();
-
+	const assertGroupMembers = async () => {
+		const headers = [overdue, tomorrow, undated];
+		for (const [group, header] of headers.entries()) {
+			await header.click();
+			await expect(header).toHaveAttribute('aria-expanded', 'false');
+			for (const [index, row] of rows.entries()) {
+				if (index === group) await expect(row).toBeHidden();
+				else await expect(row).toBeVisible();
+			}
+			await header.click();
+			await expect(rows[group]).toBeVisible();
+		}
+	};
+	await assertGroupMembers();
 	await page.reload({ waitUntil: 'domcontentloaded' });
-	for (const header of [overdue, tomorrow, undated]) await expect(header).toBeVisible();
-	for (const row of rows) await expect(row).toBeVisible();
+	await assertGroupMembers();
 });
 
 function teamTasksAfterReload(page: Page, teamId: string) {
@@ -326,6 +329,16 @@ test('scrolling the timeline beneath a held task changes its due date', async ({
 	await serveTeamTasks(page, fixture, [target, control]);
 	const writes: Array<{ path: string; body: Record<string, unknown>; status: number }> = [];
 	const taskPath = '/api/tasks/' + target.id;
+	const dispatched: string[] = [];
+	page.on('request', (req) => {
+		const url = new URL(req.url());
+		if (
+			req.method() === 'PUT' &&
+			url.origin === MOCK_ORIGIN &&
+			(url.pathname === taskPath || url.pathname === '/api/tasks/' + control.id)
+		)
+			dispatched.push(url.pathname);
+	});
 	await page.route(
 		(url) =>
 			url.origin === MOCK_ORIGIN && (url.pathname === taskPath || url.pathname === '/api/tasks/' + control.id),
@@ -359,12 +372,13 @@ test('scrolling the timeline beneath a held task changes its due date', async ({
 	try {
 		await page.mouse.wheel(twoDays, 0);
 		await expect.poll(scrollLeft).toBe(initialLeft + twoDays);
-		expect(writes).toEqual([]);
+		expect(dispatched).toEqual([]);
 	} finally {
 		await page.mouse.up();
 	}
 	await expect(bar).toHaveAccessibleName(label('12'));
 	await expect.poll(() => writes.length).toBe(1);
+	expect(dispatched).toEqual([taskPath]);
 	expect(writes).toEqual([
 		{
 			path: taskPath,
@@ -406,12 +420,12 @@ test('exporting the team calendar includes due tasks outside the visible month',
 		{
 			id: marchTaskId,
 			title: 'March due task',
-			dueDate: '2027-03-12T12:00:00.000Z'
+			dueDate: '2027-03-12T00:00:00.000Z'
 		},
 		{
 			id: julyTaskId,
 			title: 'July offscreen task',
-			dueDate: '2027-07-20T12:00:00.000Z'
+			dueDate: '2027-07-20T00:00:00.000Z'
 		},
 		{
 			id: undatedTaskId,
@@ -447,6 +461,7 @@ test('exporting the team calendar includes due tasks outside the visible month',
 	const file = await readText(stream);
 	// cspell:ignore VCALENDAR VEVENT DTSTART DTEND
 	expect(file).toMatch(/^BEGIN:VCALENDAR\r\n/);
+	expect(file).toMatch(/\r\nEND:VCALENDAR\r\n$/);
 	const events = [...file.matchAll(/BEGIN:VEVENT\r\n([\s\S]*?)\r\nEND:VEVENT/g)].map((match) =>
 		match[1].split('\r\n')
 	);
@@ -475,10 +490,10 @@ test('opening a hidden task from a crowded calendar day shows that same task in 
 		(title, index) => ({
 			id: '19191919-1111-4111-8111-11111111127' + index,
 			title,
-			dueDate: '2027-03-12T12:00:00.000Z'
+			dueDate: '2027-03-12T00:00:00.000Z'
 		})
 	);
-	const control = { id: fixture.ids.task, title: fixture.names.task, dueDate: '2027-03-13T12:00:00.000Z' };
+	const control = { id: fixture.ids.task, title: fixture.names.task, dueDate: '2027-03-13T00:00:00.000Z' };
 	await overrideRuntimeEnv(page, { NEXT_PUBLIC_TASK_VIEWS_ENABLED: 'true' });
 	await serveTeamTasks(page, fixture, [...crowded, control]);
 	await page.route(
@@ -614,11 +629,11 @@ test('dragging an undated task onto the calendar respects its start and schedule
 test.describe('team calendar on a phone', () => {
 	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 	test('tapping next month on a phone opens a task from its due day', async ({ page, fixture }) => {
-		const march = { id: fixture.ids.task, title: fixture.names.task, dueDate: '2027-03-12T12:00:00.000Z' };
+		const march = { id: fixture.ids.task, title: fixture.names.task, dueDate: '2027-03-12T00:00:00.000Z' };
 		const april = {
 			id: '19191919-1111-4111-8111-111111111298',
 			title: 'Review April drawings',
-			dueDate: '2027-04-05T12:00:00.000Z'
+			dueDate: '2027-04-05T00:00:00.000Z'
 		};
 		await overrideRuntimeEnv(page, { NEXT_PUBLIC_TASK_VIEWS_ENABLED: 'true' });
 		await serveTeamTasks(page, fixture, [march, april]);

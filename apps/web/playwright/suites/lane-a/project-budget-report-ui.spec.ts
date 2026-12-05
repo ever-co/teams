@@ -421,7 +421,11 @@ function listedProjects(fixture: BootstrapFixture): ServedListedProject[] {
 
 /* --------------------------------------------- the stubs ---------------------------------------------- */
 
-type ReportScript = { rows?: ServedReportRow[]; status?: number; delayMs?: number };
+type ReportScript = {
+	rows?: ServedReportRow[] | ((params: URLSearchParams) => ServedReportRow[]);
+	status?: number;
+	delayMs?: number;
+};
 type ProjectsScript = { items?: ServedListedProject[]; status?: number };
 type ServedCall = { method: string; path: string; search: string; params: URLSearchParams };
 
@@ -451,7 +455,7 @@ function serveReport(page: Page, script: ReportScript): ServedCall[] {
 			return route.fulfill({
 				status: 200,
 				headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
-				body: JSON.stringify(script.rows ?? [])
+				body: JSON.stringify(typeof script.rows === 'function' ? script.rows(url.searchParams) : (script.rows ?? []))
 			});
 		}
 	);
@@ -1609,9 +1613,24 @@ test.describe('lane-a · Reports › Project budget: what the page shows and sen
 	});
 
 	test('budget type and risk filters stay applied when comparing periods', async ({ page, fixture }) => {
-		const calls = await openReport(page, fixture, { rows: REPORT_ROWS }, { listed: listedProjects(fixture) });
-		await expect(metaLine(page)).toHaveText(projectsMeta(10));
 		const clock = await browserClock(page);
+		const previousRows = REPORT_ROWS.map((row) => {
+			if (row.project.id === 'pb-over-cost') return { ...row, spent: 100 };
+			if (row.project.id === 'pb-within-cost') return { ...row, spent: 1500 };
+			return row;
+		});
+		const calls = await openReport(
+			page,
+			fixture,
+			{
+				rows: (params) =>
+					params.get('startDate') === clock.previousFrom && params.get('endDate') === clock.previousTo
+						? previousRows
+						: REPORT_ROWS
+			},
+			{ listed: listedProjects(fixture) }
+		);
+		await expect(metaLine(page)).toHaveText(projectsMeta(10));
 		const pick = async (category: string, option: string) => {
 			await page
 				.getByRole('button')
@@ -1626,20 +1645,20 @@ test.describe('lane-a · Reports › Project budget: what the page shows and sen
 		await pick(B.FILTER_STATUS, B.RISK_OVER);
 
 		const costChip = page.getByRole('button', { name: removeChip(B.TYPE_COST), exact: true });
-		const card = board(page).locator('a[href="/projects/pb-over-cost"]');
-		const expectCostProject = async (meta: string) => {
+		const expectCostProject = async (meta: string, projectId: string) => {
 			await expect(metaLine(page)).toHaveText(meta);
-			await expect(card).toBeVisible();
+			await expect(board(page).locator('a[href^="/projects/"]')).toHaveCount(1);
+			await expect(lane(page, B.RISK_OVER).locator(`a[href="/projects/${projectId}"]`)).toBeVisible();
 			await expect(costChip).toBeVisible();
 		};
-		await expectCostProject(projectsMeta(1));
+		await expectCostProject(projectsMeta(1), 'pb-over-cost');
 		await scopeTabs(page).getByRole('tab', { name: B.SCOPE_PERIOD }).click();
-		await expectCostProject(`${clock.monthText} · ${projectsMeta(1)}`);
+		await expectCostProject(`${clock.monthText} · ${projectsMeta(1)}`, 'pb-over-cost');
 		await periodGroup(page).getByRole('button', { name: EN.dashboard.period.PREVIOUS }).click();
 		await expect.poll(() => rangesOf(calls)).toContain(`${clock.previousFrom}..${clock.previousTo}`);
-		await expectCostProject(`${clock.previousText} · ${projectsMeta(1)}`);
+		await expectCostProject(`${clock.previousText} · ${projectsMeta(1)}`, 'pb-within-cost');
 		await scopeTabs(page).getByRole('tab', { name: B.SCOPE_WHOLE }).click();
-		await expectCostProject(projectsMeta(1));
+		await expectCostProject(projectsMeta(1), 'pb-over-cost');
 		expect(filterParamsOf(calls)).toEqual([]);
 	});
 

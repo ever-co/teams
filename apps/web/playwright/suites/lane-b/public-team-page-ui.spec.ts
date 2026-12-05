@@ -928,6 +928,7 @@ test('5 a refused or rejected read replaces the loading skeleton with a retry', 
 		message: 'Public link not found'
 	});
 	const served = await servePublicTeam(page, () => current);
+	const healthyTeam = servedTeam(fixture, { name: 'Recovered team' }).team([], []);
 
 	const cases: Array<{ label: string; script: ServedScript }> = [
 		{ label: 'HTTP 404', script: { kind: 'refusal', status: 404, message: 'Public link not found' } },
@@ -957,7 +958,8 @@ test('5 a refused or rejected read replaces the loading skeleton with a retry', 
 		await expect(page.getByRole('heading', { name: EN.team.LOAD_ERROR_TITLE, exact: true })).toBeVisible({
 			timeout: 20_000
 		});
-		await expect(page.getByRole('button', { name: EN.pages.unauthorized.TRY_AGAIN, exact: true })).toBeEnabled();
+		const retry = page.getByRole('button', { name: EN.pages.unauthorized.TRY_AGAIN, exact: true });
+		await expect(retry).toBeEnabled();
 
 		if (item.label === 'HTTP 500') {
 			// The browser QueryClient retries each initial read once. Start the quiet window after those retries.
@@ -977,6 +979,16 @@ test('5 a refused or rejected read replaces the loading skeleton with a retry', 
 			await page.waitForTimeout(13_000);
 			expect(served.length).toBe(settled);
 		}
+
+		const beforeRetry = served.length;
+		current = Promise.resolve({ kind: 'team', body: healthyTeam });
+		await retry.click();
+		await expect
+			.poll(() =>
+				served.slice(beforeRetry).filter((call) => call.method === 'GET' && call.relations[0] === 'tasks')
+			)
+			.toHaveLength(1);
+		await expect(page.getByRole('heading', { level: 1, name: healthyTeam.name, exact: true })).toBeVisible();
 	}
 
 	const armed404 = armedHttpError(fixture.profileLink, fixture.ids.teamA, 404);
@@ -1317,11 +1329,13 @@ test('an open public team page shows the new active task after its scheduled ref
 					activeTask: task
 				})
 			],
-			[task]
+			[first, second]
 		);
 	let body = bodyOf(first);
 	const calls = await servePublicTeam(page, () => ({ kind: 'team', body }));
+	const loadedAt = Date.now();
 	await page.clock.install();
+	await page.clock.setFixedTime(loadedAt);
 	await anon(teamPath(fixture));
 	await expect.poll(() => cardTexts(page, first.title)).toHaveLength(1);
 	await expect
@@ -1334,6 +1348,11 @@ test('an open public team page shows the new active task after its scheduled ref
 		.toEqual([TEAM_RELATIONS.join(','), MISC_RELATIONS.join(',')].sort());
 	const docStarted = await page.evaluate(() => performance.timeOrigin);
 	const path = PUBLIC_TEAM_ROUTE + '/' + fixture.profileLink + '/' + fixture.ids.teamA;
+	// Run an interval tick with the cached team one millisecond short of five minutes.
+	await page.clock.setFixedTime(loadedAt + 299_999);
+	await page.clock.fastForward(299_999);
+	expect(await cardTexts(page, first.title)).toHaveLength(1);
+	expect(calls).toHaveLength(2);
 	body = bodyOf(second);
 	const fresh = page.waitForRequest((req) => {
 		const url = new URL(req.url());
@@ -1345,14 +1364,18 @@ test('an open public team page shows the new active task after its scheduled ref
 			url.searchParams.get('relations[0]') === TEAM_RELATIONS[0]
 		);
 	});
-	await page.clock.fastForward(310_000);
+	await page.clock.setFixedTime(loadedAt + 310_000);
+	await page.clock.fastForward(10_001);
 	const request = await fresh;
 	expect(relationsOf(new URL(request.url()).search)).toEqual(TEAM_RELATIONS);
 	const response = await request.response();
 	expect(response?.status()).toBe(200);
 	expect(await response!.json()).toMatchObject({
 		id: fixture.ids.teamA,
-		tasks: [{ id: second.id, title: second.title }],
+		tasks: [
+			{ id: first.id, title: first.title },
+			{ id: second.id, title: second.title }
+		],
 		members: [{ activeTaskId: second.id }]
 	});
 	await expect.poll(() => cardTexts(page, second.title)).toHaveLength(1);

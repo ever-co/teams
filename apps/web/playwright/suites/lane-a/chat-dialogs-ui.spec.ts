@@ -1657,9 +1657,8 @@ test.describe('lane-a chat dialogs', () => {
 		await expect(sent).toHaveCount(1);
 		await expect(sent.getByText(message, { exact: true })).toBeVisible();
 		await expect(sent.locator('[data-employee-id]')).toHaveCount(0);
-		const writes = messageWrites();
-		expect(writes).toHaveLength(1);
-		expect(JSON.parse(String(writes[0].body))).toMatchObject({ body: message, mentionEmployeeIds: [] });
+		await expect.poll(messageWrites).toHaveLength(1);
+		expect(JSON.parse(String(messageWrites()[0].body))).toMatchObject({ body: message, mentionEmployeeIds: [] });
 	});
 
 	test('@ mentions: the suggestions, the token they put in the field, and the mention payload', async ({

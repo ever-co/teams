@@ -1688,7 +1688,12 @@ test('revoking a visible invitation brings the next waiting member into the coll
 	app,
 	fixture
 }) => {
-	const h = await serveEdges(page, fixture, { invitations: servedInvitations(fixture.ids) });
+	const invitations = servedInvitations(fixture.ids).map((invite) => ({
+		...invite,
+		status: 'INVITED' as const,
+		expireDate: null
+	}));
+	const h = await serveEdges(page, fixture, { invitations });
 	await app(MEMBERS_PATH, { scenario: TEAM_MANAGER });
 	await expect(membersSection(page).locator('li')).toHaveCount(PEOPLE.length, { timeout: 45_000 });
 

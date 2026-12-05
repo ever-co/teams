@@ -524,12 +524,19 @@ test.describe('Docs on a touch screen', () => {
 		const toolbar = page.locator('[data-docs-mobile-format-bar]');
 		const bold = toolbar.getByRole('button', { name: 'Bold', exact: true });
 		const suffix = ' Review approved.';
+		const devTools = page.locator('nextjs-portal');
+		const indicator = devTools.getByRole('button', { name: 'Open Next.js Dev Tools', exact: true });
+		if (await indicator.isVisible()) {
+			await indicator.tap();
+			await devTools.locator('[data-preferences]').tap();
+			await devTools.getByRole('button', { name: 'Hide', exact: true }).tap();
+			await expect(indicator).toBeHidden();
+		}
 		await paragraph.tap();
 		await page.keyboard.press('End');
 		await expect(toolbar).toHaveAccessibleName(EN_DOCS.FORMATTING);
 		await expect(bold).toHaveAttribute('aria-pressed', 'false');
-		// The dev indicator overlaps the button's center on this viewport. Its lower-left corner is exposed.
-		await bold.tap({ position: { x: 6, y: 31 }, timeout: 15_000 });
+		await bold.tap();
 		await expect(bold).toHaveAttribute('aria-pressed', 'true');
 		await expect(editableEditor(page)).toBeFocused();
 		const [save] = await Promise.all([

@@ -74,8 +74,8 @@ import { APP_ORIGIN, LANE_TIME_ZONE, MOCK_ORIGIN } from '../../test-servers';
  * `mock-gauzy-server.mjs:94`) — the one test 5 saves into, because `Add another period` places both intervals in the
  * member's own today. `futureWeekOf()` is the next browser week, so all seven of its days are after today on a
  * Monday as on a Sunday: that is the week test 8 measures `LOCK_FUTURE` on, and its served `future-mon` log is what
- * keeps a row there to lock. The opened week's own future days are counted from the browser's today rather than
- * assumed (`afterToday.length`), because on a Sunday there are none. `Add row` is measured two whole weeks further
+ * keeps a row there to lock. Test 8 pins the browser clock to Wednesday at UTC noon in the opened week so its
+ * Today and future cells stay in the same profile week on every run. `Add row` is measured two whole weeks further
  * back than the served week, where every day is in the past and no cell is locked for being future.
  *
  * The browser's zone is read from the page and never assumed (`browserZoneOf`): on this PC it resolves to
@@ -486,8 +486,8 @@ const zoneDayKeyOf = (instant: Date | string, zone: string) =>
 		new Date(instant)
 	);
 const zoneTodayKeyOf = (zone: string) => zoneDayKeyOf(new Date(), zone);
-const zoneDayKeyShifted = (zone: string, offset: number) => {
-	const today = new Date(`${zoneTodayKeyOf(zone)}T12:00:00Z`);
+const zoneDayKeyShifted = (zone: string, offset: number, reference = new Date()) => {
+	const today = new Date(`${zoneDayKeyOf(reference, zone)}T12:00:00Z`);
 	today.setUTCDate(today.getUTCDate() + offset);
 	return zoneDayKeyOf(today, 'UTC');
 };
@@ -587,21 +587,21 @@ const periodTextOf = (fromIso: string, toIso: string, zone: string) =>
 			new Date(toIso)
 		)
 	);
-const shortDayOf = (instant: Date | string, zone: string) => {
+const shortDayOf = (instant: Date | string, zone: string, reference = new Date()) => {
 	const date = new Date(instant);
-	const year = date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric';
+	const year = date.getFullYear() === reference.getFullYear() ? undefined : 'numeric';
 	return formatWith({ month: 'short', day: 'numeric', year, timeZone: zone }).format(date);
 };
 /** `DayName`'s day part (`timesheet-day-label.ts`): Today / Yesterday, else the short weekday, then the date. */
-const dayLabelOf = (instant: Date | string, zone: string) => {
+const dayLabelOf = (instant: Date | string, zone: string, reference = new Date()) => {
 	const key = zoneDayKeyOf(instant, zone);
 	const name =
-		key === zoneTodayKeyOf(zone)
+		key === zoneDayKeyOf(reference, zone)
 			? C.TODAY
-			: key === zoneDayKeyShifted(zone, -1)
+			: key === zoneDayKeyShifted(zone, -1, reference)
 				? C.YESTERDAY
 				: formatWith({ weekday: 'long', timeZone: zone }).format(new Date(instant));
-	return copy(T.DAY_LABEL, { day: name, date: shortDayOf(instant, zone) });
+	return copy(T.DAY_LABEL, { day: name, date: shortDayOf(instant, zone, reference) });
 };
 /** `TimesheetFormatters.time` (`dashboards/timesheets.ts:598-611`): the page's clock is the **browser's** zone. */
 const clockOf = (date: Date) => formatWith({ hour: '2-digit', minute: '2-digit' }).format(date);
@@ -1234,9 +1234,16 @@ const menuTexts = (menu: Locator) =>
 		.evaluateAll((nodes: Element[]) => nodes.map((node) => (node.textContent ?? '').replace(/\s+/g, ' ').trim()));
 const sheetTable = (page: Page, memberName: string) =>
 	page.getByRole('table', { name: copy(T.SHEET.TABLE_LABEL, { name: memberName }), exact: true });
-const sheetCellInput = (page: Page, memberName: string, taskTitle: string, dayKey: string, zone: string) =>
+const sheetCellInput = (
+	page: Page,
+	memberName: string,
+	taskTitle: string,
+	dayKey: string,
+	zone: string,
+	reference?: Date
+) =>
 	sheetTable(page, memberName).locator(
-		`input[inputmode=decimal][aria-label="${copy(T.SHEET.EDIT.CELL_INPUT, { task: taskTitle, day: dayLabelOf(atOn(dayKey, 12), zone) })}"]`
+		`input[inputmode=decimal][aria-label="${copy(T.SHEET.EDIT.CELL_INPUT, { task: taskTitle, day: dayLabelOf(atOn(dayKey, 12), zone, reference) })}"]`
 	);
 const lockedCells = (page: Page, memberName: string, lockCopy: string) =>
 	sheetTable(page, memberName).locator(`[role=cell][title="${lockCopy}"]`);
@@ -1369,8 +1376,9 @@ const sheetDayNamesOf = (sheet: Locator) =>
  * carries is left out of the match on purpose — it is that week's own time, which this proof must not assume.
  */
 const sheetShowsWeek = async (sheet: Locator, week: ServedWeek, browserZone: string) => {
+	const reference = new Date(await sheet.page().evaluate(() => Date.now()));
 	const expected = dayKeysOf(week).map((dayKey) =>
-		copy(T.SHEET.DAY_HEADER, { day: dayLabelOf(atOn(dayKey, 12), browserZone), total: '' })
+		copy(T.SHEET.DAY_HEADER, { day: dayLabelOf(atOn(dayKey, 12), browserZone, reference), total: '' })
 	);
 	await expect
 		.poll(
@@ -2495,8 +2503,10 @@ test.describe('lane-b · Reports › the timesheet of a member: the tools around
 			0
 		);
 
-		// the opened week: its days up to today keep their input, its days after today carry the future lock
+		// Wednesday at UTC noon puts profile Today in the seeded week, with both editable and future days.
 		const opened = openedWeekOf();
+		const wednesday = new Date(dayKeysOf(opened)[2] + 'T12:00:00Z');
+		await page.clock.setFixedTime(wednesday);
 		await stepWeeksTo(page, api, weeks.shown, opened, provedOnSheet(sheet, profileZone));
 		const openedDays = dayKeysOf(opened);
 		const todayKey = zoneDayKeyOf(new Date(await page.evaluate(() => Date.now())), profileZone);
@@ -2509,14 +2519,14 @@ test.describe('lane-b · Reports › the timesheet of a member: the tools around
 			await expect(openedLocks.first()).toContainText(T.SHEET.NO_TIME);
 			await expect(
 				sheet.locator(
-					`input[inputmode=decimal][aria-label*='${dayLabelOf(atOn(afterToday[0], 12), profileZone)}']`
+					`input[inputmode=decimal][aria-label*='${dayLabelOf(atOn(afterToday[0], 12), profileZone, wednesday)}']`
 				)
 			).toHaveCount(0);
 		}
-		// The picker opens on the browser week, and today's cell remains editable.
-		await expect(sheetCellInput(page, fixture.names.user, fixture.names.task, todayKey, profileZone)).toHaveCount(
-			1
-		);
+		// The member can edit the profile's Today cell.
+		await expect(
+			sheetCellInput(page, fixture.names.user, fixture.names.task, todayKey, profileZone, wednesday)
+		).toHaveCount(1);
 
 		// all seven days of the future fixture carry the future lock
 		const future = futureWeekOf();
@@ -2532,7 +2542,7 @@ test.describe('lane-b · Reports › the timesheet of a member: the tools around
 		const futureEntriesButton = sheet.getByRole('button', {
 			name: copy(T.SHEET.CELL_LABEL, {
 				task: fixture.names.task,
-				day: dayLabelOf(atOn(dayKeysOf(future)[0], 12), profileZone),
+				day: dayLabelOf(atOn(dayKeysOf(future)[0], 12), profileZone, wednesday),
 				duration: durationOf(3_600),
 				count: 1
 			})

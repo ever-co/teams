@@ -963,11 +963,12 @@ test('shows only the member’s time on today’s planned task in the Worked fig
 		{ employeeId: employee, taskId: task, startedAt: atNoon, duration: 4500 },
 		{ employeeId: teammateEmployee, taskId: task, startedAt: atNoon, duration: 7200 },
 		{ employeeId: employee, taskId: 'other-task', startedAt: atNoon, duration: 1800 },
-		{ employeeId: employee, taskId: task, startedAt: '2026-03-16T12:00:00.000Z', duration: 3600 }
+		{ employeeId: employee, taskId: task, startedAt: '2026-03-16T12:00:00.000Z', duration: 3600 },
+		{ employeeId: employee, taskId: task, startedAt: '2026-03-18T12:00:00.000Z', duration: 5400 }
 	];
 	await page.clock.setFixedTime(new Date(atNoon));
 	await app(`/profile/${fixture.ids.user}`, { scenario: { manager: true, planDate }, requireShell: false });
-	const reads: Array<{ employees: string[]; tasks: string[] }> = [];
+	const reads: Array<{ employees: string[]; tasks: string[]; from: string | null; to: string | null }> = [];
 	await page.route(
 		(url) => url.origin === MOCK_API_ORIGIN && url.pathname === '/api/timesheet/time-log',
 		async (route) => {
@@ -978,9 +979,9 @@ test('shows only the member’s time on today’s planned task in the Worked fig
 				[...query].filter(([key]) => key.startsWith(name + '[')).map(([, value]) => value);
 			const employees = idsFor('employeeIds');
 			const tasks = idsFor('taskIds');
-			reads.push({ employees, tasks });
 			const from = query.get('startDate');
 			const to = query.get('endDate');
+			reads.push({ employees, tasks, from, to });
 			return answerJson(
 				route,
 				200,
@@ -1002,7 +1003,12 @@ test('shows only the member’s time on today’s planned task in the Worked fig
 	const main = page.getByRole('main');
 	await expect(main.getByRole('button', { name: 'Planned time: 8h 0m', exact: true })).toBeVisible();
 	await expect(main.getByText('Worked', { exact: true }).locator('+ span')).toHaveText('1h 15m');
-	expect(reads).toContainEqual({ employees: [employee], tasks: [task] });
+	expect(reads).toContainEqual({
+		employees: [employee],
+		tasks: [task],
+		from: expect.any(String),
+		to: expect.any(String)
+	});
 });
 
 test('the empty Future plan view survives reload and Today restores the member’s plan', async ({

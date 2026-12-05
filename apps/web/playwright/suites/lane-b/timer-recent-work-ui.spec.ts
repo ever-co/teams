@@ -184,7 +184,8 @@ test('retrying recent work restores the task without starting its timer until se
 	await page.getByPlaceholder('What are you working on?', { exact: true }).click();
 	const recent = page.getByRole('region', { name: 'Recent', exact: true });
 	await expect(recent.getByRole('alert')).toContainText('Your recent tasks could not be loaded.');
-	expect(await (await refusal).json()).toMatchObject({ statusCode: 503, message: 'Recent time unavailable' });
+	const refused = await refusal;
+	expect(await refused.json()).toMatchObject({ statusCode: 503, message: 'Recent time unavailable' });
 	const start = recent.getByRole('button', { name: 'Start the timer on ' + fixture.names.task, exact: true });
 	await expect(start).toHaveCount(0);
 	available = true;
@@ -194,10 +195,14 @@ test('retrying recent work restores the task without starting its timer until se
 		),
 		recent.getByRole('button', { name: 'Try again', exact: true }).click()
 	]);
-	const query = new URL(req.url()).searchParams;
-	expect(query.get('organizationId')).toBe(ids.organizationA);
-	expect(query.get('tenantId')).toBe(ids.tenantA);
-	expect(query.getAll('employeeIds[0]')).toEqual([ids.employee]);
+	for (const request of [refused.request(), req]) {
+		const query = new URL(request.url()).searchParams;
+		expect(query.getAll('organizationId')).toEqual([ids.organizationA]);
+		expect(query.getAll('tenantId')).toEqual([ids.tenantA]);
+		expect([...query.entries()].filter(([name]) => name.startsWith('employeeIds'))).toEqual([
+			['employeeIds[0]', ids.employee]
+		]);
+	}
 	const recovered = await req.response();
 	expect(recovered?.status()).toBe(200);
 	expect(await recovered!.json()).toEqual([

@@ -2268,6 +2268,8 @@ test('correcting an invalid diary duration saves the entry once and restores the
 	await signInAndVisit(page, fixture, `${DIARY_PATH}?date=${dayKeyOf(loggedDay)}&view=week`, {
 		scenario: { extraPermissions: ['ALLOW_MANUAL_TIME'] }
 	});
+	// On Tuesdays the empty day is today. The 09:00–10:15 interval must have elapsed before saving.
+	await page.clock.setFixedTime(at(0, 18));
 	const sheet = page.getByRole('region', { name: W.WEEK_TITLE, exact: true });
 	const dayLabel = sheetDayLabelOf(day);
 	const label = copy(ED.CELL_INPUT, { task: fixture.names.task, day: dayLabel });

@@ -1215,7 +1215,7 @@ test('See plans restores invalid hours, normalizes a comma decimal on blur, and 
 	await mock.scenario({ planDate });
 
 	await openAllTeams(page, fixture);
-	await page.clock.setFixedTime(new Date(`${planDate}T12:00:00Z`));
+	await page.clock.setFixedTime(await page.evaluate(() => new Date(2026, 2, 17, 12).getTime()));
 
 	await openRowMenu(page, TEAM_ALPHA, MANAGER_NAME);
 	await menuItem(page, EN.common.plan.SEE_PLANS).click();
@@ -1267,7 +1267,17 @@ test('saves revised hours for tomorrow and reads them back after reload', async 
 	let plan = list.items[0];
 	expect(plan).toMatchObject({ id: fixture.ids.plan, employeeId, date: planDate, workTimePlanned: 8 });
 	const itemPath = '/api/daily-plan/' + fixture.ids.plan;
-	const writes: Record<string, unknown>[] = [];
+	const writes: Array<{ method: string; path: string; body: unknown }> = [];
+	page.on('request', (request) => {
+		const url = new URL(request.url());
+		if (
+			url.origin === MOCK_API_ORIGIN &&
+			/^\/api\/daily-plan(?:\/|$)/.test(url.pathname) &&
+			!['GET', 'OPTIONS'].includes(request.method())
+		) {
+			writes.push({ method: request.method(), path: url.pathname, body: request.postDataJSON() });
+		}
+	});
 	await page.route(
 		(url) => url.origin === MOCK_API_ORIGIN && [listPath, itemPath].includes(url.pathname),
 		async (route) => {
@@ -1276,7 +1286,6 @@ test('saves revised hours for tomorrow and reads them back after reload', async 
 			const isItem = new URL(request.url()).pathname === itemPath;
 			if (isItem && request.method() === 'PUT') {
 				const body = request.postDataJSON() as Record<string, unknown>;
-				writes.push(body);
 				plan = { ...plan, ...body };
 				return route.fulfill({ headers: CORS_HEADERS, json: plan });
 			}
@@ -1285,7 +1294,7 @@ test('saves revised hours for tomorrow and reads them back after reload', async 
 		}
 	);
 	await openAllTeams(page, fixture);
-	await page.clock.setFixedTime(new Date('2026-03-17T12:00:00Z'));
+	await page.clock.setFixedTime(await page.evaluate(() => new Date(2026, 2, 17, 12).getTime()));
 	const editor = page.getByRole('dialog');
 	const openTomorrow = async () => {
 		await openRowMenu(page, TEAM_ALPHA, MANAGER_NAME);
@@ -1302,10 +1311,14 @@ test('saves revised hours for tomorrow and reads them back after reload', async 
 		.poll(() => writes)
 		.toEqual([
 			{
-				employeeId,
-				workTimePlanned: 3.5,
-				organizationId: fixture.ids.organizationA,
-				tenantId: fixture.ids.tenantA
+				method: 'PUT',
+				path: itemPath,
+				body: {
+					employeeId,
+					workTimePlanned: 3.5,
+					organizationId: fixture.ids.organizationA,
+					tenantId: fixture.ids.tenantA
+				}
 			}
 		]);
 	await expect(page.getByText('Plan saved', { exact: true })).toBeVisible();

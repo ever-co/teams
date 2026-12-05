@@ -6,7 +6,7 @@ import type { Locator, Route } from '@playwright/test';
 import { createTranslator } from 'next-intl';
 
 import { expect, test, type Page, type Shield } from '../../fixtures';
-import { APP_ORIGIN, mockReset, signInAndVisit, type BootstrapFixture } from '../../helpers';
+import { APP_ORIGIN, mockReset, signInAndVisit, watchHeldResponseRender, type BootstrapFixture } from '../../helpers';
 import { MOCK_ORIGIN } from '../../test-servers';
 
 /**
@@ -1810,8 +1810,10 @@ test.describe('time import edges ui', () => {
 			await expect(section).toHaveCount(0);
 
 			const heldRequest = await secondRowRead;
+			const rendered = await watchHeldResponseRender(page, heldRequest.url());
 			releaseAll();
 			expect((await heldRequest.response())?.status()).toBe(200);
+			await rendered();
 			expect(served.posts.map((post) => post.body.description)).toEqual([rows[0].notes]);
 
 			await settingsNav.locator('a[href$="/settings/team/import"]').click();

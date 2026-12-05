@@ -54,8 +54,13 @@ own app process, mock, statistics sink, control API, fake issuer, build director
 ```bash
 export E2E_LANE=lane-a                     # lane-a 3031/3992–3995 · lane-b 3032/3996–3999 · lane-c 3033/4002–4005 · lane-d 3034/4006–4009
 export E2E_BROWSER_CHANNEL=chrome
-npx playwright test --config apps/web/playwright/playwright.lane.config.ts --grep "<your describe block>"
+cd apps/web
+yarn playwright test --config playwright/playwright.lane.config.ts --grep "<your describe block>"
 ```
+
+The nightly workflow runs `yarn pw`, which loads the mock suite. To list a lane's cases, use
+`yarn playwright test --config playwright/playwright.lane.config.ts --list` from `apps/web` with that lane's
+`E2E_LANE` value. Omit `--list` to execute its complete file set.
 
 `E2E_LANE` is the whole switch, and it has to be an environment variable rather than an argument:
 `helpers.ts`, `fixtures.ts` and the config all import `APP_ORIGIN` / `MOCK_ORIGIN` / `CONTROL_ORIGIN` from
@@ -63,6 +68,15 @@ npx playwright test --config apps/web/playwright/playwright.lane.config.ts --gre
 all of them is the environment the run started with. A spec never names a port. `laneServers()` throws when the
 variable is missing or unknown, instead of quietly falling back to 3030. `E2E_EVER_ID=1` mounts the Ever ID
 routes in that lane's app; off by default, because `suites/api/ever-id-off.spec.ts` pins them as absent.
+
+To run the phone shared-whiteboard invitation, start with free lane B ports and a loopback Board mount. From `apps/web` run
+
+```bash
+E2E_LANE=lane-b E2E_BOARD_APP_DOMAIN=http://127.0.0.1:3032 E2E_BROWSER_CHANNEL=chrome \
+  yarn playwright test --config playwright/playwright.lane.config.ts board-preflight.spec.ts --grep 'opening a shared whiteboard on a phone'
+```
+
+The test reads the Board address published by the server. Lane C covers the unconfigured deployment.
 
 Two facts about this repository shaped it, both measured rather than assumed:
 

@@ -878,10 +878,11 @@ test('clearing a board search keeps only the card that stayed visible selected',
 	await expect(hidden).toBeVisible();
 	await expect(hidden).not.toBeChecked();
 	await expect(kept).toBeChecked();
-	expect(api.writesOf('PUT', TASKS_ROUTE + '/')).toHaveLength(0);
+	expect(api.writes()).toHaveLength(0);
 });
 
 test('moves two selected team tasks to Code review and shows both on the Kanban board', async ({ page, fixture }) => {
+	await overrideRuntimeEnv(page, { NEXT_PUBLIC_TASK_VIEWS_ENABLED: 'false' });
 	const script = boardScript(fixture, { count: 7 });
 	const api = await serveBoard(page, script, fixture.ids.task);
 	const selected = script.tasks.slice(0, 2);

@@ -310,13 +310,15 @@ test('notes edited while Start is pending are saved on the same entry when the t
 		await expect(notes).toHaveValue(first);
 		await notes.fill(revised);
 		await notes.press('Escape');
-		const freshRunning = page.waitForRequest(
-			(req) => req.method() === 'GET' && req.url().split('?')[0] === base + 'status'
-		);
+		const freshRunning = page.waitForResponse(async (response) => {
+			if (response.request().method() !== 'GET' || response.url().split('?')[0] !== base + 'status') return false;
+			if (!response.ok()) return false;
+			const status = await response.json();
+			return status.running === true && status.lastLog?.id === runId;
+		});
 		releaseStart();
-		const started = await (await freshRunning).response();
-		expect(started?.ok()).toBe(true);
-		expect(await started!.json()).toMatchObject({ running: true, lastLog: { id: runId, description: first } });
+		const started = await freshRunning;
+		expect(await started.json()).toMatchObject({ running: true, lastLog: { id: runId, description: first } });
 	} finally {
 		releaseStart();
 	}

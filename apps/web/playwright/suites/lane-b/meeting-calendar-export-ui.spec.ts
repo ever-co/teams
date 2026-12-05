@@ -50,6 +50,22 @@ test('downloading an edited meeting invitation keeps the original calendar ident
 
 	const card = page.getByTestId('scheduled-meeting').filter({ hasText: originalTitle });
 	await expect(card).toBeVisible();
+	const downloadInvitation = async (filename: string) => {
+		const downloading = page.waitForEvent('download');
+		await page.getByRole('menuitem', { name: 'Add to calendar', exact: true }).click();
+		const download = await downloading;
+		expect(download.suggestedFilename()).toBe(filename);
+		const stream = await download.createReadStream();
+		if (!stream) throw new Error('The calendar invitation has no readable download');
+		return (await readText(stream))
+			.replace(/\r\n[ \t]/g, '')
+			.trimEnd()
+			.split('\r\n');
+	};
+	await card.getByRole('button', { name: `Actions for ${originalTitle}`, exact: true }).click();
+	const originalLines = await downloadInvitation('Old-invite-title.ics');
+	const originalUids = originalLines.filter((line) => line.startsWith('UID:'));
+	expect(originalUids).toEqual([uid]);
 	await card.getByRole('button', { name: `Actions for ${originalTitle}`, exact: true }).click();
 	await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
 
@@ -81,23 +97,11 @@ test('downloading an edited meeting invitation keeps the original calendar ident
 	await expect(editedCard).toBeVisible();
 	await editedCard.getByRole('button', { name: `Actions for ${updatedTitle}`, exact: true }).click();
 
-	const addToCalendar = page.getByRole('menuitem', { name: 'Add to calendar', exact: true });
-	await expect(addToCalendar).toBeVisible();
-
-	const downloading = page.waitForEvent('download');
-	await addToCalendar.click();
-	const download = await downloading;
-	expect(download.suggestedFilename()).toBe('New-invite-title.ics');
-
-	const stream = await download.createReadStream();
-	if (!stream) throw new Error('The calendar invitation has no readable download');
-	const lines = (await readText(stream))
-		.replace(/\r\n[ \t]/g, '')
-		.trimEnd()
-		.split('\r\n');
+	const lines = await downloadInvitation('New-invite-title.ics');
 	const ics = lines.join('\r\n');
 
-	expect(lines).toEqual(expect.arrayContaining([uid, dtStart, String.raw`SUMMARY:New\, invite title`]));
+	expect(lines.filter((line) => line.startsWith('UID:'))).toEqual(originalUids);
+	expect(lines).toEqual(expect.arrayContaining([dtStart, String.raw`SUMMARY:New\, invite title`]));
 	const revisedLink = new URL(revised.location);
 	expect(revisedLink.origin + revisedLink.pathname).toBe(link.origin + link.pathname);
 	const roomParam = link.pathname === '/meet/livekit' ? 'roomName' : 'room';

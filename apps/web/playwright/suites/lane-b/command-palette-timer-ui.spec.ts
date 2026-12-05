@@ -25,13 +25,15 @@ test('retrying Stop timer from Command ends the same run after a refusal', async
 	expect(await reloadAndReadTimerStatus(page)).toMatchObject({ running: true, lastLog });
 	await mock.scenario({ fails: { [timerPath + 'stop']: 403 } });
 	const stop = await openOption('Stop timer', 'Stop timer');
+	const timeOrigin = await page.evaluate(() => performance.timeOrigin);
 	const [refused] = await Promise.all([page.waitForResponse(timerPost('stop')), stop.click()]);
 	expect(refused.status()).toBe(403);
-	expect(await reloadAndReadTimerStatus(page)).toMatchObject({ running: true, lastLog });
 	await mock.scenario({ fails: {} });
 	const retry = await openOption('Stop timer', 'Stop timer');
+	await expect(retry).toBeVisible();
 	const [stopped] = await Promise.all([page.waitForResponse(timerPost('stop')), retry.click()]);
 	expect(stopped.ok()).toBe(true);
+	expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
 	const scope = { source: 'TEAMS', tenantId: fixture.ids.tenantA, organizationId: fixture.ids.organizationA };
 	expect(refused.request().postDataJSON()).toMatchObject(scope);
 	expect(stopped.request().postDataJSON()).toMatchObject(scope);

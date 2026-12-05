@@ -1,4 +1,5 @@
 import { reloadAndReadTimerStatus } from '../../timer-status';
+import { disableMinutePolling } from './disable-minute-polling';
 import { expect, test, type Page } from '../../fixtures';
 import { MOCK_ORIGIN } from '../../test-servers';
 import { hardVisit, mockStateWhen, receivedTokens, stubNextAuthSession } from '../../helpers';
@@ -311,6 +312,11 @@ test.describe('a timer run from start to stop', () => {
 				})
 			])
 		);
+		await expect(startButton(page)).toHaveAttribute('aria-disabled', 'false');
+		await startButton(page).click();
+		await expect(editor).toBeVisible();
+		await expect(plannedTask.getByRole('button', { name: 'Estimate: 1h' })).toBeVisible();
+		await expect(editor.getByRole('textbox', { name: 'Planned time' })).toHaveValue('1');
 		expect(writes.filter((write) => write.method === 'POST' && write.path === planPath)).toHaveLength(1);
 		expect(browserWritesTo(writes, 'timer/start')).toEqual([]);
 	});
@@ -591,8 +597,9 @@ test.describe('a timer run from start to stop', () => {
 		).toHaveLength(1);
 	});
 
-	test('the stop ends the run the mock holds, and the status is read again after it', async ({ app, mock }) => {
-		const page = await app('/', { scenario: { hasPlan: false, requirePlanToTrack: false } });
+	test('the stop ends the run the mock holds, and the status is read again after it', async ({ page, app, mock }) => {
+		await disableMinutePolling(page);
+		await app('/', { scenario: { hasPlan: false, requirePlanToTrack: false } });
 		const writes = recordWrites(page);
 
 		await expect(startButton(page)).toHaveAttribute('aria-disabled', 'false', { timeout: 20_000 });

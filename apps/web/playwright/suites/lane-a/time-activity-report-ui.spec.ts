@@ -2235,7 +2235,7 @@ test.describe('lane-a · Reports › Time and activity: what the page shows and 
 	/* ----------------------------------------- 13. labels: the grouping and its notice -------------------------------- */
 
 	test('exporting overlapping labels counts the entry once', async ({ page, fixture }) => {
-		await openReport(page, fixture, {
+		const clock = await openReport(page, fixture, {
 			script: (c) => ({ ...servedScript(c, fixture), daily: servedLabels(c, fixture) }),
 			path: `${PAGE_PATH}?groupBy=label`
 		});
@@ -2260,15 +2260,19 @@ test.describe('lane-a · Reports › Time and activity: what the page shows and 
 		expect(unclosedQuoteRecord).toBeNull();
 		const [headers, ...entries] = records;
 		expect(headers).toEqual(CSV_HEADER.split(','));
-		expect(entries).toHaveLength(6);
 		for (const row of entries) expect(row).toHaveLength(headers.length);
-		const labeled = entries.filter((row) => row[5] !== '').map((row) => [row[1], row[3], row[5]]);
-		expect(labeled).toHaveLength(2);
-		expect(labeled).toEqual(
-			expect.arrayContaining([
-				[fixture.names.user, 'Task ta-one', 'Label ta-a, Label ta-b'],
-				[fixture.names.teammate, 'Task ta-one', 'Label ta-a']
-			])
+		const columns = [EN.common.DATE, EN.common.MEMBER, TA.export.TASK, TA.export.TRACKED_HOURS, EN.timer.labels.LABELS]
+			.map((header) => headers.indexOf(header));
+		const { user, teammate } = fixture.names;
+		expect(entries.map((row) => columns.map((index) => row[index])).sort()).toEqual(
+			[
+				[clock.yesterdayKey, user, 'Task ta-one', '1', 'Label ta-a, Label ta-b'],
+				[clock.yesterdayKey, user, 'Task ta-two', '0.5', ''],
+				[clock.yesterdayKey, user, 'Task ta-three', '1', ''],
+				[clock.yesterdayKey, teammate, 'Task ta-one', '0.5', 'Label ta-a'],
+				[clock.todayKey, user, 'Task ta-one', '2', ''],
+				[clock.todayKey, teammate, 'Task ta-four', '0.25', '']
+			].sort()
 		);
 	});
 

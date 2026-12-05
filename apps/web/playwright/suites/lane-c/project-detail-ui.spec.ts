@@ -1187,7 +1187,7 @@ test.describe('lane-c · the project page: what it prints, what it sends, and wh
 
 	test('downloads only this project’s dated tasks as all-day calendar events', async ({ page, fixture }) => {
 		const { ids, names } = fixture;
-		const dueDate = '2027-01-31T12:00:00.000Z';
+		const dueDate = '2027-01-31T00:00:00.000Z';
 		const [dated, undated, elsewhere] = servedTasks(fixture, dueDate);
 		await serveProject(page, ids, names, {
 			tasks: [dated, { ...undated, dueDate: null }, { ...elsewhere, projectId: uuidOf('0000000000ab') }]
@@ -1196,7 +1196,7 @@ test.describe('lane-c · the project page: what it prints, what it sends, and wh
 		await expect(pageRows(page)).toHaveCount(2);
 		await expect(pageRows(page).filter({ hasText: TASK_RUNNING })).toBeVisible();
 
-		await page.clock.setFixedTime(new Date(dueDate));
+		await page.clock.setFixedTime(new Date(2027, 0, 31, 12));
 		await layoutTablist(page).getByRole('tab', { name: C.CALENDAR, exact: true }).click();
 		const calendar = page.getByTestId('project-tasks-calendar');
 		const [download] = await Promise.all([
@@ -2367,13 +2367,18 @@ test('paging between project calendar tasks stays within the project and returns
 test('moving a project start past its target moves the target one calendar month', async ({ page, fixture }) => {
 	const { ids, names } = fixture;
 	const harness = await serveProject(page, ids, names, {});
-	Object.assign(harness.project(), { startDate: '2026-12-01T12:00:00.000Z', endDate: '2026-12-09T12:00:00.000Z' });
+	const localDates = await page.evaluate(() => ({
+		initialStart: new Date(2026, 11, 1).toISOString(),
+		initialEnd: new Date(2026, 11, 9).toISOString(),
+		today: new Date(2026, 11, 10, 12).toISOString(),
+		startDate: new Date(2026, 11, 10).toISOString(),
+		endDate: new Date(2027, 0, 10).toISOString()
+	}));
+	Object.assign(harness.project(), { startDate: localDates.initialStart, endDate: localDates.initialEnd });
 	await signInAndVisit(page, fixture, PROJECTS_PATHNAME(ids.project));
 	await settle(page);
-	await page.clock.setFixedTime(new Date('2026-12-10T12:00:00.000Z'));
-	const [startDate, endDate] = await page.evaluate(() =>
-		[new Date(2026, 11, 10), new Date(2027, 0, 10)].map((date) => date.toISOString())
-	);
+	await page.clock.setFixedTime(new Date(localDates.today));
+	const { startDate, endDate } = localDates;
 	const dialog = dialogOf(page);
 	const start = dialog.getByRole('button', { name: C.START_DATE, exact: true });
 	const end = dialog.getByRole('button', { name: C.END_DATE, exact: true });

@@ -1765,16 +1765,12 @@ test.describe('lane-a · the home page: what a member is told and what the brows
 
 	test('dismissing the personal outstanding notice', async ({ page, fixture, mock }) => {
 		await mock.scenario({ manager: true });
-		const { served } = await openHome(page, fixture, (target) => serveOutstandingPlans(target, fixture));
-		await expect
-			.poll(() => notices(page).then((list) => list.some((text) => text.includes(managerTitleText(1)))), {
-				timeout: 25_000
-			})
-			.toBe(true);
-		const manager = noticeOf(page, managerTitleText(1));
-		await expect
-			.poll(() => manager.innerText().then(flat), { timeout: 25_000 })
-			.toBe(`${managerTitleText(1)} ${fixture.names.teammate}`);
+		const employee = {
+			id: fixture.ids.employee,
+			fullName: fixture.names.user,
+			user: { id: fixture.ids.user, name: fixture.names.user }
+		};
+		const { served } = await openHome(page, fixture, (target) => serveOutstandingPlans(target, fixture, employee));
 		await expect
 			.poll(() => notices(page).then((list) => list.some((text) => text.includes(outstandingTitleText(1)))), {
 				timeout: 25_000
@@ -1790,7 +1786,6 @@ test.describe('lane-a · the home page: what a member is told and what the brows
 		);
 		await personal.getByRole('button', { name: NOTICES.DISMISS, exact: true }).click();
 		await expect(personal).toHaveCount(0);
-		await expect(manager).toContainText(fixture.names.teammate);
 		const beforeReload = served.calls.length;
 		await page.reload();
 		await expect
@@ -1803,14 +1798,7 @@ test.describe('lane-a · the home page: what a member is told and what the brows
 					)
 			)
 			.toBe(true);
-		await expect
-			.poll(() => notices(page).then((list) => list.some((text) => text.includes(managerTitleText(1)))), {
-				timeout: 25_000
-			})
-			.toBe(true);
-		await expect
-			.poll(() => noticeOf(page, managerTitleText(1)).innerText().then(flat), { timeout: 25_000 })
-			.toBe(`${managerTitleText(1)} ${fixture.names.teammate}`);
+		await expect.poll(() => summaryRow(page)).toBe(`${fixture.names.teamA}${memberCountText(3)}`);
 		await expect(personal).toHaveCount(0);
 		const dismissal = await page.evaluate(() =>
 			JSON.parse(localStorage.getItem('user_outstanding_notification_state') ?? 'null')

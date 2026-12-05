@@ -1544,11 +1544,22 @@ test.describe('lane-a · an invoice opened from its share link: what the page sh
 			const first = await request.response();
 			expect(first?.status()).toBe(200);
 			expect(await first?.json()).toMatchObject({ payable: true, amountDue: 1204.5 });
+			// Wait on the page's resource timeline, then let its query notifications and render run.
+			await page.waitForFunction((url) => performance.getEntriesByName(url, 'resource').length > 0, firstUrl);
+			await page.evaluate(
+				() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+			);
 			await expect(heading(secondHeading)).toBeVisible();
 			await expect(payButton(page)).toHaveCount(0);
 			await switchLink(fragmentOf(INVOICE_ID, LINK_TOKEN));
 			await expect(heading(firstHeading)).toBeVisible();
 			await expect(payButton(page)).toBeVisible();
+			expect(served.countOf('GET', OPTION_PATH)).toBe(1);
+			// The first option has now been consumed and shown from cache. Reopen the other cached invoice.
+			await switchLink(fragmentOf(OTHER_INVOICE_ID, OTHER_TOKEN));
+			await expect(heading(secondHeading)).toBeVisible();
+			await expect(payButton(page)).toHaveCount(0);
+			expect(served.countOf('GET', OTHER_OPTION_PATH)).toBe(1);
 			expect(served.calls.filter((call) => call.method === 'POST')).toEqual([]);
 		} finally {
 			release();

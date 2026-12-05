@@ -72,7 +72,7 @@ test('opening a teammate from Command keeps their profile in Recently opened', a
 });
 
 test('opening a seventh item in Command drops only the oldest recent entry', async ({ app, fixture, page }) => {
-	await overrideRuntimeEnv(page, { NEXT_PUBLIC_TASK_VIEWS_ENABLED: 'true' });
+	await overrideRuntimeEnv(page, { NEXT_PUBLIC_TASK_VIEWS_ENABLED: 'true', NEXT_PUBLIC_DOCS_ENABLED: 'true' });
 	await app('/work-diary', { scenario: { manager: false } });
 
 	const trigger = page.getByRole('button', { name: 'Command', exact: true });

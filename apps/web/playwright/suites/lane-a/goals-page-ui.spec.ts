@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '../../fixtures';
 import { signInAndVisit, type BootstrapFixture } from '../../helpers';
 import { APP_ORIGIN, MOCK_ORIGIN } from '../../test-servers';
+import { disableMinutePolling } from './disable-minute-polling';
 
 async function serveGoalPeriods(
 	page: Page,
@@ -903,6 +904,7 @@ test('retrying a teammate’s goal progress keeps the manager’s own weekly goa
 	fixture,
 	shield
 }) => {
+	await disableMinutePolling(page);
 	const { ids } = fixture;
 	const { mutations, unexpectedCalls } = await serveGoalPeriods(page, ids);
 	const teamProgress = (url: URL) =>

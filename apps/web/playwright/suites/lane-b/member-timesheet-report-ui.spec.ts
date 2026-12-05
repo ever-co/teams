@@ -6,7 +6,7 @@ import type { Locator } from '@playwright/test';
 
 import { zipEntriesOf } from '../../../core/lib/utils/workspace-import-zip';
 import { expect, test, type Page, type Shield } from '../../fixtures';
-import { browserDiffersFromUtc, mockReset, signInAndVisit } from '../../helpers';
+import { browserDiffersFromUtc, mockReset, signInAndVisit, watchHeldResponseRender } from '../../helpers';
 import { APP_ORIGIN, LANE_TIME_ZONE, MOCK_ORIGIN } from '../../test-servers';
 
 /**
@@ -2625,10 +2625,12 @@ test.describe('lane-b · Reports › the timesheet of a member: what a manager s
 			await duration.fill('soon');
 			await duration.press('Enter');
 			await expect(duration).toHaveAttribute('aria-invalid', 'true');
+			const rendered = await watchHeldResponseRender(page, request.url());
 			release();
 			const response = await request.response();
 			if (!response) throw new Error('The interrupted duration read returned no response');
 			firstRead = response;
+			await rendered();
 		} finally {
 			release();
 		}

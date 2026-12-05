@@ -674,8 +674,8 @@ test('retrying a partial restore restores only the remaining archived project', 
 
 test('sorts project grid by start date and keeps undated last', async ({ page, fixture }) => {
 	const { projects, putRequests } = await installProjectApi(page, fixture);
-	projects.get(IDs.design)!.startDate = '2026-01-10T12:00:00.000Z';
-	projects.get(IDs.rollout)!.startDate = '2026-02-10T12:00:00.000Z';
+	projects.get(IDs.design)!.startDate = '2026-02-10T12:00:00.000Z';
+	projects.get(IDs.rollout)!.startDate = '2026-01-10T12:00:00.000Z';
 	await signInAndVisit(page, fixture, '/projects');
 	const design = { name: 'Launch design', href: `/projects/${IDs.design}` };
 	const rollout = { name: 'Launch rollout', href: `/projects/${IDs.rollout}` };
@@ -696,13 +696,13 @@ test('sorts project grid by start date and keeps undated last', async ({ page, f
 	await page.getByRole('option', { name: 'Start date', exact: true }).click();
 	await expect(page.getByRole('button', { name: 'Ascending', exact: true })).toBeVisible();
 	await page.keyboard.press('Escape');
-	await assertOrder([design, rollout, office]);
+	await assertOrder([rollout, design, office]);
 	await display.click();
 	await page.getByRole('button', { name: 'Ascending', exact: true }).click();
 	await page.keyboard.press('Escape');
-	await assertOrder([rollout, design, office]);
+	await assertOrder([design, rollout, office]);
 	await page.reload({ waitUntil: 'domcontentloaded' });
-	await assertOrder([rollout, design, office]);
+	await assertOrder([design, rollout, office]);
 	await display.click();
 	await expect(page.getByRole('button', { name: 'Descending', exact: true })).toBeVisible();
 	expect(putRequests).toHaveLength(0);

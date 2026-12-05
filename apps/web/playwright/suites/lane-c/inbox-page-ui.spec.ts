@@ -953,6 +953,9 @@ test.describe('lane-c inbox', () => {
 		const detail = aside(page);
 		const open = detail.getByRole('button', { name: 'Open timer', exact: true });
 		const stop = detail.getByRole('button', { name: 'Stop timer', exact: true });
+		await rowButton(page, 'current-reminder').click();
+		await expect(detail).toContainText(currentTitle);
+		await expect(stop).toBeVisible();
 		await rowButton(page, 'old-reminder').click();
 		await expect(detail).toContainText(staleTitle);
 		await expect(open).toBeVisible();
@@ -2123,7 +2126,7 @@ test('answering another Inbox question keeps the first reply with its own questi
 		await expect(panel).toContainText(dateTitle);
 		await expect(field).toHaveValue('');
 		await field.fill(dateAnswer);
-		const updated = pending.response().then(() => readItems());
+		const updated = readItems();
 		release();
 		const result = await pending.response();
 		expect(result?.status()).toBe(200);

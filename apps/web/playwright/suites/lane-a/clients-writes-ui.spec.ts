@@ -1655,8 +1655,8 @@ test.describe('lane-a · the client sheet a list row opens (use-client-peek.ts, 
 
 test('opens the next billed client from the invoice schedule list', async ({ page, fixture }) => {
 	const scope = workspaceOf(fixture);
-	const target = clientOf(scope, { id: 'weekly-client', name: 'North Studio' });
-	const later = clientOf(scope, { id: 'monthly-client', name: 'Birch Press' });
+	const target = clientOf(scope, { id: 'north-studio', name: 'North Studio' });
+	const later = clientOf(scope, { id: 'birch-press', name: 'Birch Press' });
 	const paused = clientOf(scope, { id: 'paused-client', name: 'Linden Books' });
 	const scheduleFor = (
 		client: ServedClient,
@@ -1678,9 +1678,9 @@ test('opens the next billed client from the invoice schedule list', async ({ pag
 		nextPeriod: { startDay, endDay, runDay }
 	});
 	const schedules = [
-		scheduleFor(later, 'MONTHLY', '2027-03-01', '2027-03-31', '2027-04-01'),
+		scheduleFor(later, 'WEEKLY', '2027-03-01', '2027-03-07', '2027-03-08'),
 		scheduleFor(paused, 'MONTHLY', '2026-12-01', '2026-12-31', '2027-01-01', '2026-12-15T12:00:00Z'),
-		scheduleFor(target, 'WEEKLY', '2027-02-01', '2027-02-07', '2027-02-08')
+		scheduleFor(target, 'MONTHLY', '2027-01-01', '2027-01-31', '2027-02-01')
 	];
 	const store = await openClients(page, fixture, {
 		path: '/invoices',
@@ -1691,9 +1691,9 @@ test('opens the next billed client from the invoice schedule list', async ({ pag
 	const links = strip.getByRole('link');
 	await expect(links).toHaveCount(3);
 	await expect(links.nth(0)).toContainText(target.name);
-	await expect(links.nth(0).getByText(/^Every week · next on /)).toBeVisible();
+	await expect(links.nth(0).getByText(/^Every month · next on /)).toBeVisible();
 	await expect(links.nth(1)).toContainText(later.name);
-	await expect(links.nth(1).getByText(/^Every month · next on /)).toBeVisible();
+	await expect(links.nth(1).getByText(/^Every week · next on /)).toBeVisible();
 	await expect(links.nth(2)).toContainText(paused.name);
 	await expect(links.nth(2).getByText('Every month · paused', { exact: true })).toBeVisible();
 	const start = store.calls.length;

@@ -1434,7 +1434,7 @@ test.describe('My Week while traveling', () => {
 			duration: 0,
 			isRunning: true
 		};
-		await serveMyWeek(page, { logs: [stale, live], profileTimeZone: 'Asia/Tokyo (UTC +09:00)' });
+		const served = await serveMyWeek(page, { logs: [stale, live], profileTimeZone: 'Asia/Tokyo (UTC +09:00)' });
 		const [read] = await Promise.all([
 			page.waitForResponse((response) => {
 				const url = new URL(response.url());
@@ -1452,9 +1452,19 @@ test.describe('My Week while traveling', () => {
 					url.searchParams.get('billableOnly') !== 'true'
 				);
 			}),
-			openTravelWeek(page, fixture, '2026-11-25T05:30:00Z')
+			openTravelWeek(page, fixture, '2026-11-25T05:30:55Z')
 		]);
 		expect(await read.json()).toEqual([stale, live]);
+		await expect(weekFigureOf(page)).toHaveText(EN.dashboard.myWeek.TRACKED_THIS_WEEK);
+		await expect(dayTotal(page, 'Wednesday, Nov 25')).toHaveText(durationOf(45 * 60));
+		const currentReads = () =>
+			served.weekReads().filter((call) => call.params.startDate === '2026-11-21T15:00:00.000Z').length;
+		const initialReads = currentReads();
+		await tabOf(page, EN.common.LAST_WEEK).click();
+		await expect(page.getByText(EN.dashboard.myWeek.EMPTY_LAST_WEEK, { exact: true })).toBeVisible();
+		// Cross the minute boundary inside the live query's 30-second freshness window.
+		await page.clock.setFixedTime(new Date('2026-11-25T05:31:05Z'));
+		await tabOf(page, EN.common.THIS_WEEK).click();
 		await expect(weekFigureOf(page)).toHaveText(EN.dashboard.myWeek.TRACKED_THIS_WEEK);
 		await expect(summaryOf(page).locator('p > [aria-hidden="true"]')).toHaveText(durationOf(65 * 60));
 		await expect(dayTotal(page, 'Tuesday, Nov 24')).toHaveText(durationOf(20 * 60));
@@ -1468,6 +1478,7 @@ test.describe('My Week while traveling', () => {
 				.filter({ has: page.getByRole('link', { name: title, exact: true }) });
 			await expect(row.getByText(durationOf(minutes * 60), { exact: true })).toBeVisible();
 		}
+		expect(currentReads()).toBe(initialReads);
 		expect(consoleFindings(shield)).toEqual([]);
 	});
 

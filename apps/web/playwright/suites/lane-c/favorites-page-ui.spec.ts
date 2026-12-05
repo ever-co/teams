@@ -590,6 +590,23 @@ const waitUntilSettled = async (page: Page) => {
 	await expect(section(page, T.kinds.CHAT).getByRole('link', { name: NAME_CHAT_A })).toBeVisible({ timeout: 30_000 });
 };
 
+function favoriteAndDetailWrites(page: Page, detailPath: string) {
+	const writes: string[][] = [];
+	page.on('request', (req) => {
+		const url = new URL(req.url());
+		if (
+			url.origin === MOCK_ORIGIN &&
+			['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method()) &&
+			(url.pathname === detailPath ||
+				url.pathname === '/api/favorite' ||
+				url.pathname.startsWith('/api/favorite/'))
+		) {
+			writes.push([req.method(), url.pathname]);
+		}
+	});
+	return writes;
+}
+
 test.describe('favorites page UI (lane-c)', () => {
 	test("lists every kind the person starred, in the page's order, each row as printed", async ({
 		page,
@@ -702,6 +719,7 @@ test.describe('favorites page UI (lane-c)', () => {
 	});
 
 	test('removing a saved task outside the active team list clears only that favorite', async ({ page, fixture }) => {
+		const writes = favoriteAndDetailWrites(page, '/api/tasks/' + TASK_OTHER);
 		const saved = await serveFavorites(page, {
 			favorites: [
 				favRow(FAV_TEAM_TASK, 'Task', fixture.ids.task, fixture),
@@ -758,12 +776,7 @@ test.describe('favorites page UI (lane-c)', () => {
 		await expect(tasks.getByRole('link')).toHaveCount(1);
 		await expect(other).toHaveCount(0);
 		expect(saved.favoriteIds()).toEqual([FAV_TEAM_TASK]);
-		expect(
-			saved
-				.calls()
-				.filter((call) => call.method !== 'GET')
-				.map((call) => [call.method, call.path])
-		).toEqual([['DELETE', '/api/favorite/' + FAV_TASK_OTHER]]);
+		expect(writes).toEqual([['DELETE', '/api/favorite/' + FAV_TASK_OTHER]]);
 	});
 
 	test('a row of each kind opens that item', async ({ page, fixture, shield }) => {
@@ -956,8 +969,20 @@ test.describe('favorites page UI (lane-c)', () => {
 		try {
 			await projects.getByRole('button', { name: removeNamed(NAME_PROJECT_A) }).click();
 			for (const link of alphaLinks) await expect(link).toHaveCount(0);
-			await tasks.getByRole('button', { name: removeNamed(NAME_TASK_OTHER) }).click();
-			await expect.poll(() => served.deleteAnswered()).toEqual([FAV_TASK_OTHER]);
+			const taskUrl = origin + '/api/favorite/' + FAV_TASK_OTHER;
+			const [taskAnswer] = await Promise.all([
+				page.waitForResponse(
+					(response) => response.request().method() === 'DELETE' && response.url() === taskUrl
+				),
+				tasks.getByRole('button', { name: removeNamed(NAME_TASK_OTHER) }).click()
+			]);
+			expect(taskAnswer.status()).toBe(200);
+			expect(await taskAnswer.finished()).toBeNull();
+			await page.waitForFunction((url) => performance.getEntriesByName(url, 'resource').length > 0, taskUrl);
+			await page.evaluate(
+				() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+			);
+			expect(served.deleteAnswered()).toEqual([FAV_TASK_OTHER]);
 			for (const link of taskLinks) await expect(link).toHaveCount(0);
 			expect(blockedReads).toBe(0);
 			releaseDelete();
@@ -1470,7 +1495,7 @@ test.describe('favorites page UI (lane-c)', () => {
 		await setFavoriteFeatures(page, { docs: false, chat: false });
 		const active = favRow(FAV_ALPHA, 'OrganizationProject', PROJECT_A, fixture);
 		const archived = favRow(FAV_ARCHIVED, 'OrganizationProject', PROJECT_ARCHIVED, fixture);
-		const served = await serveFavorites(page, {
+		await serveFavorites(page, {
 			favorites: [active, archived],
 			projects: servedProjects(fixture),
 			pages: [],
@@ -1479,6 +1504,7 @@ test.describe('favorites page UI (lane-c)', () => {
 			states: []
 		});
 		const detailPath = '/api/organization-projects/' + PROJECT_ARCHIVED;
+		const writes = favoriteAndDetailWrites(page, detailPath);
 		await page.route(
 			(url) => url.origin === MOCK_ORIGIN && url.pathname === detailPath,
 			async (route) => {
@@ -1539,11 +1565,6 @@ test.describe('favorites page UI (lane-c)', () => {
 		await page.goBack({ waitUntil: 'domcontentloaded' });
 		await expect(control).toBeVisible();
 		await expect(link).toHaveCount(0);
-		expect(
-			served
-				.calls()
-				.filter((call) => call.method !== 'GET')
-				.map((call) => [call.method, call.path])
-		).toEqual([['DELETE', removePath]]);
+		expect(writes).toEqual([['DELETE', removePath]]);
 	});
 });

@@ -1377,13 +1377,13 @@ test.describe('lane-c · Settings › Team › Automations: what the page shows 
 		const switchName = (name: string) => filled('SWITCH_ARIA', { name });
 		const lastSwitch = page.getByRole('switch', { name: switchName(last.name), exact: true });
 		const scope = { organizationId: organizationIdOf(fixture), tenantId: tenantIdOf(fixture) };
-		const assertOrder = async () => {
-			await expect.poll(() => ruleNames(page)).toEqual([last.name, first.name, middle.name]);
+		const assertOrder = async (middleName = middle.name) => {
+			await expect.poll(() => ruleNames(page)).toEqual([last.name, first.name, middleName]);
 			await expect
 				.poll(() => switchStates(page))
 				.toEqual(
 					[last, first, middle].map((rule) => ({
-						label: switchName(rule.name),
+						label: switchName(rule.id === middle.id ? middleName : rule.name),
 						checked: String(rule.id !== last.id)
 					}))
 				);
@@ -1417,6 +1417,10 @@ test.describe('lane-c · Settings › Team › Automations: what the page shows 
 					new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
 			);
 			await assertOrder();
+			const renamed = 'Reconciled middle rule';
+			const storedMiddle = served.items.find((rule) => rule.id === middle.id);
+			if (!storedMiddle) throw new Error('Expected the middle rule to be stored');
+			storedMiddle.name = renamed;
 			releaseList();
 			const reconciled = await read.response();
 			expect(reconciled?.ok()).toBe(true);
@@ -1425,8 +1429,9 @@ test.describe('lane-c · Settings › Team › Automations: what the page shows 
 					expect.objectContaining({ id: rule.id, position, isEnabled: rule.id !== last.id })
 				)
 			);
+			await assertOrder(renamed);
 			await page.reload({ waitUntil: 'domcontentloaded' });
-			await assertOrder();
+			await assertOrder(renamed);
 			expect(served.calls.filter((call) => call.method === 'PUT').map((call) => call.path)).toEqual([
 				updatePath,
 				ORDER_ROUTE,

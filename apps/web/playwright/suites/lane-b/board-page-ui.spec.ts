@@ -552,7 +552,7 @@ test.describe('lane-b · the whiteboard page in the browser', () => {
 		await expect.poll(async () => (await canvasPaint(page)).darkBox).toEqual(firstBox);
 		await expect.poll(async () => (await canvasPaint(page)).dark).toBe(first.dark);
 
-		await page.keyboard.press('Control+z');
+		await page.keyboard.press('ControlOrMeta+z');
 		await expect.poll(async () => (await canvasPaint(page)).darkBox).toEqual(originalBox);
 		await expect.poll(async () => (await canvasPaint(page)).dark).toBe(original.dark);
 	});
@@ -563,17 +563,17 @@ test.describe('lane-b · the whiteboard page in the browser', () => {
 		const first = await paintRectangle(page);
 		expect(first.dark).toBeGreaterThan(0);
 		if (!first.darkBox) throw new Error('First rectangle was not painted');
-		await page.keyboard.press('Control+z');
+		await page.keyboard.press('ControlOrMeta+z');
 		await expect.poll(async () => (await canvasPaint(page)).darkBox).toBeNull();
 		const next = await paintRectangle(page, { x: 295, y: 480 });
 		if (!next.darkBox) throw new Error('Second rectangle was not painted');
 		expect(next.darkBox.minY).toBeGreaterThan(first.darkBox.maxY);
-		await page.keyboard.press('Control+Shift+z');
+		await page.keyboard.press('ControlOrMeta+Shift+z');
 		await expect.poll(async () => (await canvasPaint(page)).darkBox).toEqual(next.darkBox);
 		await expect.poll(async () => (await canvasPaint(page)).dark).toBe(next.dark);
-		await page.keyboard.press('Control+z');
+		await page.keyboard.press('ControlOrMeta+z');
 		await expect.poll(async () => (await canvasPaint(page)).dark).toBe(0);
-		await page.keyboard.press('Control+Shift+z');
+		await page.keyboard.press('ControlOrMeta+Shift+z');
 		await expect.poll(async () => (await canvasPaint(page)).darkBox).toEqual(next.darkBox);
 	});
 
@@ -585,9 +585,9 @@ test.describe('lane-b · the whiteboard page in the browser', () => {
 		await expect.poll(async () => (await canvasPaint(page)).dark).toBe(0);
 		const painted = await paintRectangle(page);
 		expect(painted.darkBox).not.toBeNull();
-		await page.keyboard.press('Control+z');
+		await page.keyboard.press('ControlOrMeta+z');
 		await expect.poll(async () => (await canvasPaint(page)).darkBox).toBeNull();
-		await page.keyboard.press('Control+Shift+z');
+		await page.keyboard.press('ControlOrMeta+Shift+z');
 		await expect.poll(async () => (await canvasPaint(page)).darkBox).toEqual(painted.darkBox);
 		await expect.poll(async () => (await canvasPaint(page)).dark).toBe(painted.dark);
 	});
@@ -1003,19 +1003,27 @@ test.describe('lane-b · the whiteboard page in the browser', () => {
 			};
 			const middleX = Math.floor(width / 2);
 			const middleY = Math.floor(height / 2);
-			const across = Array.from({ length: width }, (_, x) => x).filter((x) => dark(x, middleY));
+			const edgesAt = (y: number) => {
+				const xs = Array.from({ length: width }, (_, x) => x).filter((x) => dark(x, y));
+				return { left: Math.min(...xs), right: Math.max(...xs) };
+			};
 			const down = Array.from({ length: height }, (_, y) => y).filter((y) => dark(middleX, y));
 			return {
 				mime: blob.type,
-				spanX: Math.max(...across) - Math.min(...across) + 1,
+				middle: edgesAt(middleY),
+				otherRows: [edgesAt(middleY - 30), edgesAt(middleY + 30)],
 				spanY: Math.max(...down) - Math.min(...down) + 1,
 				centerDark: dark(middleX, middleY)
 			};
 		});
 		expect(shape.mime).toBe('image/png');
-		expect(Math.abs(shape.spanX - 180)).toBeLessThanOrEqual(5);
+		expect(Math.abs(shape.middle.right - shape.middle.left + 1 - 180)).toBeLessThanOrEqual(5);
 		expect(Math.abs(shape.spanY - 120)).toBeLessThanOrEqual(5);
 		expect(shape.centerDark).toBe(false);
+		for (const row of shape.otherRows) {
+			expect(Math.abs(row.left - shape.middle.left)).toBeLessThanOrEqual(5);
+			expect(Math.abs(row.right - shape.middle.right)).toBeLessThanOrEqual(5);
+		}
 	});
 
 	test('dropping a saved whiteboard scene opens its drawing for editing', async ({ app, context }, testInfo) => {
@@ -1088,7 +1096,7 @@ test.describe('lane-b · the whiteboard page in the browser', () => {
 		await page.mouse.click(paint.pageBox.x + shape.minX + shape.width / 2, paint.pageBox.y + shape.minY + 1);
 		await page.keyboard.press('Delete');
 		await expect.poll(async () => (await canvasPaint(page)).darkBox).toBeNull();
-		await page.keyboard.press('Control+z');
+		await page.keyboard.press('ControlOrMeta+z');
 		await expect.poll(async () => (await canvasPaint(page)).darkBox).toEqual(shape);
 		expectAllowedHosts(traffic, 'opening a drawing from disk');
 	});
@@ -1108,7 +1116,7 @@ test.describe('lane-b · the whiteboard page in the browser', () => {
 		const originalBounds = (await canvasPaint(source)).darkBox;
 		await source.locator('.excalidraw .App-toolbar .ToolIcon[title*="Selection"]').click();
 		await source.mouse.click(upper.pageBox.x + 440, upper.pageBox.y + 300);
-		await source.keyboard.press('Control+c');
+		await source.keyboard.press('ControlOrMeta+c');
 		const readText = () => source.evaluate(() => navigator.clipboard.readText());
 		await expect.poll(readText).toContain('excalidraw/clipboard');
 		const copied = JSON.parse(await readText());
@@ -1122,7 +1130,7 @@ test.describe('lane-b · the whiteboard page in the browser', () => {
 		await expect(canvas).toBeVisible();
 		expect((await canvasPaint(reader)).darkBox).toBeNull();
 		await canvas.click({ position: { x: 420, y: 335 } });
-		await reader.keyboard.press('Control+v');
+		await reader.keyboard.press('ControlOrMeta+v');
 		await expect.poll(async () => (await canvasPaint(reader)).darkBox).not.toBeNull();
 		const pasted = (await canvasPaint(reader)).darkBox;
 		if (!pasted) throw new Error('The destination board has no painted shape');
@@ -1150,7 +1158,7 @@ test.describe('lane-b · the whiteboard page in the browser', () => {
 		await page.locator('.excalidraw .App-toolbar .ToolIcon[title*="Selection"]').click();
 		await page.mouse.click(pageBox.x + 440, pageBox.y + 300);
 
-		await page.keyboard.press('Control+d');
+		await page.keyboard.press('ControlOrMeta+d');
 
 		await expect.poll(async () => (await canvasPaint(page)).darkBox?.maxX ?? -1).toBeGreaterThan(initialBox.maxX);
 		const duplicateBox = (await canvasPaint(page)).darkBox;
@@ -1169,7 +1177,7 @@ test.describe('lane-b · the whiteboard page in the browser', () => {
 
 		await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: APP_ORIGIN });
 		await page.evaluate(() => navigator.clipboard.writeText('Whiteboard duplicate pending'));
-		await page.keyboard.press('Control+c');
+		await page.keyboard.press('ControlOrMeta+c');
 		const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
 		await expect.poll(clipboard).toContain('excalidraw/clipboard');
 		const copied = JSON.parse(await clipboard());

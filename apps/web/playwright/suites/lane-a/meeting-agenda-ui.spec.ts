@@ -3,6 +3,8 @@ import { expect, test, type Page } from '../../fixtures';
 import { signInAndVisit } from '../../helpers';
 import { APP_ORIGIN, MOCK_ORIGIN } from '../../test-servers';
 
+test.use({ timezoneId: 'Europe/Madrid' });
+
 const OWN_TITLE = 'Own Agenda Meeting';
 const GUEST_TITLE = 'Guest Agenda Meeting';
 const GUEST_HOST = 'Mira Cole';
@@ -36,7 +38,7 @@ async function serveAgenda(page: Page, hosted = [ownMeeting]) {
 			(url.pathname === root || url.pathname.startsWith(root + '/')) &&
 			!['GET', 'OPTIONS'].includes(request.method())
 		)
-			writes.push(request.method());
+			writes.push(request.method() + ' ' + url.pathname);
 	});
 	const headers = {
 		'access-control-allow-origin': APP_ORIGIN,
@@ -63,7 +65,7 @@ async function serveAgenda(page: Page, hosted = [ownMeeting]) {
 test('deleting a hosted meeting leaves the other invitation on the agenda', async ({ page, fixture }) => {
 	const root = '/api/employee-appointment';
 	const ownList = [ownMeeting];
-	const deletedIds: string[] = [];
+	const deletePath = root + '/' + ownMeeting.id;
 	const headers = {
 		'access-control-allow-origin': APP_ORIGIN,
 		'access-control-allow-credentials': 'true',
@@ -74,19 +76,13 @@ test('deleting a hosted meeting leaves the other invitation on the agenda', asyn
 	const writes = await serveAgenda(page, ownList);
 
 	await page.route(
-		(url) => url.origin === MOCK_ORIGIN && url.pathname.startsWith(root),
+		(url) => url.origin === MOCK_ORIGIN && url.pathname === deletePath,
 		async (route) => {
 			const request = route.request();
 			if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
 			if (request.method() !== 'DELETE') return route.fallback();
 
-			const id = new URL(request.url()).pathname.split('/').pop() ?? '';
-			deletedIds.push(id);
-
-			if (id === ownMeeting.id) {
-				ownList.length = 0;
-			}
-
+			ownList.length = 0;
 			return route.fulfill({ headers, json: { success: true } });
 		}
 	);
@@ -103,7 +99,7 @@ test('deleting a hosted meeting leaves the other invitation on the agenda', asyn
 	await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
 	await page.getByRole('button', { name: 'Cancel meeting', exact: true }).click();
 
-	await expect.poll(() => deletedIds).toEqual([ownMeeting.id]);
+	await expect.poll(() => writes).toEqual(['DELETE ' + deletePath]);
 	await expect(ownCard).toHaveCount(0);
 	await expect(guestCard).toBeVisible();
 
@@ -112,7 +108,7 @@ test('deleting a hosted meeting leaves the other invitation on the agenda', asyn
 	await expect(page.getByTestId('scheduled-meeting')).toHaveCount(1);
 	await expect(ownCard).toHaveCount(0);
 	await expect(guestCard.getByText('Invited', { exact: true })).toBeVisible();
-	expect(writes).toEqual(['DELETE']);
+	expect(writes).toEqual(['DELETE ' + deletePath]);
 });
 
 test('distinguishes hosted meetings from invitations on the same agenda', async ({ page, fixture }) => {
@@ -412,7 +408,11 @@ test('retrying failed invitations keeps the hosted meeting on the agenda', async
 	const calls: Array<{ method: string; path: string }> = [];
 	page.on('request', (req) => {
 		const url = new URL(req.url());
-		if (url.origin === MOCK_ORIGIN && [root, invited].includes(url.pathname) && req.method() !== 'OPTIONS')
+		if (
+			url.origin === MOCK_ORIGIN &&
+			(url.pathname === root || url.pathname.startsWith(root + '/')) &&
+			req.method() !== 'OPTIONS'
+		)
 			calls.push({ method: req.method(), path: url.pathname });
 	});
 	let available = false;

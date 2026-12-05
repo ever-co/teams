@@ -2154,6 +2154,11 @@ test('reopening a canceled member merge discards the previous preview and target
 		const answer = await request.response();
 		expect(answer?.status()).toBe(200);
 		expect(await answer!.json()).toMatchObject({ targetEmployeeId: first.employeeId, timeLogs: 3 });
+		// The renderer must consume the first preview and paint before a second selection can supersede it.
+		await page.waitForFunction((url) => performance.getEntriesByName(url, 'resource').length > 0, request.url());
+		await page.evaluate(
+			() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+		);
 		await expect(confirm).toBeDisabled();
 		await expect(picker).toHaveText('Pick a member');
 		await expect(dialog.getByText(/receives 3 entries/)).toHaveCount(0);
