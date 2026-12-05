@@ -63,7 +63,7 @@ jobs:
           github-token: ${{ secrets.GH_TOKEN }}
           script: |
             const owner = 'ever-co';
-            const repo = 'ever-teams-desktop';
+            const repo = 'teams-desktop';
             // Same rule as the bump-version-electron.js scripts: the newest vX.Y.Z tag of ever-co/teams
             const tags = await github.paginate(github.rest.repos.listTags, { owner, repo: 'teams', per_page: 100 });
             const newest = (list) => list
@@ -239,7 +239,7 @@ jobs:
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
           PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
-          DESKTOP_TIMER_APP_REPO_NAME: 'ever-teams-desktop'
+          DESKTOP_TIMER_APP_REPO_NAME: 'teams-desktop'
           DESKTOP_TIMER_APP_REPO_OWNER: 'ever-co'
           COMPANY_SITE_LINK: "https://ever.team"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
@@ -363,7 +363,7 @@ jobs:
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
           DESKTOP_TIMER_APP_ID: "com.ever.everteamsdesktop"
-          DESKTOP_TIMER_APP_REPO_NAME: "ever-teams-desktop"
+          DESKTOP_TIMER_APP_REPO_NAME: "teams-desktop"
           DESKTOP_TIMER_APP_REPO_OWNER: "ever-co"
           DESKTOP_TIMER_APP_WELCOME_TITLE: "Welcome to Ever Teams"
           DESKTOP_TIMER_APP_WELCOME_CONTENT: "Ever Teams is a productivity tool that helps you to stay focused on your work and manage your team work better."
@@ -593,7 +593,7 @@ jobs:
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
           PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
-          DESKTOP_TIMER_APP_REPO_NAME: 'ever-teams-desktop'
+          DESKTOP_TIMER_APP_REPO_NAME: 'teams-desktop'
           DESKTOP_TIMER_APP_REPO_OWNER: 'ever-co'
           COMPANY_SITE_LINK: "https://ever.team"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
@@ -707,7 +707,7 @@ jobs:
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
           DESKTOP_TIMER_APP_ID: "com.ever.everteamsdesktop"
-          DESKTOP_TIMER_APP_REPO_NAME: "ever-teams-desktop"
+          DESKTOP_TIMER_APP_REPO_NAME: "teams-desktop"
           DESKTOP_TIMER_APP_REPO_OWNER: "ever-co"
           DESKTOP_TIMER_APP_WELCOME_TITLE: "Welcome to Ever Teams"
           DESKTOP_TIMER_APP_WELCOME_CONTENT: "Ever Teams is a productivity tool that helps you to stay focused on your work and manage your team work better."
@@ -897,7 +897,7 @@ jobs:
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
           PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
-          DESKTOP_TIMER_APP_REPO_NAME: 'ever-teams-desktop'
+          DESKTOP_TIMER_APP_REPO_NAME: 'teams-desktop'
           DESKTOP_TIMER_APP_REPO_OWNER: 'ever-co'
           COMPANY_SITE_LINK: "https://ever.team"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
@@ -1015,7 +1015,7 @@ jobs:
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
           DESKTOP_TIMER_APP_ID: "com.ever.everteamsdesktop"
-          DESKTOP_TIMER_APP_REPO_NAME: "ever-teams-desktop"
+          DESKTOP_TIMER_APP_REPO_NAME: "teams-desktop"
           DESKTOP_TIMER_APP_REPO_OWNER: "ever-co"
           DESKTOP_TIMER_APP_WELCOME_TITLE: "Welcome to Ever Teams"
           DESKTOP_TIMER_APP_WELCOME_CONTENT: "Ever Teams is a productivity tool that helps you to stay focused on your work and manage your team work better."
@@ -1297,7 +1297,7 @@ jobs:
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
           PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
-          DESKTOP_TIMER_APP_REPO_NAME: 'ever-teams-desktop'
+          DESKTOP_TIMER_APP_REPO_NAME: 'teams-desktop'
           DESKTOP_TIMER_APP_REPO_OWNER: 'ever-co'
           COMPANY_SITE_LINK: "https://ever.team"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
@@ -1425,7 +1425,7 @@ jobs:
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
           DESKTOP_TIMER_APP_ID: "com.ever.everteamsdesktop"
-          DESKTOP_TIMER_APP_REPO_NAME: "ever-teams-desktop"
+          DESKTOP_TIMER_APP_REPO_NAME: "teams-desktop"
           DESKTOP_TIMER_APP_REPO_OWNER: "ever-co"
           DESKTOP_TIMER_APP_WELCOME_TITLE: "Welcome to Ever Teams"
           DESKTOP_TIMER_APP_WELCOME_CONTENT: "Ever Teams is a productivity tool that helps you to stay focused on your work and manage your team work better."
@@ -1682,7 +1682,7 @@ jobs:
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
           PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
-          DESKTOP_TIMER_APP_REPO_NAME: 'ever-teams-desktop'
+          DESKTOP_TIMER_APP_REPO_NAME: 'teams-desktop'
           DESKTOP_TIMER_APP_REPO_OWNER: 'ever-co'
           COMPANY_SITE_LINK: "https://ever.team"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
@@ -1806,7 +1806,7 @@ jobs:
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
           DESKTOP_TIMER_APP_ID: "com.ever.everteamsdesktop"
-          DESKTOP_TIMER_APP_REPO_NAME: "ever-teams-desktop"
+          DESKTOP_TIMER_APP_REPO_NAME: "teams-desktop"
           DESKTOP_TIMER_APP_REPO_OWNER: "ever-co"
           DESKTOP_TIMER_APP_WELCOME_TITLE: "Welcome to Ever Teams"
           DESKTOP_TIMER_APP_WELCOME_CONTENT: "Ever Teams is a productivity tool that helps you to stay focused on your work and manage your team work better."
@@ -1896,7 +1896,7 @@ jobs:
           github-token: ${{ secrets.GH_TOKEN }}
           script: |
             const owner = 'ever-co';
-            const repo = 'ever-teams-desktop';
+            const repo = 'teams-desktop';
             const tag = process.env.RELEASE_TAG;
             const { data: releases } = await github.rest.repos.listReleases({ owner, repo, per_page: 100 });
             const release = releases.find((r) => r.tag_name === tag);
