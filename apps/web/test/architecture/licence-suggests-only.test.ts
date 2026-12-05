@@ -119,8 +119,12 @@ function licenceLinesOf(source: string): string[] {
 
 /** The one file that may open a page outside the app: the Licence section, from its "Open" button. */
 const OPENER_FILE = 'core/components/settings/pages/workspace/workspace-licence-section.tsx';
-/** What opening a page is written with: `open` (a call or a reference), the location, a link, a target. */
-const OPENS_A_PAGE = /\bopen\b|location\s*\.\s*(?:assign|replace|href)\b|<a\b|\btarget=/g;
+/**
+ * What opening a page is written with: `open` (a call or a reference), a link, a target, and the location
+ * where it is navigated: `.assign`, `.replace`, `.href`, any bracket access (`location['href']`) and an
+ * assignment to the location itself. Reading `location.hash` opens nothing and is not listed.
+ */
+const OPENS_A_PAGE = /\bopen\b|\blocation\s*(?:\.\s*(?:assign|replace|href)\b|\[|=(?!=))|<a\b|\btarget=/g;
 /** The opener as it must read: a new tab that gets no handle on this page, handed to a press. */
 const OPEN_ON_PRESS =
 	/const open = \(\) => \{\s*window\.open\(action\.address, '_blank', 'noopener,noreferrer'\);\s*\};[\s\S]*\bonClick=\{open\}/;
@@ -197,13 +201,22 @@ describe('the scanners (known-bad inputs)', () => {
 			{ file: notice, source: press },
 			{ file: OPENER_FILE, source: '<a href={action.address} target="_blank">Open</a>' },
 			{ file: notice, source: 'window.location.href = summary.links.pricing;' },
-			{ file: notice, source: 'location.assign(summary.links.pricing);' }
+			{ file: notice, source: 'location.assign(summary.links.pricing);' },
+			// The location in the spellings a dot-only pattern misses, the first beside the allowed press
+			{ file: OPENER_FILE, source: `${press}\nwindow.location['href'] = action.address;` },
+			{ file: notice, source: 'globalThis.location = summary.links.pricing;' }
 		];
 
 		for (const file of bad) {
 			expect(pageOpenersIn([file])).not.toEqual([]);
 		}
 		expect(pageOpenersIn([{ file: OPENER_FILE, source: press }])).toEqual([]);
+		// Reading where the page is opens nothing
+		expect(
+			pageOpenersIn([
+				{ file: OPENER_FILE, source: `${press}\nif (window.location.hash === '#licence') focus();` }
+			])
+		).toEqual([]);
 		// A comment opens nothing, and neither does the anchor the notice leads to inside the app
 		expect(
 			pageOpenersIn([{ file: notice, source: '// A person may open it later\n<Link href={HREF} />' }])
