@@ -22,6 +22,25 @@ type CookieToAdd = Parameters<BrowserContext['addCookies']>[0][number];
  */
 export { APP_ORIGIN };
 
+/** Arm while a route is held. Wait for the document to receive that resource and paint before checking the form. */
+export async function watchHeldResponseRender(page: Page, url: string) {
+	const checkpoint = await page.evaluateHandle((resourceUrl) => {
+		const rendered = new Promise<void>((resolve) => {
+			const observer = new PerformanceObserver((entries) => {
+				if (!entries.getEntriesByName(resourceUrl, 'resource').length) return;
+				observer.disconnect();
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+			});
+			observer.observe({ entryTypes: ['resource'] });
+		});
+		return { rendered };
+	}, url);
+	return async () => {
+		await checkpoint.evaluate(({ rendered }) => rendered);
+		await checkpoint.dispose();
+	};
+}
+
 /** UTC-profile fixtures show the zone notice if the browser observes a different offset during the coming year. */
 export function browserDiffersFromUtc(page: Page): Promise<boolean> {
 	return page.evaluate(() => {
