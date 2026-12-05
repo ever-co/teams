@@ -2,7 +2,7 @@
 	"npmClient": "yarn",
 	"version": "independent",
 	"changelog": {
-		"repo": "ever-co/ever-teams",
+		"repo": "ever-co/teams",
 		"cacheDir": ".changelog",
 		"labels": {}
 	},

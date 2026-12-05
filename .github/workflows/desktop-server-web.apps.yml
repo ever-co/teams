@@ -47,7 +47,7 @@ jobs:
         run: |
           deadline=$((SECONDS + 450))
           while [ "$SECONDS" -lt "$deadline" ]; do
-            if timeout 30 git ls-remote --tags https://github.com/ever-co/ever-teams | grep -Eq "^${SHA}[[:space:]]+refs/tags/v[0-9]+[.][0-9]+[.][0-9]+(\^\{\})?$"; then
+            if timeout 30 git ls-remote --tags https://github.com/ever-co/teams | grep -Eq "^${SHA}[[:space:]]+refs/tags/v[0-9]+[.][0-9]+[.][0-9]+(\^\{\})?$"; then
               echo "${SHA} is tagged"
               exit 0
             fi
@@ -64,8 +64,8 @@ jobs:
           script: |
             const owner = 'ever-co';
             const repo = 'ever-teams-web-server';
-            // Same rule as the bump-version-electron.js scripts: the newest vX.Y.Z tag of ever-co/ever-teams
-            const tags = await github.paginate(github.rest.repos.listTags, { owner, repo: 'ever-teams', per_page: 100 });
+            // Same rule as the bump-version-electron.js scripts: the newest vX.Y.Z tag of ever-co/teams
+            const tags = await github.paginate(github.rest.repos.listTags, { owner, repo: 'teams', per_page: 100 });
             const newest = (list) => list
               .map((t) => t.name)
               .filter((name) => /^v[0-9]+[.][0-9]+[.][0-9]+$/.test(name))
@@ -76,7 +76,7 @@ jobs:
             const headSha = context.payload.workflow_run && context.payload.workflow_run.head_sha;
             const tag = newest(tags.filter((t) => headSha && t.commit && t.commit.sha === headSha)) || newest(tags);
             if (!tag) {
-              core.warning('No vX.Y.Z tag on ever-co/ever-teams: the builds pick their own version');
+              core.warning('No vX.Y.Z tag on ever-co/teams: the builds pick their own version');
               return;
             }
             // Output first: if the release calls below fail, the builds still share this version and publish-release still runs
@@ -182,7 +182,7 @@ jobs:
         run: 'sudo npm install --quiet -g node-gyp@10.2.0 ts-node@10.9.2 nx@^23.3.0'
 
       - name: Configure Registry
-        uses: ever-co/ever-gauzy/.github/actions/configure-registry@727973d766f3968d3f1184300af085872abcb20b
+        uses: ever-co/gauzy/.github/actions/configure-registry@727973d766f3968d3f1184300af085872abcb20b
         with:
           verdaccio-registry: ${{ vars.VERDACCIO_REGISTRY }}
           verdaccio-token: ${{ secrets.VERDACCIO_TOKEN }}
@@ -225,7 +225,7 @@ jobs:
         env:
           # The version create-release picked (empty if it failed: the script then picks the newest tag)
           DESKTOP_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_WEB_SERVER_APP_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_REPO_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_REPO_OWNER: "ever-co"
@@ -283,7 +283,7 @@ jobs:
           COMPANY_FACEBOOK_LINK: "https://www.facebook.com/everteamshq"
           COMPANY_TWITTER_LINK: "https://twitter.com/ever_teams"
           COMPANY_LINKEDIN_LINK: "https://www.linkedin.com/company/ever-co"
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_WEB_SERVER_APP_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_APP_DESCRIPTION: "Ever Teams Web Server"
           DESKTOP_WEB_SERVER_APP_ID: "com.ever.everteamswebserver"
@@ -298,7 +298,7 @@ jobs:
           # 13x "Error downloading language …: Not Found"). Leave the URL empty so the complete ui-core
           # translations are bundled; set repo/org var DESKTOP_I18N_FILES_URL to a folder of Ever
           # Teams-specific <lang>.json files to override (previous value:
-          # https://raw.githubusercontent.com/ever-co/ever-teams/develop/apps/server-web/i18n).
+          # https://raw.githubusercontent.com/ever-co/teams/develop/apps/server-web/i18n).
           I18N_FILES_URL: ${{ vars.DESKTOP_I18N_FILES_URL }}
           PLATFORM_LOGO: "https://ever.team/assets/ever-teams.png"
           GAUZY_DESKTOP_LOGO_512X512: "https://ever.team/assets/ever-teams-512x512.png"
@@ -510,7 +510,7 @@ jobs:
         env:
           # The version create-release picked (empty if it failed: the script then picks the newest tag)
           DESKTOP_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_WEB_SERVER_APP_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_REPO_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_REPO_OWNER: "ever-co"
@@ -574,7 +574,7 @@ jobs:
           COMPANY_FACEBOOK_LINK: "https://www.facebook.com/everteamshq"
           COMPANY_TWITTER_LINK: "https://twitter.com/ever_teams"
           COMPANY_LINKEDIN_LINK: "https://www.linkedin.com/company/ever-co"
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_WEB_SERVER_APP_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_APP_DESCRIPTION: "Ever Teams Web Server"
           DESKTOP_WEB_SERVER_APP_ID: "com.ever.everteamswebserver"
@@ -589,7 +589,7 @@ jobs:
           # 13x "Error downloading language …: Not Found"). Leave the URL empty so the complete ui-core
           # translations are bundled; set repo/org var DESKTOP_I18N_FILES_URL to a folder of Ever
           # Teams-specific <lang>.json files to override (previous value:
-          # https://raw.githubusercontent.com/ever-co/ever-teams/develop/apps/server-web/i18n).
+          # https://raw.githubusercontent.com/ever-co/teams/develop/apps/server-web/i18n).
           I18N_FILES_URL: ${{ vars.DESKTOP_I18N_FILES_URL }}
           PLATFORM_LOGO: "https://ever.team/assets/ever-teams.png"
           GAUZY_DESKTOP_LOGO_512X512: "https://ever.team/assets/ever-teams-512x512.png"
@@ -761,7 +761,7 @@ jobs:
         env:
           # The version create-release picked (empty if it failed: the script then picks the newest tag)
           DESKTOP_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_WEB_SERVER_APP_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_REPO_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_REPO_OWNER: "ever-co"
@@ -838,7 +838,7 @@ jobs:
           COMPANY_FACEBOOK_LINK: "https://www.facebook.com/everteamshq"
           COMPANY_TWITTER_LINK: "https://twitter.com/ever_teams"
           COMPANY_LINKEDIN_LINK: "https://www.linkedin.com/company/ever-co"
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_WEB_SERVER_APP_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_APP_DESCRIPTION: "Ever Teams Web Server"
           DESKTOP_WEB_SERVER_APP_ID: "com.ever.everteamswebserver"
@@ -853,7 +853,7 @@ jobs:
           # 13x "Error downloading language …: Not Found"). Leave the URL empty so the complete ui-core
           # translations are bundled; set repo/org var DESKTOP_I18N_FILES_URL to a folder of Ever
           # Teams-specific <lang>.json files to override (previous value:
-          # https://raw.githubusercontent.com/ever-co/ever-teams/develop/apps/server-web/i18n).
+          # https://raw.githubusercontent.com/ever-co/teams/develop/apps/server-web/i18n).
           I18N_FILES_URL: ${{ vars.DESKTOP_I18N_FILES_URL }}
           PLATFORM_LOGO: "https://ever.team/assets/ever-teams.png"
           GAUZY_DESKTOP_LOGO_512X512: "https://ever.team/assets/ever-teams-512x512.png"
@@ -1074,7 +1074,7 @@ jobs:
           "PYTHON=$py"            | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Configure Registry
-        uses: ever-co/ever-gauzy/.github/actions/configure-registry@727973d766f3968d3f1184300af085872abcb20b
+        uses: ever-co/gauzy/.github/actions/configure-registry@727973d766f3968d3f1184300af085872abcb20b
         with:
           verdaccio-registry: ${{ vars.VERDACCIO_REGISTRY }}
           verdaccio-token: ${{ secrets.VERDACCIO_TOKEN }}
@@ -1123,7 +1123,7 @@ jobs:
           AZURE_CERT_PROFILE_NAME: ${{ secrets.AZURE_CERT_PROFILE_NAME }}
           AZURE_CODE_SIGNING_ACCOUNT: ${{ vars.AZURE_CODE_SIGNING_ACCOUNT || 'ever' }}
           AZURE_CODE_SIGNING_ENDPOINT: ${{ vars.AZURE_CODE_SIGNING_ENDPOINT || 'https://eus.codesigning.azure.net/' }}
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_WEB_SERVER_APP_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_REPO_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_REPO_OWNER: "ever-co"
@@ -1222,7 +1222,7 @@ jobs:
           COMPANY_FACEBOOK_LINK: "https://www.facebook.com/everteamshq"
           COMPANY_TWITTER_LINK: "https://twitter.com/ever_teams"
           COMPANY_LINKEDIN_LINK: "https://www.linkedin.com/company/ever-co"
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_WEB_SERVER_APP_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_APP_DESCRIPTION: "Ever Teams Web Server"
           DESKTOP_WEB_SERVER_APP_ID: "com.ever.everteamswebserver"
@@ -1237,7 +1237,7 @@ jobs:
           # 13x "Error downloading language …: Not Found"). Leave the URL empty so the complete ui-core
           # translations are bundled; set repo/org var DESKTOP_I18N_FILES_URL to a folder of Ever
           # Teams-specific <lang>.json files to override (previous value:
-          # https://raw.githubusercontent.com/ever-co/ever-teams/develop/apps/server-web/i18n).
+          # https://raw.githubusercontent.com/ever-co/teams/develop/apps/server-web/i18n).
           I18N_FILES_URL: ${{ vars.DESKTOP_I18N_FILES_URL }}
           PLATFORM_LOGO: "https://ever.team/assets/ever-teams.png"
           GAUZY_DESKTOP_LOGO_512X512: "https://ever.team/assets/ever-teams-512x512.png"
@@ -1493,7 +1493,7 @@ jobs:
           # "SignTool failed with exit code 3", taking the whole build down. Without
           # WINDOWS_PUBLISHER_NAME the bump script emits no signer, so ARM64 builds
           # unsigned and succeeds; electron-updater verification stays off for it. x64 signs.
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_WEB_SERVER_APP_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_REPO_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_REPO_OWNER: "ever-co"
@@ -1588,7 +1588,7 @@ jobs:
           COMPANY_FACEBOOK_LINK: "https://www.facebook.com/everteamshq"
           COMPANY_TWITTER_LINK: "https://twitter.com/ever_teams"
           COMPANY_LINKEDIN_LINK: "https://www.linkedin.com/company/ever-co"
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_WEB_SERVER_APP_NAME: "ever-teams-web-server"
           DESKTOP_WEB_SERVER_APP_DESCRIPTION: "Ever Teams Web Server"
           DESKTOP_WEB_SERVER_APP_ID: "com.ever.everteamswebserver"
@@ -1603,7 +1603,7 @@ jobs:
           # 13x "Error downloading language …: Not Found"). Leave the URL empty so the complete ui-core
           # translations are bundled; set repo/org var DESKTOP_I18N_FILES_URL to a folder of Ever
           # Teams-specific <lang>.json files to override (previous value:
-          # https://raw.githubusercontent.com/ever-co/ever-teams/develop/apps/server-web/i18n).
+          # https://raw.githubusercontent.com/ever-co/teams/develop/apps/server-web/i18n).
           I18N_FILES_URL: ${{ vars.DESKTOP_I18N_FILES_URL }}
           PLATFORM_LOGO: "https://ever.team/assets/ever-teams.png"
           GAUZY_DESKTOP_LOGO_512X512: "https://ever.team/assets/ever-teams-512x512.png"
