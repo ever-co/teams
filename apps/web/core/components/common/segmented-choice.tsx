@@ -1,14 +1,16 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useActiveIndicator } from '@/core/hooks/common/use-active-indicator';
 import { cn } from '@/core/lib/helpers';
 
 interface SegmentedChoiceProps<T extends string> {
 	name: string;
 	legend: string;
-	options: ReadonlyArray<{ value: T; label: string }>;
+	options: ReadonlyArray<{ value: T; label: ReactNode; ariaLabel?: string }>;
 	value: T;
 	onChange: (value: T) => void;
+	isLegendHidden?: boolean;
 }
 
 /** The chip's checked tint laid over the card colour, so the pill stays opaque on the grey track. */
@@ -20,16 +22,22 @@ export function SegmentedChoice<T extends string>({
 	legend,
 	options,
 	value,
-	onChange
+	onChange,
+	isLegendHidden = false
 }: Readonly<SegmentedChoiceProps<T>>) {
 	const { listRef, activeRef, box } = useActiveIndicator<HTMLDivElement, HTMLLabelElement>(value);
+	const legendClass = cn('text-sm leading-none font-medium', isLegendHidden && 'sr-only');
+	const isLegendShown = !isLegendHidden;
 
 	return (
 		<fieldset className="min-w-0">
-			<legend className="text-sm leading-none font-medium">{legend}</legend>
+			<legend className={legendClass}>{legend}</legend>
 			<div
 				ref={listRef}
-				className="bg-foreground/5 relative mt-3 grid auto-cols-fr grid-flow-col rounded-lg p-1 sm:max-w-xs"
+				className={cn(
+					'bg-foreground/5 relative grid auto-cols-fr grid-flow-col rounded-lg p-1 sm:max-w-xs',
+					isLegendShown && 'mt-3'
+				)}
 			>
 				{box && (
 					<span
@@ -60,6 +68,7 @@ export function SegmentedChoice<T extends string>({
 								name={name}
 								value={option.value}
 								checked={isActive}
+								aria-label={option.ariaLabel}
 								onChange={() => onChange(option.value)}
 								className="sr-only"
 							/>
