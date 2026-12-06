@@ -21,6 +21,21 @@
 html {
 	background: hsl(var(--sidebar-background));
 }
+html[data-text-size='smaller'] {
+	font-size: 87.5%;
+}
+html[data-text-size='small'] {
+	font-size: 93.75%;
+}
+html[data-text-size='default'] {
+	font-size: 100%;
+}
+html[data-text-size='large'] {
+	font-size: 112.5%;
+}
+html[data-text-size='larger'] {
+	font-size: 125%;
+}
 .go2812612974 {
 	z-index: 99999;
 }
