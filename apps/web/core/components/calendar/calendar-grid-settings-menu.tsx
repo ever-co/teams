@@ -112,7 +112,12 @@ export function CalendarGridSettingsMenu({ formatters }: Readonly<{ formatters: 
 					/>
 				)}
 			</PopoverTrigger>
-			<PopoverContent align="end" sideOffset={6} collisionPadding={12} className="w-80 p-0">
+			<PopoverContent
+				align="end"
+				sideOffset={6}
+				collisionPadding={12}
+				className="w-80 max-w-[calc(100vw-1rem)] p-0"
+			>
 				<p className="px-3 pt-2.5 pb-1 text-xs font-medium text-muted-foreground">{label}</p>
 				<div className="pb-1.5">
 					<DisplayRow label={t('dashboard.calendar.SETTINGS.SNAP')}>
