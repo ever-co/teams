@@ -36,7 +36,11 @@ jest.mock('@/core/components/notifications/inbox/notification-bell', () => ({
 jest.mock('@/core/components/whats-new/whats-new-button', () => ({
 	WhatsNewButton: ({ className }: { className?: string }) => <div data-testid="whats-new" className={className} />
 }));
-jest.mock('./header/command-palette-trigger', () => ({ CommandPaletteTrigger: () => null }));
+jest.mock('./header/command-palette-trigger', () => ({
+	CommandPaletteTrigger: ({ className }: { className?: string }) => (
+		<div data-testid="search-trigger" className={className} />
+	)
+}));
 jest.mock('../../common/keyboard-shortcuts', () => ({
 	KeyboardShortcuts: () => <div data-testid="keyboard-shortcuts" />
 }));
@@ -140,14 +144,23 @@ describe('Navbar, in a bar too narrow for the phone controls', () => {
 		expect(nav?.className).toContain('@max-[21.43rem]/bar:gap-1');
 	});
 
-	it("steps What's new aside before the inbox", () => {
+	it("steps What's new aside first, then the search icon", () => {
 		render(<Navbar showTimer />);
 
 		const whatsNew = screen.getByTestId('whats-new').className;
-		const inbox = screen.getByTestId('inbox-bell').className;
+		const search = screen.getByTestId('search-trigger').className;
 
 		expect(whatsNew).toContain('@max-[18.6rem]/bar:hidden');
-		expect(inbox).toContain('@max-[16.3rem]/bar:hidden');
+		expect(search).toContain('@max-[16.3rem]/bar:hidden');
+		expect(search).toContain('md:hidden');
+	});
+
+	it('never hides the inbox bell, the only way into the notifications by default', () => {
+		render(<Navbar showTimer />);
+
+		const bell = screen.getByTestId('inbox-bell').className;
+
+		expect(bell).not.toContain('hidden');
 	});
 
 	it('leaves the controls of a public team page alone, which has neither', () => {
