@@ -89,6 +89,11 @@
 		"dist"
 	],
 	"packageManager": "yarn@1.22.19",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/ever-co/teams.git",
+		"directory": "packages/toolkit/atoms"
+	},
 	"publishConfig": {
 		"access": "public"
 	}

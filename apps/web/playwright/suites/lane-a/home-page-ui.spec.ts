@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { BrowserContext, Page, Route } from '@playwright/test';
+import type { BrowserContext, Frame, Page, Route } from '@playwright/test';
 
 import { expect, test, type BootstrapFixture, type Shield } from '../../fixtures';
 import { APP_ORIGIN, mockReset, signInAndVisit, waitForShellReady } from '../../helpers';
@@ -751,6 +751,36 @@ const PAST_PLAN_ID = 'a7a7a7a7-7777-4777-8777-777777777777';
 const TODAY_PLAN_ID = 'f6f6f6f6-6666-4666-8666-666666666666';
 const PAST_TASK_ID = 'b8b8b8b8-8888-4888-8888-888888888888';
 
+function serveOutstandingPlans(
+	page: Page,
+	fixture: BootstrapFixture,
+	employee = {
+		id: fixture.ids.teammateEmployee,
+		fullName: fixture.names.teammate,
+		user: { id: fixture.ids.teammateUser, name: fixture.names.teammate }
+	}
+) {
+	return serveDailyPlans(page, fixture, [
+		{
+			id: PAST_PLAN_ID,
+			date: shiftDay(-1),
+			employeeId: employee.id,
+			employee,
+			taskIds: [PAST_TASK_ID],
+			status: 'open',
+			workTimePlanned: 2
+		},
+		{
+			id: TODAY_PLAN_ID,
+			date: dayKey(),
+			employeeId: fixture.ids.employee,
+			taskIds: [fixture.ids.task],
+			status: 'ready',
+			workTimePlanned: 8
+		}
+	]);
+}
+
 /* ------------------------------------------------------------------ the page's own pieces */
 
 const summaryRow = (page: Page) =>
@@ -900,6 +930,118 @@ const servedInvitations = async (page: Page, fixture: BootstrapFixture, script: 
 test.describe('lane-a · the home page: what a member is told and what the browser is asked for', () => {
 	test.afterEach(async () => {
 		await mockReset();
+	});
+
+	test('stopping another team’s task from Home keeps the timer stopped after reload', async ({
+		page,
+		fixture,
+		mock
+	}) => {
+		const otherTeam = {
+			id: '7c51d8b2-6a0b-4f0c-913a-9f34c53f0b11',
+			name: 'Design team',
+			organizationId: fixture.ids.organizationA,
+			tenantId: fixture.ids.tenantA
+		};
+		const otherTaskId = '6f49b771-12a3-4d72-9a88-707823d15e89';
+		const otherTaskTitle = 'Review the layout';
+		const statusPath = '/api/timesheet/timer/status';
+		const taskPath = `/api/tasks/${otherTaskId}`;
+		const teamsPath = '/api/organization-team';
+		const stopUrl = `${MOCK_API_ORIGIN}/api/timesheet/timer/stop`;
+
+		await mock.scenario({ timerRunning: true });
+		await openHome(page, fixture, async (target) => {
+			await target.route(
+				(url) => url.origin === MOCK_API_ORIGIN && [teamsPath, taskPath, statusPath].includes(url.pathname),
+				async (route) => {
+					const request = route.request();
+					if (request.method() !== 'GET') return route.fallback();
+					const path = new URL(request.url()).pathname;
+					const response = await route.fetch();
+					const data = await response.json();
+					if (path === teamsPath) {
+						const member = {
+							id: '0fe09037-9101-4651-9c2a-580606ec7bba',
+							employeeId: fixture.ids.employee,
+							employee: data.items[0].members.find(
+								(entry: { employeeId: string }) => entry.employeeId === fixture.ids.employee
+							).employee,
+							organizationTeamId: otherTeam.id
+						};
+						return route.fulfill({
+							response,
+							json: {
+								...data,
+								items: [...data.items, { ...otherTeam, members: [member] }],
+								total: data.total + 1
+							}
+						});
+					}
+					if (path === taskPath) {
+						return route.fulfill({
+							response,
+							json: { ...data, id: otherTaskId, title: otherTaskTitle, teams: [otherTeam] }
+						});
+					}
+					if (!data.running) return route.fulfill({ response });
+					return route.fulfill({
+						response,
+						json: {
+							...data,
+							lastLog: { ...data.lastLog, organizationTeamId: otherTeam.id, taskId: otherTaskId }
+						}
+					});
+				}
+			);
+		});
+
+		const surface = page.locator('[data-timer-surface]');
+		const teamHeading = page.getByRole('heading', { level: 1, name: fixture.names.teamA, exact: true });
+		await expect(teamHeading).toBeVisible();
+		await expect(surface.getByText(`Running in ${otherTeam.name}`, { exact: true })).toBeVisible();
+		await expect(surface.getByText(otherTaskTitle, { exact: true })).toBeVisible();
+		const [stop] = await Promise.all([
+			page.waitForResponse((response) => response.url() === stopUrl && response.request().method() === 'POST'),
+			surface.getByRole('button', { name: 'Stop timer', exact: true }).click()
+		]);
+		expect(stop.status()).toBe(200);
+		expect(stop.request().postDataJSON()).toMatchObject({ taskId: otherTaskId });
+		const start = surface.getByRole('button', { name: 'Start timer', exact: true });
+		await expect(start).toBeVisible();
+
+		let committed = false;
+		const onNavigation = (frame: Frame) => {
+			if (frame === page.mainFrame()) committed = true;
+		};
+		page.on('framenavigated', onNavigation);
+		const [freshRequest] = await Promise.all([
+			page.waitForRequest((request) => {
+				const url = new URL(request.url());
+				return (
+					committed &&
+					request.method() === 'GET' &&
+					url.origin === MOCK_API_ORIGIN &&
+					url.pathname === statusPath
+				);
+			}),
+			page.reload({ waitUntil: 'domcontentloaded' })
+		]);
+		page.off('framenavigated', onNavigation);
+		const statusAfterReload = await freshRequest.response();
+		if (!statusAfterReload) throw new Error('The reloaded page received no timer status response');
+		expect(statusAfterReload.status()).toBe(200);
+		expect(await statusAfterReload.json()).toMatchObject({ running: false });
+		await expect(teamHeading).toBeVisible();
+		await expect(start).toBeVisible();
+		await expect(surface.getByText(otherTaskTitle, { exact: true })).toHaveCount(0);
+		expect(await mock.state()).toMatchObject({ scenario: { timerRunning: false } });
+		const timerWrites = (await mock.requests()).filter(
+			(call) =>
+				call.method === 'POST' &&
+				['/api/timesheet/timer/start', '/api/timesheet/timer/stop'].includes(call.path)
+		);
+		expect(timerWrites).toEqual([expect.objectContaining({ path: '/api/timesheet/timer/stop', status: 200 })]);
 	});
 
 	// -------------------------------- 1. the lane's own home, nothing stubbed
@@ -1205,18 +1347,17 @@ test.describe('lane-a · the home page: what a member is told and what the brows
 			served.calls.filter((call) => call.method === 'GET' && call.path === MY_INVITES_ROUTE).length,
 			'the panel exists because the invitation read answered (`page-component.tsx:127-135`)'
 		).toBeGreaterThanOrEqual(1);
-		const mockInvitations = (await mock.calls('/invite')).map(
-			(request) => `${request.method} ${request.path.split('?')[0]}`
-		);
+		const readMockInvitations = async () =>
+			(await mock.calls('/invite')).map((request) => `${request.method} ${request.path.split('?')[0]}`);
+		await expect
+			.poll(readMockInvitations, { message: 'the mock receives the team invitation read', timeout: 25_000 })
+			.toContain('GET /api/invite');
+		const mockInvitations = await readMockInvitations();
 		report('mock-side invitation reads', mockInvitations);
 		expect(
 			mockInvitations.filter((line) => line.includes('/invite/me')),
 			"the mock was never asked for this person's own invitations: this file answered every one of those reads"
 		).toEqual([]);
-		expect(
-			mockInvitations.filter((line) => !line.includes('/invite/me')).length,
-			"the team's own invitation read (`GET /invite?where[teams][id][0]=…`) is still answered by the mock"
-		).toBeGreaterThanOrEqual(1);
 		expectAllowedHosts(traffic, 'the invitation panel');
 		expect(
 			consoleFindings(shield),
@@ -1375,6 +1516,55 @@ test.describe('lane-a · the home page: what a member is told and what the brows
 			consoleFindings(shield),
 			`the reject flow left findings: ${JSON.stringify(shield.consoleErrors())}`
 		).toEqual([]);
+	});
+
+	test('retrying a refused invitation decline on Home keeps the other invitation after reload', async ({
+		page,
+		fixture
+	}) => {
+		const answers: NonNullable<InviteScript['answers']> = { [INVITE_A]: { status: 500 } };
+		const { served } = await servedInvitations(page, fixture, { answers });
+		await expect.poll(() => invitationRows(page)).toEqual([ALPHA_ROW, BETA_ROW]);
+		await invitationRow(page).getByRole('button', { name: COMMON.REJECT, exact: true }).click();
+		const dialog = dialogOf(page);
+		await expect(dialog.getByRole('heading', { name: HOME.CONFIRM_REJECT_INVITATION, exact: true })).toBeVisible();
+		const confirm = dialog.getByRole('button', { name: COMMON.CONFIRM, exact: true });
+		const writePath = inviteWritePath(INVITE_A, 'REJECTED');
+		const decline = () =>
+			page.waitForResponse(
+				(response) => response.request().method() === 'PUT' && response.url() === MOCK_API_ORIGIN + writePath
+			);
+		const [refused] = await Promise.all([decline(), confirm.click()]);
+		expect(refused.status()).toBe(500);
+		await expect(confirm).toBeEnabled();
+		expect(served.store().map((item) => item.id)).toEqual([INVITE_A, INVITE_B]);
+		delete answers[INVITE_A];
+		const [accepted] = await Promise.all([decline(), confirm.click()]);
+		expect(accepted.status()).toBe(200);
+		expect(await accepted.json()).toMatchObject({ id: INVITE_A, status: 'REJECTED' });
+		await expect.poll(() => invitationRows(page)).toEqual([BETA_ROW]);
+		const list = page
+			.waitForEvent('framenavigated', (frame) => frame === page.mainFrame())
+			.then(() =>
+				page.waitForRequest((request) => {
+					const url = new URL(request.url());
+					return (
+						request.method() === 'GET' &&
+						request.frame() === page.mainFrame() &&
+						url.origin === MOCK_API_ORIGIN &&
+						url.pathname === MY_INVITES_ROUTE
+					);
+				})
+			);
+		const [request] = await Promise.all([list, page.reload()]);
+		const response = await request.response();
+		expect(response?.status()).toBe(200);
+		expect(await response?.json()).toMatchObject({ items: [{ id: INVITE_B }], total: 1 });
+		await expect.poll(() => invitationRows(page)).toEqual([BETA_ROW]);
+		expect(served.writes().map((write) => [write.method, write.path])).toEqual([
+			['PUT', writePath],
+			['PUT', writePath]
+		]);
 	});
 
 	test('7 · Discard: nothing is sent, and the row is exactly where it was', async ({
@@ -1573,46 +1763,62 @@ test.describe('lane-a · the home page: what a member is told and what the brows
 
 	// -------------------------------- 9. outstanding plans: the member's own, and the manager's
 
+	test('dismissing the personal outstanding notice', async ({ page, fixture, mock }) => {
+		await mock.scenario({ manager: true });
+		const employee = {
+			id: fixture.ids.employee,
+			fullName: fixture.names.user,
+			user: { id: fixture.ids.user, name: fixture.names.user }
+		};
+		const { served } = await openHome(page, fixture, (target) => serveOutstandingPlans(target, fixture, employee));
+		await expect
+			.poll(() => notices(page).then((list) => list.some((text) => text.includes(outstandingTitleText(1)))), {
+				timeout: 25_000
+			})
+			.toBe(true);
+		const personal = noticeOf(page, outstandingTitleText(1));
+		await expect
+			.poll(() => personal.innerText().then(flat), { timeout: 25_000 })
+			.toBe(`${outstandingTitleText(1)} ${NOTICES.OUTSTANDING_TEXT} ${NOTICES.OUTSTANDING_ACTION}`);
+		await expect(personal.getByRole('link', { name: NOTICES.OUTSTANDING_ACTION, exact: true })).toHaveAttribute(
+			'href',
+			`/profile/${fixture.ids.user}?name=${fixture.names.user}`
+		);
+		await personal.getByRole('button', { name: NOTICES.DISMISS, exact: true }).click();
+		await expect(personal).toHaveCount(0);
+		const beforeReload = served.calls.length;
+		await page.reload();
+		await expect
+			.poll(() =>
+				served.calls
+					.slice(beforeReload)
+					.some(
+						(call) =>
+							call.method === 'GET' && call.path === `/api/daily-plan/employee/${fixture.ids.employee}`
+					)
+			)
+			.toBe(true);
+		await expect.poll(() => summaryRow(page)).toBe(`${fixture.names.teamA}${memberCountText(3)}`);
+		await expect(personal).toHaveCount(0);
+		const dismissal = await page.evaluate(() =>
+			JSON.parse(localStorage.getItem('user_outstanding_notification_state') ?? 'null')
+		);
+		expect(dismissal).toMatchObject({ dismissCount: 1, lastTaskHash: expect.stringContaining(PAST_TASK_ID) });
+		expect(served.calls.filter((call) => call.method !== 'GET')).toEqual([]);
+	});
+
 	test('9 · outstanding daily plans: the member notice, its Review plans link, and the manager notice only for a manager', async ({
 		page,
 		fixture,
 		mock,
 		shield
 	}) => {
-		const pastPlanOf = (employeeId: string, employee: ServedPlan['employee']): ServedPlan => ({
-			id: PAST_PLAN_ID,
-			date: shiftDay(-1),
-			employeeId,
-			employee,
-			taskIds: [PAST_TASK_ID],
-			status: 'open',
-			workTimePlanned: 2
-		});
-		const todayPlan: ServedPlan = {
-			id: TODAY_PLAN_ID,
-			date: dayKey(),
-			employeeId: fixture.ids.employee,
-			taskIds: [fixture.ids.task],
-			status: 'ready',
-			workTimePlanned: 8
-		};
-		const teammateEmployee = {
-			id: fixture.ids.teammateEmployee,
-			fullName: fixture.names.teammate,
-			user: { id: fixture.ids.teammateUser, name: fixture.names.teammate }
-		};
 		const selfEmployee = {
 			id: fixture.ids.employee,
 			fullName: fixture.names.user,
 			user: { id: fixture.ids.user, name: fixture.names.user }
 		};
-		const plansForAManager = async (target: Page) => {
-			const served = await serveDailyPlans(target, fixture, [
-				pastPlanOf(fixture.ids.teammateEmployee, teammateEmployee),
-				{ ...todayPlan, employee: undefined }
-			]);
-			return served;
-		};
+		const plansForAManager = (target: Page) => serveOutstandingPlans(target, fixture);
 
 		// The manager branch, driven from both sides of the switch with the same served plans.
 		await mock.scenario({ manager: true });
@@ -1750,12 +1956,7 @@ test.describe('lane-a · the home page: what a member is told and what the brows
 
 		// Where the action leads: that person's profile, with the Outstanding tab chosen for the next visit. The console
 		// is not read again after this click, because the click leaves the home page.
-		await openHome(page, fixture, async (target) =>
-			serveDailyPlans(target, fixture, [
-				pastPlanOf(fixture.ids.employee, selfEmployee),
-				{ ...todayPlan, employee: undefined }
-			])
-		);
+		await openHome(page, fixture, (target) => serveOutstandingPlans(target, fixture, selfEmployee));
 		await expect
 			.poll(() => notices(page).then((list) => list.some((text) => text.includes(outstandingTitleText(1)))), {
 				timeout: 25_000

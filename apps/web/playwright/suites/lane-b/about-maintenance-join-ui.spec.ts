@@ -604,7 +604,7 @@ test.describe('lane-b · /about as the browser renders it', () => {
 		expect(consoleFindings(shield), 'the held version read reported a console error').toEqual([]);
 	});
 
-	test('with the branding overridden to the mock origin: the list as printed, a javascript:/malformed/credential address left out, and nothing when the operator set none', async ({
+	test('shows the configured app, company and privacy links in Learn more', async ({
 		page,
 		context,
 		fixture,
@@ -647,30 +647,116 @@ test.describe('lane-b · /about as the browser renders it', () => {
 				}
 			]); // the javascript: TERMS link is left out (probe-run-4.log Q5)
 
-		// Malformed and credential-carrying addresses are refused (about-info.test.ts:58-67); the other two turned off.
-		await overrideRuntimeEnv(page, {
-			APP_LINK: 'https://[bad',
-			COMPANY_LINK: 'http://user:secret@127.0.0.1:3996/private',
-			TERMS_LINK: '',
-			PRIVACY_POLICY_LINK: ''
-		});
-		await page.reload({ waitUntil: 'domcontentloaded' });
-		await expect(page.locator('section[aria-labelledby="about-version-details"]')).toBeVisible({ timeout: 60_000 });
-		await expect(page.locator('section[aria-labelledby="about-learn-more"]')).toHaveCount(0);
-
-		// Nothing set by the operator: no aside at all (about-info.test.ts:23-32).
-		await overrideRuntimeEnv(page, { APP_LINK: '', COMPANY_LINK: '', TERMS_LINK: '', PRIVACY_POLICY_LINK: '' });
-		await page.reload({ waitUntil: 'domcontentloaded' });
-		await expect(page.locator('section[aria-labelledby="about-version-details"]')).toBeVisible({ timeout: 60_000 });
-		await expect(page.locator('section[aria-labelledby="about-learn-more"]')).toHaveCount(0);
-
 		expectAllowedHosts(traffic, 'the branding override never left the lane');
 		expect(consoleFindings(shield), 'the branding override states reported a console error').toEqual([]);
 	});
+
+	for (const { scenario, appLink, companyLink } of [
+		{
+			scenario: 'invalid app and company links',
+			appLink: 'https://[bad',
+			companyLink: 'http://user:secret@127.0.0.1:3996/private'
+		},
+		{ scenario: 'no configured links', appLink: '', companyLink: '' }
+	]) {
+		test(`omits Learn more with ${scenario}`, async ({ page, context, fixture, shield }) => {
+			const traffic = await guardHosts(context);
+			await overrideRuntimeEnv(page, {
+				APP_LINK: appLink,
+				COMPANY_LINK: companyLink,
+				TERMS_LINK: '',
+				PRIVACY_POLICY_LINK: ''
+			});
+			await serveVersion(page);
+			await openSignedIn(page, context, fixture);
+			await hardVisit(page, '/about');
+
+			await expect(page.locator('section[aria-labelledby="about-version-details"]')).toContainText(
+				`v${VERSION_BODY.version}`
+			);
+			await expect(page.locator('section[aria-labelledby="about-learn-more"]')).toHaveCount(0);
+			expectAllowedHosts(traffic, scenario);
+			expect(consoleFindings(shield), scenario).toEqual([]);
+		});
+	}
 });
 
 test.describe('lane-b · /about copy buttons (clipboard permissions for this test only)', () => {
 	test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+	test('copying support details after retry', async ({ page, context, fixture }) => {
+		await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: APP_ORIGIN });
+
+		const traffic = await guardHosts(context);
+		const GOOD_VERSION = { name: 'Ever Gauzy', version: '9.9.9', commit: 'deadbeefcafebabe' };
+		const state = { good: false };
+
+		await serveVersion(page, {
+			mode: () =>
+				state.good
+					? { status: 200, body: GOOD_VERSION }
+					: { status: 500, body: { statusCode: 500, message: 'probe refuses the version' } }
+		});
+
+		await openSignedIn(page, context, fixture);
+		await hardVisit(page, '/about');
+
+		const version = page.locator('section[aria-labelledby="about-version-details"]');
+		await expect(version).toContainText(T.API_UNREACHABLE, { timeout: 60_000 });
+
+		const retry = version.getByRole('button', { name: EN.whatsNew.RETRY });
+		await expect(retry).toBeVisible();
+
+		const versionReads = () => mockCalls(traffic).filter((call) => call.startsWith('GET /api/version')).length;
+		await expect.poll(versionReads, { timeout: 30_000 }).toBeGreaterThan(0);
+
+		const readClipboardText = async () => {
+			const raw = await page.evaluate(() => window.navigator.clipboard.readText());
+			return raw.replace(/\r\n/g, '\n');
+		};
+
+		const copyButton = page
+			.getByTestId('page-scroll-owner')
+			.getByRole('button', { name: T.COPY_DETAILS, exact: true });
+		const expectedApiUnreachableLine = `${T.API}: ${T.API_UNREACHABLE}`;
+
+		await copyButton.click({ timeout: 15_000 });
+		await expect(page.getByText(T.COPIED)).toBeVisible({ timeout: 15_000 });
+
+		await expect.poll(async () => (await readClipboardText()).split('\n')).toContain(expectedApiUnreachableLine);
+		const firstLines = (await readClipboardText()).split('\n');
+		expect(firstLines.filter((line) => line === expectedApiUnreachableLine)).toHaveLength(1);
+		expect(firstLines).toContain(`${T.WEB_APP}: ${WEB_VERSION} (dev)`);
+		state.good = true;
+		const readsBeforeRetry = versionReads();
+		const [freshVersion] = await Promise.all([
+			page.waitForResponse((response) => {
+				const url = new URL(response.url());
+				return (
+					url.origin === new URL(MOCK_ORIGIN).origin &&
+					url.pathname === '/api/version' &&
+					response.request().method() === 'GET'
+				);
+			}),
+			retry.click({ timeout: 15_000 })
+		]);
+		expect(freshVersion.status()).toBe(200);
+		expect(await freshVersion.json()).toMatchObject(GOOD_VERSION);
+
+		await expect.poll(versionReads, { timeout: 30_000 }).toBe(readsBeforeRetry + 1);
+
+		await expect(version).toContainText(`v${GOOD_VERSION.version}`, { timeout: 30_000 });
+		await expect(version).toContainText(shortCommit(GOOD_VERSION.commit));
+		await expect(version).toContainText(T.API_CONNECTED);
+
+		await copyButton.click({ timeout: 15_000 });
+		await expect(page.getByText(T.COPIED, { exact: true }).last()).toBeVisible();
+
+		const freshApiLine = `${T.API}: v${GOOD_VERSION.version} (${GOOD_VERSION.commit})`;
+		const expected = firstLines.map((line) => (line === expectedApiUnreachableLine ? freshApiLine : line));
+		await expect.poll(async () => (await readClipboardText()).split('\n')).toEqual(expected);
+		expect(versionReads()).toBe(readsBeforeRetry + 1);
+	});
 
 	test('Copy details puts exactly the page’s summary on the clipboard; the API-address button puts the address', async ({
 		page,
@@ -698,6 +784,10 @@ test.describe('lane-b · /about copy buttons (clipboard permissions for this tes
 			`${T.TIME_ZONE}: ${timeZone}`
 		].join('\n');
 
+		await expect(page.locator('section[aria-labelledby="about-version-details"]')).toContainText(
+			`v${VERSION_BODY.version}`,
+			{ timeout: 30_000 }
+		);
 		await page.getByRole('button', { name: T.COPY_DETAILS }).click({ timeout: 15_000 });
 		await expect(page.getByText(T.COPIED)).toBeVisible({ timeout: 15_000 });
 		// `formatAboutDetails` joins rows with '\n' (about-info.ts:107); Chromium on Windows hands the system
@@ -1085,6 +1175,47 @@ test.describe('lane-b · /team/join', () => {
 
 		expectAllowedHosts(traffic, 'the join page resend');
 		expect(consoleFindings(shield), 'the resend reported a console error').toEqual([]);
+	});
+
+	test('retrying a refused join code request sends the code and starts its cooldown', async ({ page }) => {
+		await page.clock.install();
+		const outcome = { status: 400, body: { statusCode: 400, message: 'Code request refused' } };
+		const posts = await servePost(page, '/api/auth/signin.email', outcome);
+		await page.goto(`${APP_ORIGIN}/team/join`);
+		await page.fill('input[name=email]', JOIN_EMAIL);
+		const send = page.getByRole('button', { name: J.SEND_AGAIN, exact: true });
+		const sendCode = async () => {
+			const [response] = await Promise.all([
+				page.waitForResponse(
+					(response) =>
+						response.url() === MOCK_ORIGIN + '/api/auth/signin.email' &&
+						response.request().method() === 'POST'
+				),
+				send.click()
+			]);
+			return response.status();
+		};
+		expect(await sendCode()).toBe(400);
+		await expect(send).toBeEnabled();
+		expect(posts.count()).toBe(1);
+		outcome.status = 200;
+		outcome.body = { statusCode: 200, message: 'Code sent' };
+		expect(await sendCode()).toBe(200);
+		await expect(
+			page.getByRole('button', { name: filled(J.SEND_AGAIN_IN, { countdown: '01:00' }) })
+		).toBeDisabled();
+		await expect
+			.poll(
+				async () => {
+					await page.clock.fastForward('00:01');
+					return send.count();
+				},
+				{ timeout: 120_000 }
+			)
+			.toBe(1);
+		await expect(page.getByRole('button', { name: J.SEND_AGAIN })).toBeEnabled();
+		expect(posts.bodies()).toHaveLength(2);
+		expect(posts.bodies().map((body) => body.email)).toEqual([JOIN_EMAIL, JOIN_EMAIL]);
 	});
 
 	test('when "Send it again" is refused (400 with a message): nothing shows and no cooldown starts [MEASURED, NOT INTENDED]', async ({

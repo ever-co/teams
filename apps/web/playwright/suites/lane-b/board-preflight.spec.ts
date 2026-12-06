@@ -2,6 +2,7 @@ import type { APIResponse, Response as BrowserResponse } from '@playwright/test'
 
 import { expect, test, type Page } from '../../fixtures';
 import { APP_ORIGIN, signInWithFixture } from '../../helpers';
+import { MOCK_ORIGIN } from '../../test-servers';
 
 /**
  * lane-b §14 — the Board preflight measured from a browser context, on a lane that actually mounted a Board domain.
@@ -276,6 +277,88 @@ test.describe('lane-b · the Board preflight matrix on a lane with the Board mou
 			mountedBoardOrigin(env) === '',
 			'this app names no NEXT_PUBLIC_BOARD_APP_DOMAIN, so boardPreflight() refuses every caller and the grant cannot be measured — start the lane with E2E_BOARD_APP_DOMAIN (this file header names the command)'
 		);
+	});
+
+	test.describe('phone collaboration', () => {
+		test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+		test('opening a shared whiteboard on a phone invites only the chosen teammate', async ({
+			app,
+			page,
+			context,
+			fixture
+		}) => {
+			const inviteUrl = MOCK_ORIGIN + '/api/employee-notification/board-invitation';
+			const configured = new URL(mountedBoardOrigin(await publishedEnv(page)));
+			expect(['localhost', '127.0.0.1', '[::1]']).toContain(configured.hostname);
+			const inviteBodies: unknown[] = [];
+			await page.route(inviteUrl, async (route) => {
+				const req = route.request();
+				if (req.method() !== 'POST') return route.fallback();
+				inviteBodies.push(req.postDataJSON());
+				return route.fulfill({ status: 201, json: { invited: 1 } });
+			});
+			// The lane's board app address is loopback. Serve its landing document without starting another board service.
+			await context.route(
+				(url) =>
+					url.origin === configured.origin &&
+					url.pathname === configured.pathname &&
+					url.searchParams.has('live'),
+				async (route) => {
+					if (!route.request().isNavigationRequest()) return route.fallback();
+					return route.fulfill({
+						contentType: 'text/html',
+						body: '<!doctype html><title>Shared whiteboard fixture</title>'
+					});
+				}
+			);
+			await app('/team/tasks', { scenario: { manager: false } });
+			await page.getByRole('button', { name: 'Account menu', exact: true }).tap();
+			await page.getByRole('button', { name: 'Collaborate', exact: true }).tap();
+			const dialog = page
+				.getByRole('dialog')
+				.filter({ has: page.getByRole('heading', { name: 'Collaborate', exact: true }) });
+			const teammate = dialog
+				.getByRole('checkbox')
+				.filter({ has: page.getByText(fixture.names.teammate, { exact: true }) });
+			await teammate.tap();
+			await expect(teammate).toBeChecked();
+			await dialog.getByRole('tab', { name: 'Whiteboard', exact: true }).tap();
+			await expect(dialog.getByText('You and 1 teammate', { exact: true })).toBeVisible();
+			expect(inviteBodies).toEqual([]);
+			const [board, accepted] = await Promise.all([
+				context.waitForEvent('page'),
+				page.waitForResponse(
+					(resp) =>
+						resp.request().frame() === page.mainFrame() &&
+						resp.request().method() === 'POST' &&
+						resp.url() === inviteUrl
+				),
+				dialog.getByRole('button', { name: 'Open whiteboard', exact: true }).tap()
+			]);
+			expect(accepted.status()).toBe(201);
+			expect(await accepted.json()).toEqual({ invited: 1 });
+			await expect(board).toHaveTitle('Shared whiteboard fixture');
+			const target = new URL(board.url());
+			expect(target.origin).toBe(configured.origin);
+			expect(target.pathname).toBe(configured.pathname);
+			expect(target.searchParams.get('origin')).toBe(APP_ORIGIN);
+			expect(target.searchParams.get('live')).toBe('true');
+			expect(Buffer.from(target.searchParams.get('members') ?? '', 'base64').toString('utf8')).toBe(
+				fixture.ids.teammateUser
+			);
+			await expect(page).toHaveURL((url) => url.pathname === '/team/tasks');
+			await expect(dialog).toBeHidden();
+			expect(context.pages()).toHaveLength(2);
+			expect(inviteBodies).toEqual([
+				{
+					organizationId: fixture.ids.organizationA,
+					tenantId: fixture.ids.tenantA,
+					organizationTeamId: fixture.ids.teamA,
+					receiverEmployeeIds: [fixture.ids.teammateEmployee]
+				}
+			]);
+		});
 	});
 
 	test('OPTIONS on each Board route: one grant and six refusals, every header named', async ({

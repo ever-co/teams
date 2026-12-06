@@ -11,7 +11,7 @@ permissions:
 # apps/ci-builds/tools/policy-overrides.json (`schedules`) runs it every night on develop with event workflow_dispatch,
 # the way the Gauzy SDK generate.yml files run; a failed night sends the usual ci-builds failure mail. By hand, from a
 # checkout of the private ever-co/homelab repository (its scripts/ folder, with the cluster's kubeconfig in .config/):
-#   python scripts/ci-builds-run.py ever-co/ever-teams <branch> web.playwright-nightly.yml 8 --event workflow_dispatch
+#   python scripts/ci-builds-run.py ever-co/teams <branch> web.playwright-nightly.yml 8 --event workflow_dispatch
 on:
   workflow_dispatch:
 
@@ -39,7 +39,7 @@ jobs:
       # answers. expect-vip is true on the cluster runners (the runner variable is set), where that address must
       # answer, so an unreachable one is retried and warned about. Same inputs as web.before-merge.yml.
       - name: Configure Registry
-        uses: ever-co/ever-gauzy/.github/actions/configure-registry@727973d766f3968d3f1184300af085872abcb20b
+        uses: ever-co/gauzy/.github/actions/configure-registry@727973d766f3968d3f1184300af085872abcb20b
         with:
           verdaccio-registry: ${{ vars.VERDACCIO_REGISTRY }}
           verdaccio-token: ${{ secrets.VERDACCIO_TOKEN }}

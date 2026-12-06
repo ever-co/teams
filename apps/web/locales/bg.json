@@ -531,7 +531,8 @@
 			"ERROR_MESSAGE": "Проверете връзката си и опитайте отново."
 		},
 		"export": {
-			"FAILED": "Файлът не можа да бъде създаден. Опитайте отново."
+			"FAILED": "Файлът не можа да бъде създаден. Опитайте отново.",
+			"DONE": "Файлът е експортиран"
 		},
 		"timesheets": {
 			"TITLE": "Отчети за времето",
@@ -2443,6 +2444,7 @@
 			"ENTER_EMAIL": "Въведи имейл",
 			"WORKSPACES_NOT_FOUND": "Работни пространства не са намерени",
 			"INVALID_CODE_TRY_AGAIN": "Невалиден код. Моля, опитайте отново.",
+			"SIGN_IN_CODE_TOO_SHORT": "Кодът ви за вход трябва да съдържа {length} знака",
 			"EXISTING_ACCOUNT_SIGN_IN_FIRST": "Този имейл вече има акаунт. Влезте в него, след което приемете поканата от началната си страница.",
 			"EMPTY_WORKSPACE_WARNING_TITLE": "Това работно пространство няма отбори",
 			"EMPTY_WORKSPACE_WARNING_MESSAGE": "Ще бъдете подканени да създадете отбор след влизане.",
@@ -2880,6 +2882,13 @@
 			"SEARCH_TASKS": "Търсене на задачи",
 			"TYPE_AND_NUMBER": "Тип + номер",
 			"NO_ISSUE_TYPE": "Няма тип проблем",
+			"DUE_OVERDUE": "Просрочени",
+			"DUE_EARLIER": "По-рано",
+			"DUE_TODAY": "Днес",
+			"DUE_TOMORROW": "Утре",
+			"DUE_WITHIN_WEEK": "До една седмица",
+			"DUE_LATER": "По-късно",
+			"NO_DUE_DATE": "Без краен срок",
 			"NO_USER_ASSIGNED": "Няма назначен потребител",
 			"ACTIVE_EMPTY_TITLE": "Нищо в процес",
 			"ACTIVE_EMPTY_MESSAGE": "Всички задачи на екипа са приключени. Остават в „Готови“.",
@@ -3078,6 +3087,8 @@
 		"ACTIVE": "Активен",
 		"START_TIMER": "Моля, изберете или създайте нова задача, за да започнете да проследявате времето или да създадете план",
 		"ALREADY_TRACKING_MESSAGE": "Вече проследявате времето в друг раздел или устройство.",
+		"RUN_OF_ANOTHER_TEAM": "Тече в {team}",
+		"RUN_OF_ANOTHER_TEAM_UNNAMED": "Тече в друг ваш екип",
 		"TRACKING_DISABLED_MESSAGE": "Проследяването на времето е изключено за вас. Администратор на организацията може да го включи.",
 		"NOT_IN_TEAM_MESSAGE": "Тук не можете да следите времето. Не сте член на този екип.",
 		"DAILY_PLAN_REQUIRED_MESSAGE": "Екипът ви изисква план за деня, преди да отчитате време. Планирайте деня си и стартирайте отново.",
@@ -8531,6 +8542,30 @@
 		"SAVE_FAILED": "Часовата ви зона не можа да бъде записана.",
 		"SAVE_FAILED_DESCRIPTION": "Профилът ви не е променен. Проверете връзката си и опитайте отново.",
 		"TRY_AGAIN": "Опитайте отново"
+	},
+	"licence": {
+		"SECTION": "Лиценз",
+		"OPTIONAL": "Лицензът не е задължителен. Всички функции работят и без него, за произволен брой членове.",
+		"CONNECTION_LABEL": "Връзка с Ever Platform",
+		"CONNECTED": "Свързано",
+		"NOT_CONNECTED": "Не е свързано",
+		"PLAN_LABEL": "Текущ план",
+		"FREE": "Безплатно под AGPL",
+		"PLAN_EXPIRED": "{plan} (изтекъл)",
+		"MEMBERS_LABEL": "Членове",
+		"MEMBERS": "{members, plural, one {# член} other {# членове}}",
+		"MEMBERS_COVERED": "{members, plural, one {# член} other {# членове}}, лицензът покрива {covered, number}",
+		"MEMBERS_COUNTED": "Активни хора: {employees, number} · Активни агенти: {agents, number}",
+		"ADD_MEMBERS": "Добавяне на членове",
+		"SEE_LICENCES": "Вижте лицензите",
+		"ADDRESS_HINT": "Отворете адреса в нов раздел или го копирайте",
+		"OPEN": "Отваряне",
+		"OPENS_IN_NEW_TAB": "Отваря се в нов раздел",
+		"COPY_ADDRESS": "Копиране на адреса",
+		"ADDRESS_COPIED": "Адресът е копиран",
+		"ADDRESS_NOT_COPIED": "Адресът не можа да се копира. Маркирайте го и го копирайте ръчно.",
+		"NOTICE_OVER": "Имате {members, plural, one {# член} other {# членове}}. Лицензът ви покрива {covered, number}. Добавете {extra, plural, one {# член} other {# членове}}: {price} на член на месец.",
+		"NOTICE_NO_LICENCE": "Имате {members, plural, one {# член} other {# членове}}. Безплатно под AGPL. Използвате го за бизнеса си? Един лиценз покрива {covered, plural, one {# член} other {# членове}}, а всеки допълнителен член струва {price} на месец."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Само за четене",

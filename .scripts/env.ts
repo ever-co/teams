@@ -46,7 +46,7 @@ export const env = cleanEnv(process.env, {
         default: 'com.ever.teams.serverweb'
     }),
     DESKTOP_WEB_SERVER_APP_REPO_NAME: str({
-        default: 'ever-teams-web-server'
+        default: 'teams-web-server'
     }),
     DESKTOP_WEB_SERVER_APP_REPO_OWNER: str({
         default: 'ever-co'
