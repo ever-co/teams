@@ -252,4 +252,17 @@ describe('the clock of a timer (#5702)', () => {
 		expect(clockAndGlyph.classList).toContain('shrink-0');
 		expect(clockAndGlyph.classList).not.toContain('min-w-0');
 	});
+
+	it.each([
+		['home', () => <Timer />],
+		['profile', () => <Timer compact />]
+	])('lets the %s clock wrap under the toggles rather than run under the play button', (_name, timer) => {
+		renderTimerWith(timer(), desktopRunElsewhere);
+
+		const clock = screen.getByRole('heading', { level: 3 });
+		const clockAndGlyph = (clock.parentElement as HTMLElement).parentElement as HTMLElement;
+		const leftGroup = clockAndGlyph.parentElement as HTMLElement;
+
+		expect(leftGroup.classList).toContain('flex-wrap');
+	});
 });

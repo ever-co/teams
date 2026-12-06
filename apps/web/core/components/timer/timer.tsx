@@ -283,7 +283,7 @@ export function Timer({ className, showTimerButton = true, compact = false }: IC
 		<div
 			className={clsxm('flex min-w-[260px] flex-row items-center justify-between gap-3 p-2 sm:gap-4', className)}
 		>
-			<div className="flex min-w-0 items-center gap-2 lg:gap-4">
+			<div className="flex min-w-0 flex-wrap items-center gap-2 lg:gap-4">
 				{showTimerButton && (
 					<TimerEntryToggles
 						locked={isBillableLocked}
