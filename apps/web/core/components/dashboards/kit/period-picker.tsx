@@ -130,7 +130,11 @@ export function PeriodPicker({
 						<span className="truncate">{triggerLabel}</span>
 					</button>
 				</PopoverTrigger>
-				<PopoverContent align="start" sideOffset={6} className="flex w-auto p-0 max-sm:flex-col">
+				<PopoverContent
+					align="start"
+					sideOffset={6}
+					className="flex w-auto max-w-[calc(100vw-1rem)] p-0 max-sm:flex-col"
+				>
 					<div className="flex w-60 flex-col gap-px p-1 sm:hairline-r sm:border-border max-sm:hairline-b">
 						{presetRows.map((row) => {
 							const isActive = row.key === activePreset;
