@@ -31,7 +31,7 @@ const defaultConfig = `export const config = {
 	NAME: 'ever-teams-server-web',
 	DESCRIPTION: 'Ever Teams Server Web',
 	APP_ID: 'com.ever.teams.serverweb',
-	REPO_NAME: 'ever-teams-web-server',
+	REPO_NAME: 'teams-web-server',
 	REPO_OWNER: 'ever-co',
 	WELCOME_TITLE: 'Welcome to Ever Teams Web Server',
 	WELCOME_CONTENT: 'Ever Teams Web Server is a web application that allows you to manage your teams and projects.',

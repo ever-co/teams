@@ -94,6 +94,11 @@
 	"files": [
 		"dist"
 	],
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/ever-co/teams.git",
+		"directory": "packages/toolkit-ui"
+	},
 	"publishConfig": {
 		"access": "public"
 	}
