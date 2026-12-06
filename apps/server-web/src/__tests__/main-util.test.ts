@@ -69,9 +69,14 @@ describe('the server settings passed on to the web server', () => {
   });
 });
 
-describe('what the app always sets for its web server', () => {
-  it('turns the Ever Platform section on, so a desktop installation has a place to connect', () => {
-    expect(everPlatformServerEnv()).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'true' });
+describe('what the app sets for its web server', () => {
+  it('turns the Ever Platform section on by default', () => {
+    expect(everPlatformServerEnv({})).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'true' });
+    expect(everPlatformServerEnv({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: '  ' })).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'true' });
+  });
+
+  it('keeps a value the app was launched with', () => {
+    expect(everPlatformServerEnv({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'false' })).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'false' });
   });
 
   it('is not something the settings forms can store or change', () => {

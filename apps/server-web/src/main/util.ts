@@ -79,17 +79,20 @@ export function pickServerSettings(settings: Record<string, any> | null | undefi
 }
 
 /**
- * What this app always sets for the Ever Teams web server it runs, after the stored settings.
+ * What this app sets for the Ever Teams web server it runs, after the stored settings.
  *
- * `NEXT_PUBLIC_EVER_CONNECT_ENABLED=true`: the web app shows Settings > Team > Ever Platform, where the operator of
- * the installation can connect it to Ever Platform (the setup wizard of the API server offers "Connect after setup").
- * The settings forms cannot set this switch (`pickServerSettings`), so without it a desktop installation had no place
- * to connect. It only makes the section and the `/api/ever-connect/*` routes of this web server available: they ask
- * the Gauzy API this app is set to, never an Ever host, and nothing is sent to Ever Platform until someone connects
- * (that API's Ever Platform module sends nothing before a connect code).
+ * `NEXT_PUBLIC_EVER_CONNECT_ENABLED`: `true` unless the app was launched with a value of its own (an operator's
+ * `false` stays). It shows Settings > Team > Ever Platform: whether the installation is connected to Ever Platform
+ * and, once it is, the organization's link. The settings forms cannot set this switch (`pickServerSettings`), so the
+ * section never showed in this app. It only makes the section and this web server's `/api/ever-connect/*` routes
+ * available: they forward to the Gauzy API this app is set to (never an Ever host, and never the installation's own
+ * connect or disconnect routes), and that API's Ever Platform module sends nothing before its operator connects.
+ *
+ * @param launch The environment the app was launched with.
  */
-export function everPlatformServerEnv(): Record<string, string> {
-  return { NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'true' };
+export function everPlatformServerEnv(launch: Record<string, string | undefined> = process.env): Record<string, string> {
+  const own = launch['NEXT_PUBLIC_EVER_CONNECT_ENABLED'];
+  return { NEXT_PUBLIC_EVER_CONNECT_ENABLED: typeof own === 'string' && own.trim() !== '' ? own : 'true' };
 }
 
 /** Keys whose values a log must not carry: the server's session secret, and any token or password. */
