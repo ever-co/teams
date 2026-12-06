@@ -117,6 +117,7 @@ describe('authFormValidate', () => {
 		setAppLocale('fr');
 		try {
 			expect(authFormValidate(['code'], { ...base, code: '12345' }).errors.code).toBe(
+				// cspell:disable-next-line -- the French message, as the app prints it
 				'Votre code de connexion doit contenir 6 ou 8 caractères'
 			);
 		} finally {

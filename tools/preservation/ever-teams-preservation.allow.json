@@ -742,5 +742,41 @@
 	{
 		"id": "removed:navigation:packages/toolkit/examples/next-boilerplate-ixartz/src/app/[locale]/(marketing)/layout.tsx::href=https://github.com/ever-co/ever-teams/tree/develop/packages/toolkit/examples/next-boilerplate-ixartz::#1",
 		"reason": "The ever-co repositories dropped their ever- prefix on 2026-12-05: ever-co/ever-teams is ever-co/teams and ever-co/ever-gauzy is ever-co/gauzy. The same link now points at the new address (GitHub redirects the old one); nothing was removed."
+	},
+	{
+		"id": "removed:testNames:apps/mobile/app/helpers/helpers.test.ts::rejects an invitation code shorter than 6 digits::#1",
+		"reason": "Renamed by #5957 (T-3100) to 'rejects a sign-in code shorter than 6 characters': the same check of a too-short code, now worded as a sign-in code, with three new tests beside it. Test code only."
+	},
+	{
+		"id": "removed:testNames:apps/web/playwright/suites/lane-a/all-teams-ui.spec.ts::8. a member of two served teams who manages neither goes to `/` too::#1",
+		"reason": "Kept by #5942: test 8 keeps this exact title, now in a table of two cases with '8b. a member of two served teams who manages only Alpha goes to `/`', so it is declared as test(title, ...) and the scan no longer reads the title. Test code only."
+	},
+	{
+		"id": "removed:testNames:apps/web/playwright/suites/lane-b/about-maintenance-join-ui.spec.ts::with the branding overridden to the mock origin: the list as printed, a javascript:/malformed/credential address left out, and nothing when the operator set none::#1",
+		"reason": "Split by #5938 into 'shows the configured app, company and privacy links in Learn more' (the list as printed, the javascript: link left out) and 'omits Learn more with invalid app and company links' / 'with no configured links' (the malformed and credential addresses, and nothing set). The same checks. Test code only."
+	},
+	{
+		"id": "removed:testNames:apps/web/playwright/suites/lane-b/passcode-journey.spec.ts::a code shorter than the 8 the app asks for never leaves the browser — and the page says nothing about it::#1",
+		"reason": "Renamed by #5955 (T-3093) to '... never leaves the browser — and the page says why': the test froze the defect #5955 fixes (no message for a too-short code). The same test now checks the message. Test code only."
+	},
+	{
+		"id": "removed:testNames:apps/web/playwright/suites/lane-b/public-team-page-ui.spec.ts::5 a refused or rejected read leaves the loading skeleton::#1",
+		"reason": "Renamed by #5961 to '5 a refused or rejected read replaces the loading skeleton with a retry': #5887 (already on stage) shows an error with a retry where the page kept loading. The same refused and rejected reads. Test code only."
+	},
+	{
+		"id": "removed:testNames:apps/web/playwright/suites/lane-c/permissions-page-ui.spec.ts::2 · picking a role reads it with the role in the query and prints ten rows with their word::#1",
+		"reason": "Renamed by #5961 to '2 · picking a role reads it with the role in the query and prints the seven permission rows with their state': #5874 (#5729, already on stage) gave the four task abilities of a role one switch, so the page prints seven rows, not ten. Test code only."
+	},
+	{
+		"id": "removed:testNames:apps/web/playwright/suites/lane-c/permissions-page-ui.spec.ts::4 · four rows share ORG_TASK_ADD + ORG_TASK_EDIT: one click sends two PUTs and moves all four::#1",
+		"reason": "Renamed by #5961 to '4 · the task switch disables both enabled permissions and only enables the missing one for a mixed role': the four rows that shared ORG_TASK_ADD + ORG_TASK_EDIT are the one task switch of #5874 (#5729, already on stage), and the test checks that switch. Test code only."
+	},
+	{
+		"id": "removed:testNames:apps/web/playwright/suites/lane-c/permissions-page-ui.spec.ts::6 · a role whose served rows are only part of the ten: the missing ones print Deactivated and their click sends nothing::#1",
+		"reason": "Renamed by #5961 to '6 · a role with only some permission rows: the missing ones print Deactivated and their click sends nothing': the same check, worded for the seven rows of #5874 (#5729, already on stage). Test code only."
+	},
+	{
+		"id": "removed:testNames:apps/web/playwright/suites/lane-c/permissions-page-ui.spec.ts::8 · a refused permissions read (500): the ten rows still print, all Deactivated, with no failure copy of its own::#1",
+		"reason": "Renamed by #5961 to '8 · a refused permissions read (500): the seven rows still print, all Deactivated, with no failure copy of its own': the same check, with the seven rows of #5874 (#5729, already on stage). Test code only."
 	}
 ]
