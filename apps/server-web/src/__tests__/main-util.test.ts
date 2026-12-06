@@ -3,7 +3,7 @@
  */
 import path from 'path';
 import url from 'url';
-import { isAppPage, isExternalLink, pickServerSettings } from '../main/util';
+import { everPlatformServerEnv, isAppPage, isExternalLink, pickServerSettings } from '../main/util';
 
 /**
  * Every window of the desktop wrapper has the preload, which reaches the main process (settings, server restart, file
@@ -66,5 +66,15 @@ describe('the server settings passed on to the web server', () => {
   it('answers nothing for no settings', () => {
     expect(pickServerSettings(undefined)).toEqual({});
     expect(pickServerSettings(null)).toEqual({});
+  });
+});
+
+describe('what the app always sets for its web server', () => {
+  it('turns the Ever Platform section on, so a desktop installation has a place to connect', () => {
+    expect(everPlatformServerEnv()).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'true' });
+  });
+
+  it('is not something the settings forms can store or change', () => {
+    expect(pickServerSettings({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'false' })).toEqual({});
   });
 });

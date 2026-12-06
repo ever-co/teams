@@ -78,6 +78,20 @@ export function pickServerSettings(settings: Record<string, any> | null | undefi
   return picked;
 }
 
+/**
+ * What this app always sets for the Ever Teams web server it runs, after the stored settings.
+ *
+ * `NEXT_PUBLIC_EVER_CONNECT_ENABLED=true`: the web app shows Settings > Team > Ever Platform, where the operator of
+ * the installation can connect it to Ever Platform (the setup wizard of the API server offers "Connect after setup").
+ * The settings forms cannot set this switch (`pickServerSettings`), so without it a desktop installation had no place
+ * to connect. It only makes the section and the `/api/ever-connect/*` routes of this web server available: they ask
+ * the Gauzy API this app is set to, never an Ever host, and nothing is sent to Ever Platform until someone connects
+ * (that API's Ever Platform module sends nothing before a connect code).
+ */
+export function everPlatformServerEnv(): Record<string, string> {
+  return { NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'true' };
+}
+
 /** Keys whose values a log must not carry: the server's session secret, and any token or password. */
 const SECRET_KEY = /secret|token|password/i;
 
