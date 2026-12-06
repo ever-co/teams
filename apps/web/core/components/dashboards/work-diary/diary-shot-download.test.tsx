@@ -102,6 +102,14 @@ describe('DiaryShotDownload', () => {
 		);
 	});
 
+	it('grows to the 44px touch size below the lg breakpoint', () => {
+		render(<DiaryShotDownload url={URL_OF_SHOT} memberName="Jane" takenAt={TAKEN_AT} />);
+
+		const classes = screen.getByRole('button', { name: LABEL }).className.split(' ');
+
+		expect(classes).toContain('max-lg:size-11');
+	});
+
 	it('takes its place from the viewer that draws it', () => {
 		render(
 			<DiaryShotDownload
