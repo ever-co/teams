@@ -212,6 +212,7 @@ describe('a stored due-date grouping', () => {
 	});
 
 	it('still falls back on the default for an unknown grouping', () => {
+		// cspell:disable-next-line -- a wrong-case grouping on purpose: it must not be read as dueDate
 		expect(viewSettingsFromStorage({ grouping: 'duedate' }).grouping).toBe(DEFAULT_TEAM_TASKS_VIEW.grouping);
 	});
 });
