@@ -394,7 +394,7 @@ test.describe('lane-b · /about as the browser renders it', () => {
 		const appName = served['APP_NAME'] ?? '';
 		await expect(page.getByRole('heading', { level: 1 }).first()).toHaveText(appName);
 		const license = page.getByRole('link', { name: LICENSE_NAME, exact: true });
-		await expect(license).toHaveAttribute('href', 'https://github.com/ever-co/ever-teams/blob/HEAD/LICENSE');
+		await expect(license).toHaveAttribute('href', 'https://github.com/ever-co/teams/blob/HEAD/LICENSE');
 		await expect(license).toHaveAttribute('target', '_blank');
 		await expect(license).toHaveAttribute('rel', 'noopener noreferrer');
 
@@ -410,19 +410,19 @@ test.describe('lane-b · /about as the browser renders it', () => {
 			.poll(() => versionLinkFacts(page), { timeout: 30_000 })
 			.toEqual([
 				{
-					href: 'https://github.com/ever-co/ever-teams',
+					href: 'https://github.com/ever-co/teams',
 					target: '_blank',
 					rel: 'noopener noreferrer',
 					title: T.REPOSITORY
 				},
 				{
-					href: `https://github.com/ever-co/ever-gauzy/commit/${VERSION_BODY.commit}`,
+					href: `https://github.com/ever-co/gauzy/commit/${VERSION_BODY.commit}`,
 					target: '_blank',
 					rel: 'noopener noreferrer',
 					title: filled(EN.layout.footer.OPEN_COMMIT, { commit: VERSION_BODY.commit })
 				},
 				{
-					href: `https://github.com/ever-co/ever-gauzy/commit/${VERSION_BODY.commit}`,
+					href: `https://github.com/ever-co/gauzy/commit/${VERSION_BODY.commit}`,
 					target: '_blank',
 					rel: 'noopener noreferrer',
 					title: T.REPOSITORY
@@ -487,43 +487,43 @@ test.describe('lane-b · /about as the browser renders it', () => {
 			.poll(() => sectionLinkFacts(page, 'about-github'), { timeout: 30_000 })
 			.toEqual([
 				{
-					href: 'https://github.com/ever-co/ever-teams',
+					href: 'https://github.com/ever-co/teams',
 					target: '_blank',
 					rel: 'noopener noreferrer',
 					text: T.REPOSITORY
 				},
 				{
-					href: 'https://github.com/ever-co/ever-teams/releases',
+					href: 'https://github.com/ever-co/teams/releases',
 					target: '_blank',
 					rel: 'noopener noreferrer',
 					text: T.RELEASES
 				},
 				{
-					href: 'https://github.com/ever-co/ever-teams/issues',
+					href: 'https://github.com/ever-co/teams/issues',
 					target: '_blank',
 					rel: 'noopener noreferrer',
 					text: T.ISSUES
 				},
 				{
-					href: 'https://github.com/ever-co/ever-teams/pulls',
+					href: 'https://github.com/ever-co/teams/pulls',
 					target: '_blank',
 					rel: 'noopener noreferrer',
 					text: T.PULL_REQUESTS
 				},
 				{
-					href: 'https://github.com/ever-co/ever-teams/graphs/contributors',
+					href: 'https://github.com/ever-co/teams/graphs/contributors',
 					target: '_blank',
 					rel: 'noopener noreferrer',
 					text: T.CONTRIBUTORS
 				},
 				{
-					href: 'https://github.com/ever-co/ever-teams/blob/HEAD/.github/CONTRIBUTING.MD',
+					href: 'https://github.com/ever-co/teams/blob/HEAD/.github/CONTRIBUTING.MD',
 					target: '_blank',
 					rel: 'noopener noreferrer',
 					text: T.CONTRIBUTING
 				},
 				{
-					href: 'https://github.com/ever-co/ever-gauzy',
+					href: 'https://github.com/ever-co/gauzy',
 					target: '_blank',
 					rel: 'noopener noreferrer',
 					text: T.API_REPOSITORY

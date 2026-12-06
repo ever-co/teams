@@ -97,7 +97,7 @@ apps/web/
 
 ## Authentication
 
-The app supports **magic code** (passwordless), **password**, **social/OAuth**, and **forgot/reset password** auth flows. All auth is powered by the [Ever Gauzy API](https://github.com/ever-co/ever-gauzy) backend.
+The app supports **magic code** (passwordless), **password**, **social/OAuth**, and **forgot/reset password** auth flows. All auth is powered by the [Ever Gauzy API](https://github.com/ever-co/gauzy) backend.
 
 ### Key Auth Files
 
@@ -214,5 +214,5 @@ This project uses [Conventional Commits](https://www.conventionalcommits.org/). 
 - This file gives **high-level rules** for Cursor agents.
 - For deeper details, refer to the project's `README.md` files and inline documentation.
 - **Documentation**: <https://docs.ever.team/docs/introduction>
-- **Docs Repository**: <https://github.com/ever-co/ever-teams-docs/tree/develop/website/docs>
-- **GitHub Issues & Source**: <https://github.com/ever-co/ever-teams>
+- **Docs Repository**: <https://github.com/ever-co/teams-docs/tree/develop/website/docs>
+- **GitHub Issues & Source**: <https://github.com/ever-co/teams>

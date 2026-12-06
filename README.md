@@ -6,12 +6,12 @@
 
 ![visitors](https://visitor-badge.laobi.icu/badge?page_id=ever-co.ever-teams-platform)
 [![License: AGPL v3][uri_license_image]][uri_license]
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ever-co/ever-teams)
-[![Gitpod Ready-to-Code](https://img.shields.io/badge/Gitpod-Ready--to--Code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/ever-co/ever-teams)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ever-co/teams)
+[![Gitpod Ready-to-Code](https://img.shields.io/badge/Gitpod-Ready--to--Code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/ever-co/teams)
 
 ## 💡 What's New
 - 🔥🔥🔥 we just released [Ever Works](https://github.com/ever-works/ever-works) - An open agentic runtime that autonomously researches, ships, and maintains entire businesses, 24/7. Please grab it now from <https://github.com/ever-works/ever-works> and make it ⭐⭐⭐ on GitHub!
-- if you like Ever Teams, you should also check [Ever Gauzy](https://github.com/ever-co/ever-gauzy) - Open Business Management Platform (ERP/CRM/HRM/ATS/PM). Please check <https://github.com/ever-co/ever-gauzy> and make it ⭐ on GitHub! Ever Teams actually utilize Ever Gauzy headless APIs, see [Ever Gauzy Platform APIs](https://api.gauzy.co/docs).
+- if you like Ever Teams, you should also check [Ever Gauzy](https://github.com/ever-co/gauzy) - Open Business Management Platform (ERP/CRM/HRM/ATS/PM). Please check <https://github.com/ever-co/gauzy> and make it ⭐ on GitHub! Ever Teams actually utilize Ever Gauzy headless APIs, see [Ever Gauzy Platform APIs](https://api.gauzy.co/docs).
 
 ## ⭐️ What is it?
 
@@ -129,7 +129,7 @@ Below is a list of frameworks/libraries we are using across platform apps:
 
 ## 📄 Documentation
 
-Please refer to our official [Platform Documentation](https://docs.ever.team) (WIP) and to our [Wiki](https://github.com/ever-co/ever-teams/wiki) (WIP).
+Please refer to our official [Platform Documentation](https://docs.ever.team) (WIP) and to our [Wiki](https://github.com/ever-co/teams/wiki) (WIP).
 
 ## 🚀 Getting Started
 
@@ -150,7 +150,7 @@ Please refer to our official [Platform Documentation](https://docs.ever.team) (W
   
 _Notes:_ 
 - _You can execute `docker-compose` command with `-d` option to run it in the "detached" mode (allows containers to run in the background, separate from the terminal)._
-- _`docker-compose.yml` starts a Gauzy API of its own, and the web frontend is connected to that one: `GAUZY_API_SERVER_URL` defaults to `http://api:3000` (read inside the container, over the Compose network, and following `API_PORT` when you change it) and `NEXT_PUBLIC_GAUZY_API_SERVER_URL` to `http://localhost:3000` (read by the browser, through the published port). That `localhost` assumes the browser runs on the Docker host: for remote browsers, set `NEXT_PUBLIC_GAUZY_API_SERVER_URL` to an origin that reaches the API, or leave it empty so the browser calls the API through the web app's own `/api` proxy. `docker-compose.demo.yml` and `docker-compose.build.yml` run the web app alone, so they stay connected to our production [Ever Gauzy API](https://github.com/ever-co/ever-gauzy) endpoint <https://api.ever.team>. Set both variables to use another API, see the [Run with a Self-hosted Backend](#run-with-a-self-hosted-backend) section. To keep `docker-compose.yml` on Ever's hosted API (its previous default), run `GAUZY_API_SERVER_URL=https://api.ever.team NEXT_PUBLIC_GAUZY_API_SERVER_URL=https://api.ever.team docker-compose up` or put both in a root `.env` file (values in `.env.compose` do not override the `environment:` block)._
+- _`docker-compose.yml` starts a Gauzy API of its own, and the web frontend is connected to that one: `GAUZY_API_SERVER_URL` defaults to `http://api:3000` (read inside the container, over the Compose network, and following `API_PORT` when you change it) and `NEXT_PUBLIC_GAUZY_API_SERVER_URL` to `http://localhost:3000` (read by the browser, through the published port). That `localhost` assumes the browser runs on the Docker host: for remote browsers, set `NEXT_PUBLIC_GAUZY_API_SERVER_URL` to an origin that reaches the API, or leave it empty so the browser calls the API through the web app's own `/api` proxy. `docker-compose.demo.yml` and `docker-compose.build.yml` run the web app alone, so they stay connected to our production [Ever Gauzy API](https://github.com/ever-co/gauzy) endpoint <https://api.ever.team>. Set both variables to use another API, see the [Run with a Self-hosted Backend](#run-with-a-self-hosted-backend) section. To keep `docker-compose.yml` on Ever's hosted API (its previous default), run `GAUZY_API_SERVER_URL=https://api.ever.team NEXT_PUBLIC_GAUZY_API_SERVER_URL=https://api.ever.team docker-compose up` or put both in a root `.env` file (values in `.env.compose` do not override the `environment:` block)._
 - _The web app is configured at runtime by the `environment:` block of the `webapp` service (no rebuild needed, see [Configure at Runtime](#configure-at-runtime)). Values listed there take precedence over the `env_file` (`.env.compose` / `.env.demo.compose`); to change one, export it in your shell or pass `--env-file <file>` to `docker-compose`, which fills the `${VAR:-default}` placeholders._
 - _Both `docker-compose.yml` and `docker-compose.demo.yml` default `NEXT_PUBLIC_DEMO` to `false`. Demo mode (password login page with one-click demo accounts) only works against a Gauzy API seeded with the demo accounts; enable it with `NEXT_PUBLIC_DEMO=true docker-compose up` (or in a root `.env` file, which Compose uses for `${...}` substitution)._
 - _`docker-compose.build.yml` defaults `NEXT_PUBLIC_DEMO` to `true`, and an empty value keeps that default there:
@@ -170,14 +170,14 @@ Run with Public Images:
 - You can run <https://hub.docker.com/r/everco/ever-teams-webapp> docker image with the following command: `docker run -p 127.0.0.1:3030:3030/tcp everco/ever-teams-webapp`. 
 - Open <http://localhost:3030> in your browser, register a new account, and start using Ever Teams!
 
-_Note: To build such images on each release (push to our `main` branch), we are using relevant [Github Action](https://github.com/ever-co/ever-teams/blob/develop/.github/workflows/docker-build-publish-prod.yml)._
+_Note: To build such images on each release (push to our `main` branch), we are using relevant [Github Action](https://github.com/ever-co/teams/blob/develop/.github/workflows/docker-build-publish-prod.yml)._
 
 Build and Run Locally:
 - If you want to build an image locally from our source code (after cloning the repo locally), please run the following command (from the root of mono-repo): `docker build . -t ever-teams-webapp -f .deploy/web/Dockerfile`. No deployment-specific `--build-arg` is needed (or read): configure the container at runtime, as below.
 - To run the locally built image, please run the following command: `docker run -p 127.0.0.1:3030:3030/tcp ever-teams-webapp`. 
 - Open <http://localhost:3030> in your browser, register a new account, and start using Ever Teams!
 
-_Note: By default, Ever Teams web frontend will be connected to our production [Ever Gauzy API](https://github.com/ever-co/ever-gauzy) API endpoint <https://api.ever.team>. You can change it in the environment variables `GAUZY_API_SERVER_URL` and `NEXT_PUBLIC_GAUZY_API_SERVER_URL`, see more in the [Run with a Self-hosted Backend](#run-with-a-self-hosted-backend) section._
+_Note: By default, Ever Teams web frontend will be connected to our production [Ever Gauzy API](https://github.com/ever-co/gauzy) API endpoint <https://api.ever.team>. You can change it in the environment variables `GAUZY_API_SERVER_URL` and `NEXT_PUBLIC_GAUZY_API_SERVER_URL`, see more in the [Run with a Self-hosted Backend](#run-with-a-self-hosted-backend) section._
 
 #### Configure at Runtime
 
@@ -247,21 +247,21 @@ We have Ever Teams Docker images published into:
 4. Open <http://localhost:3030> in your browser
 
 _Notes:_
-- _By default, Ever Teams web frontend will be connected to our production [Ever Gauzy API](https://github.com/ever-co/ever-gauzy) API endpoint <https://api.ever.team>. You can change it in environment variables `GAUZY_API_SERVER_URL` and `NEXT_PUBLIC_GAUZY_API_SERVER_URL`, see the [Run with a Self-hosted Backend](#run-with-a-self-hosted-backend) section below._
+- _By default, Ever Teams web frontend will be connected to our production [Ever Gauzy API](https://github.com/ever-co/gauzy) API endpoint <https://api.ever.team>. You can change it in environment variables `GAUZY_API_SERVER_URL` and `NEXT_PUBLIC_GAUZY_API_SERVER_URL`, see the [Run with a Self-hosted Backend](#run-with-a-self-hosted-backend) section below._
 - _`yarn start:web:dev` runs `next dev` with Turbopack, which compiles each page the first time it is requested. The `Ready in ...` line only means the server is listening, so with an empty cache the first visit to a page can still take several seconds. The compiler cache lives in `apps/web/.next/dev` and is reused after a restart: keep that folder between sessions, because deleting `.next` makes every page compile from scratch again._
 
 ### Run with a Self-hosted Backend
 
-1. Download and run the Ever Gauzy Server setup (<https://gauzy.co/downloads>) or run the server manually (see <https://github.com/ever-co/ever-gauzy/tree/develop/apps/server>). You can also run only Ever Gauzy APIs (manually), see <https://github.com/ever-co/ever-gauzy/tree/develop/apps/api>. For getting started instructions, it's best to check the Ever Gauzy [README](https://github.com/ever-co/ever-gauzy/blob/develop/README.md) file.
+1. Download and run the Ever Gauzy Server setup (<https://gauzy.co/downloads>) or run the server manually (see <https://github.com/ever-co/gauzy/tree/develop/apps/server>). You can also run only Ever Gauzy APIs (manually), see <https://github.com/ever-co/gauzy/tree/develop/apps/api>. For getting started instructions, it's best to check the Ever Gauzy [README](https://github.com/ever-co/gauzy/blob/develop/README.md) file.
 2. Clone this repo
-3. After you get the API or Server running, make sure you set the environment variables `GAUZY_API_SERVER_URL` and `NEXT_PUBLIC_GAUZY_API_SERVER_URL` in Ever Teams .env file (see <https://github.com/ever-co/ever-teams/blob/develop/apps/web/.env.sample>). For example, you can set those env vars to <http://localhost:3000> if Gauzy APIs run on that host & port. With our Docker image, pass the same two variables to the container instead (`docker run -e ...`, no rebuild needed, see [Configure at Runtime](#configure-at-runtime)); remember that `localhost` inside a container is the container itself, so point `GAUZY_API_SERVER_URL` at an address the container can reach (e.g. the API service name in Docker Compose, or `http://host.docker.internal:3000` on Docker Desktop), while `NEXT_PUBLIC_GAUZY_API_SERVER_URL` must be reachable from the browser.
+3. After you get the API or Server running, make sure you set the environment variables `GAUZY_API_SERVER_URL` and `NEXT_PUBLIC_GAUZY_API_SERVER_URL` in Ever Teams .env file (see <https://github.com/ever-co/teams/blob/develop/apps/web/.env.sample>). For example, you can set those env vars to <http://localhost:3000> if Gauzy APIs run on that host & port. With our Docker image, pass the same two variables to the container instead (`docker run -e ...`, no rebuild needed, see [Configure at Runtime](#configure-at-runtime)); remember that `localhost` inside a container is the container itself, so point `GAUZY_API_SERVER_URL` at an address the container can reach (e.g. the API service name in Docker Compose, or `http://host.docker.internal:3000` on Docker Desktop), while `NEXT_PUBLIC_GAUZY_API_SERVER_URL` must be reachable from the browser.
 4. Run `yarn install`
 5. Run `yarn build:web && yarn start:web` OR `yarn start:web:dev`
 6. Open <http://localhost:3030> in your browser
 
 #### Notes
 
-Note: Ever® Teams™ requires access to Ever® Gauzy™ Platform APIs, provided by another project - Ever® Gauzy™ Platform, see <https://github.com/ever-co/ever-gauzy> (and also <https://gauzy.co>). Specifically, you might be interested in the `apps/api` and `apps/server` folders of the mono-repo for the Gauzy API & Gauzy Server code.
+Note: Ever® Teams™ requires access to Ever® Gauzy™ Platform APIs, provided by another project - Ever® Gauzy™ Platform, see <https://github.com/ever-co/gauzy> (and also <https://gauzy.co>). Specifically, you might be interested in the `apps/api` and `apps/server` folders of the mono-repo for the Gauzy API & Gauzy Server code.
 
 #### Sign in with Ever ID (optional)
 
@@ -306,13 +306,13 @@ make none.
 
 -   Launch a ready-to-use Gitpod workspace (WIP):
 
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/ever-co/ever-teams)
+[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/ever-co/teams)
 
 ### Run in DevContainer
 
 DevContainers for VSCode are supported (WIP).
 
-[Click here to get started.](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/ever-co/ever-teams)
+[Click here to get started.](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/ever-co/teams)
 
 ## 🚗 Self Hosting
 
@@ -324,15 +324,15 @@ The Render, Heroku and Northflank templates generate a random `AUTH_SECRET`; on 
 
 ### DigitalOcean
 
-Please see our [Wiki](https://github.com/ever-co/ever-teams/wiki/Deploy-to-DigitalOcean).
+Please see our [Wiki](https://github.com/ever-co/teams/wiki/Deploy-to-DigitalOcean).
 
 ### Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fever-co%2Fever-teams&project-name=ever-teams&repository-name=ever-teams&output-directory=.next&build-command=yarn%20build&install-command=yarn%20install%20--frozen-lockfile&root-directory=apps%2Fweb)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fever-co%2Fteams&project-name=ever-teams&repository-name=ever-teams&output-directory=.next&build-command=yarn%20build&install-command=yarn%20install%20--frozen-lockfile&root-directory=apps%2Fweb)
 
 ### Render
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ever-co/ever-teams)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ever-co/teams)
 
 ### Railway
 
@@ -340,11 +340,11 @@ Please see our [Wiki](https://github.com/ever-co/ever-teams/wiki/Deploy-to-Digit
 
 ### Fly
 
-[![Deploy to Fly](https://ever.team/fly.png)](https://github.com/ever-co/ever-teams/wiki/Deploy-to-Fly)
+[![Deploy to Fly](https://ever.team/fly.png)](https://github.com/ever-co/teams/wiki/Deploy-to-Fly)
 
 ### Netlify
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/ever-co/ever-teams)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/ever-co/teams)
 
 ### Heroku
 
@@ -366,9 +366,9 @@ Please see our [Wiki](https://github.com/ever-co/ever-teams/wiki/Deploy-to-Digit
 
 -   [`/apps/web`](apps/web) - NextJs-based (React) Web App at <https://app.ever.team> (deployed from `main` branch)
 -   [`/apps/mobile`](apps/mobile) - Expo (ReactNative) powered mobile app
--   [`/apps/desktop`](apps/desktop) - Electron-based Desktop Application (customized build from [Ever Gauzy Desktop Timer App](https://github.com/ever-co/ever-gauzy/tree/develop/apps/desktop-timer))
+-   [`/apps/desktop`](apps/desktop) - Electron-based Desktop Application (customized build from [Ever Gauzy Desktop Timer App](https://github.com/ever-co/gauzy/tree/develop/apps/desktop-timer))
 -   [`/apps/extensions`](apps/extensions) - Browser Extensions (powered by <https://github.com/PlasmoHQ/plasmo>)
--   [`/apps/server-api`](apps/server-api) - Ever Teams API Server (customized build from [Ever Gauzy API Server](https://github.com/ever-co/ever-gauzy/tree/develop/apps/server-api))
+-   [`/apps/server-api`](apps/server-api) - Ever Teams API Server (customized build from [Ever Gauzy API Server](https://github.com/ever-co/gauzy/tree/develop/apps/server-api))
 -   [`/apps/server-web`](apps/server-web) - Electron-based Ever Teams Web Server that serves Ever Teams NextJs frontend (wraps [`apps/web`](apps/web) folder)
 
 ## 💌 Contact Us
@@ -397,17 +397,17 @@ If you discover any issue regarding security, please disclose the information re
 
 This software is available under the following licenses:
 
--   [Ever® Teams™ Platform Community Edition](https://github.com/ever-co/ever-teams/blob/master/LICENSES.md#ever-teams-platform-community-edition-license)
--   [Ever® Teams™ Platform Small Business](https://github.com/ever-co/ever-teams/blob/master/LICENSES.md#ever-teams-platform-small-business-license)
--   [Ever® Teams™ Platform Enterprise](https://github.com/ever-co/ever-teams/blob/master/LICENSES.md#ever-teams-platform-enterprise-license)
+-   [Ever® Teams™ Platform Community Edition](https://github.com/ever-co/teams/blob/master/LICENSES.md#ever-teams-platform-community-edition-license)
+-   [Ever® Teams™ Platform Small Business](https://github.com/ever-co/teams/blob/master/LICENSES.md#ever-teams-platform-small-business-license)
+-   [Ever® Teams™ Platform Enterprise](https://github.com/ever-co/teams/blob/master/LICENSES.md#ever-teams-platform-enterprise-license)
 
 #### The default Ever® Teams™ Platform license, without a valid Ever® Teams™ Platform Enterprise or Ever® Teams™ Platform Small Business License agreement, is the Ever® Teams™ Platform Community Edition License
 
-We support the open-source community. If you're building awesome non-profit/open-source projects, we're happy to help and will provide (subject to [acceptance criteria](https://github.com/ever-co/ever-teams/wiki/Free-license-and-hosting-for-Non-profit-and-Open-Source-projects)) Ever Teams Enterprise edition license and free hosting option! Feel free to contact us at <mailto:ever@ever.co> to make a request. More details are explained in our [Wiki](https://github.com/ever-co/ever-teams/wiki/Free-license-and-hosting-for-Non-profit-and-Open-Source-projects).
+We support the open-source community. If you're building awesome non-profit/open-source projects, we're happy to help and will provide (subject to [acceptance criteria](https://github.com/ever-co/teams/wiki/Free-license-and-hosting-for-Non-profit-and-Open-Source-projects)) Ever Teams Enterprise edition license and free hosting option! Feel free to contact us at <mailto:ever@ever.co> to make a request. More details are explained in our [Wiki](https://github.com/ever-co/teams/wiki/Free-license-and-hosting-for-Non-profit-and-Open-Source-projects).
 
 #### Please see [LICENSES](LICENSES.md) for more information on licenses
 
-[![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2Fever-co%2Fever-teams.svg?type=large)](https://app.fossa.io/projects/git%2Bgithub.com%2Fever-co%2Fever-teams?ref=badge_large)
+[![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2Fever-co%2Fteams.svg?type=large)](https://app.fossa.io/projects/git%2Bgithub.com%2Fever-co%2Fteams?ref=badge_large)
 
 ## ™️ Trademarks
 
@@ -426,14 +426,14 @@ All other brand and product names are trademarks, registered trademarks, or serv
 
 ## 💪 Thanks to our Contributors
 
-See our contributors list in [CONTRIBUTORS.md](https://github.com/ever-co/ever-teams/blob/develop/.github/CONTRIBUTORS.md).
-You can also view a full list of our [contributors tracked by GitHub](https://github.com/ever-co/ever-teams/graphs/contributors).
+See our contributors list in [CONTRIBUTORS.md](https://github.com/ever-co/teams/blob/develop/.github/CONTRIBUTORS.md).
+You can also view a full list of our [contributors tracked by GitHub](https://github.com/ever-co/teams/graphs/contributors).
 
-<img src="https://contributors-img.web.app/image?repo=ever-co/ever-teams" />
+<img src="https://contributors-img.web.app/image?repo=ever-co/teams" />
 
 ## ⭐ Star History
 
-[![Star History Chart](https://stats-github.ever.co/svg?repos=ever-co/ever-teams&type=Date)](https://stats-github.ever.co/#ever-co/ever-teams&Date)
+[![Star History Chart](https://stats-github.ever.co/svg?repos=ever-co/teams&type=Date)](https://stats-github.ever.co/#ever-co/teams&Date)
 
 ## ❤️ Powered By
 
@@ -454,16 +454,16 @@ You can also view a full list of our [contributors tracked by GitHub](https://gi
 #### Copyright © 2022-present, Ever Co. LTD. All rights reserved
 
 ---
-[![Circle CI](https://circleci.com/gh/ever-co/ever-teams.svg?style=svg)](https://circleci.com/gh/ever-co/ever-teams)
-[![codecov](https://codecov.io/gh/ever-co/ever-teams/branch/master/graph/badge.svg)](https://codecov.io/gh/ever-co/ever-teams)
-[![Codacy Badge](https://app.codacy.com/project/badge/Grade/8c46f9eb9df64aa9859dea4d572059ac)](https://www.codacy.com/gh/ever-co/ever-teams/dashboard?utm_source=github.com&utm_medium=referral&utm_content=ever-co/ever-teams&utm_campaign=Badge_Grade)
+[![Circle CI](https://circleci.com/gh/ever-co/teams.svg?style=svg)](https://circleci.com/gh/ever-co/teams)
+[![codecov](https://codecov.io/gh/ever-co/teams/branch/master/graph/badge.svg)](https://codecov.io/gh/ever-co/teams)
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/8c46f9eb9df64aa9859dea4d572059ac)](https://www.codacy.com/gh/ever-co/teams/dashboard?utm_source=github.com&utm_medium=referral&utm_content=ever-co/teams&utm_campaign=Badge_Grade)
 [![DeepScan grade](https://deepscan.io/api/teams/3293/projects/25855/branches/814579/badge/grade.svg)](https://deepscan.io/dashboard#view=project&tid=3293&pid=25855&bid=814579)
-[![Known Vulnerabilities](https://snyk.io/test/github/ever-co/ever-teams/badge.svg)](https://snyk.io/test/github/ever-co/ever-teams)
-[![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2Fever-co%2Fever-teams.svg?type=shield)](https://app.fossa.io/projects/git%2Bgithub.com%2Fever-co%2Fever-teams?ref=badge_shield)
+[![Known Vulnerabilities](https://snyk.io/test/github/ever-co/teams/badge.svg)](https://snyk.io/test/github/ever-co/teams)
+[![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2Fever-co%2Fteams.svg?type=shield)](https://app.fossa.io/projects/git%2Bgithub.com%2Fever-co%2Fteams?ref=badge_shield)
 [![Crowdin](https://badges.crowdin.net/e/1d2b3405d65a56ec116d0984fd579cc9/localized.svg)](https://ever.crowdin.com/ever-teams)
-![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/ever-co/ever-teams?utm_source=oss&utm_medium=github&utm_campaign=ever-co%2Fever-teams&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)
+![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/ever-co/teams?utm_source=oss&utm_medium=github&utm_campaign=ever-co%2Fteams&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)
 
 ## 🔥 P.S
 
--   If you are running any business or doing freelance, check our new project [Ever Gauzy](https://github.com/ever-co/ever-gauzy) - Open Business Management Platform (ERP/CRM/HRM)
+-   If you are running any business or doing freelance, check our new project [Ever Gauzy](https://github.com/ever-co/gauzy) - Open Business Management Platform (ERP/CRM/HRM)
 -   [We are Hiring: remote TypeScript / NodeJS / NestJS / Angular & React developers](https://github.com/ever-co/jobs#available-positions)

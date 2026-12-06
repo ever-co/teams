@@ -5,7 +5,7 @@ and add time entries, projects, tasks and members, and read the tracked totals o
 interface. It also holds the request functions the Ever Teams kit makes (see [The request functions](#the-request-functions)).
 
 To show a timer or a report in a React page, install [`@ever-teams/atoms`](https://www.npmjs.com/package/@ever-teams/atoms),
-which uses this package: start with [its README](https://github.com/ever-co/ever-teams/tree/develop/packages/toolkit/atoms#readme).
+which uses this package: start with [its README](https://github.com/ever-co/teams/tree/develop/packages/toolkit/atoms#readme).
 
 On your server, `@ever-teams/api/server` exchanges an embed credential for a short-lived token for a person signed in
 to your product: see [Sign people in from your server](#sign-people-in-from-your-server). A site without a server
@@ -368,13 +368,13 @@ const { token, expiresAt } = await exchangeEmbedToken({
 | `credential`            | yes         | The embed credential, from an environment variable.                                                                                                                                           |
 | `email` or `employeeId` | one of them | The person: the email of their Ever Teams account, or their employee id in the credential's organization.                                                                                     |
 | `origin`                | yes         | The site of the page the timer runs in (`https://app.example.com`, no path), one of the organization's allowed sites. In a browser the token works only from it.                              |
-| `firstName`, `lastName` | no          | Sent only when given: the name of the account the API creates for `email` when the credential may add members ([ever-co/ever-gauzy#12084](https://github.com/ever-co/ever-gauzy/pull/12084)). |
+| `firstName`, `lastName` | no          | Sent only when given: the name of the account the API creates for `email` when the credential may add members ([ever-co/gauzy#12084](https://github.com/ever-co/gauzy/pull/12084)). |
 | `fetch`                 | no          | The `fetch` to send the request with; the platform's by default.                                                                                                                              |
 
 The token reaches only that person's timer, from that site, until `expiresAt` (an ISO date): 15 minutes unless the
 API's administrator set `GAUZY_EMBED_TOKEN_TTL_SECONDS`, one hour at most. Answer it to the page with
 `Cache-Control: no-store`. In the page, give it to `createClient` through `getToken`, or to the kit's
-`config.getToken` ([`@ever-teams/atoms`](https://github.com/ever-co/ever-teams/tree/develop/packages/toolkit/atoms#sign-in-from-your-backend)),
+`config.getToken` ([`@ever-teams/atoms`](https://github.com/ever-co/teams/tree/develop/packages/toolkit/atoms#sign-in-from-your-backend)),
 which asks your server again before the token expires.
 
 The entry runs on a server only: Node 20 or later, or another runtime with `fetch` and no `document`. A bundle for a
@@ -694,8 +694,8 @@ report. Its refusals are those of the exchange (401, 429, 404, 503), and:
 
 A site without a server of its own lets a person sign in with Ever Teams: the web app's page `/embed/authorize`,
 opened in a popup, asks the person to allow the site, then posts a timer token and a renewal token to the page that
-opened it ([ever-co/ever-gauzy#12094](https://github.com/ever-co/ever-gauzy/issues/12094)). The kit
-(`config.signIn: 'ever-teams'` of [`@ever-teams/atoms`](https://github.com/ever-co/ever-teams/tree/develop/packages/toolkit/atoms#sign-in-with-ever-teams))
+opened it ([ever-co/gauzy#12094](https://github.com/ever-co/gauzy/issues/12094)). The kit
+(`config.signIn: 'ever-teams'` of [`@ever-teams/atoms`](https://github.com/ever-co/teams/tree/develop/packages/toolkit/atoms#sign-in-with-ever-teams))
 does all of this for you. These two functions of the main entry are what it calls, for a page that does it itself:
 
 ```js

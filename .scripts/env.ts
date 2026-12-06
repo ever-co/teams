@@ -31,7 +31,7 @@ export const env = cleanEnv(process.env, {
         default: 'https://ever.team/'
     }),
     COMPANY_GITHUB_LINK: str({
-        default: 'https://github.com/ever-co/ever-teams'
+        default: 'https://github.com/ever-co/teams'
     }),
     PLATFORM_LOGO: str({
         default: 'https://app.ever.team/assets/ever-teams.png'
