@@ -79,6 +79,11 @@ describe('what the app sets for its web server', () => {
     expect(everPlatformServerEnv({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'false' })).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'false' });
   });
 
+  it('trims the launch value, which the web server reads only as an exact true or false', () => {
+    expect(everPlatformServerEnv({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: ' false ' })).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'false' });
+    expect(everPlatformServerEnv({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: '  true  ' })).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'true' });
+  });
+
   it('is not something the settings forms can store or change', () => {
     expect(pickServerSettings({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'false' })).toEqual({});
   });

@@ -365,7 +365,10 @@ const runServer = async () => {
       { api: serverPath },
       {
         ...pickServerSettings(envVal),
-        ...everPlatformServerEnv(),
+        // After the stored settings on purpose: this switch is the launch environment's or this app's, never a stored
+        // setting's (`pickServerSettings` leaves it out). The main process never writes to `process.env`, so it is the
+        // environment the app was launched with.
+        ...everPlatformServerEnv(process.env),
         IS_DESKTOP_APP: true,
         // Behind the HTTPS proxy, the web server itself answers on loopback only: on the configured host, its plain HTTP
         // port (DEFAULT_NEXT_PORT) let anyone on the network around the TLS the user turned on.
