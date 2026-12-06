@@ -670,5 +670,9 @@
 	{
 		"id": "removed:testNames:apps/web/playwright/suites/lane-d/page-gate-browser.spec.ts::the Arabic render carries lang=\"ar\" and no dir — the app never sets one::#1",
 		"reason": "Renamed by #5870 (#5625), which makes Arabic and Hebrew pages read from right to left: the test froze the defect (no dir attribute). The same test now checks dir=\"rtl\"."
+	},
+	{
+		"id": "removed:testNames:apps/web/core/components/settings/pages/workspace/workspace-licence-section.test.tsx::is read only: one button (copy), no link, no field, no form, nothing disabled::#1",
+		"reason": "Renamed by #5963, which adds the Open button beside the address: the same test now reads 'is read only: two buttons (open, copy), no link, no field, no form, nothing disabled' and still asserts no link, no field, no form and nothing disabled."
 	}
 ]
