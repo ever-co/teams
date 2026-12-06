@@ -37,7 +37,7 @@ export const teamTimerStatusState = atom<ITimerStatus | null>((get) => {
 });
 
 /** The person's run whose entry names another of their teams than the active one: its team, and its task if any. */
-export interface RunOfAnotherTeam {
+interface RunOfAnotherTeam {
 	teamId: string;
 	taskId: string | null;
 }

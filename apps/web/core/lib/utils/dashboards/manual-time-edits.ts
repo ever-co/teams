@@ -331,14 +331,14 @@ export function entryMatchesFilters(entry: ManualTimeEntry, filters: EditsFilter
 }
 
 /** The local day an entry was last edited, or deleted; none for an entry added by hand and never changed since. */
-export function editedDayKeyOf(entry: ManualTimeEntry) {
+function editedDayKeyOf(entry: ManualTimeEntry) {
 	if (!entry.editedAt) {
 		return null;
 	}
 	return localDayKeyOf(entry.editedAt);
 }
 
-export interface EditedDayChoice {
+interface EditedDayChoice {
 	key: string;
 	day: Date;
 }
