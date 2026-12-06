@@ -266,3 +266,15 @@ describe('the clock of a timer (#5702)', () => {
 		expect(leftGroup.classList).toContain('flex-wrap');
 	});
 });
+
+describe('the clock of the top bar timer, in a bar too narrow for the phone controls', () => {
+	it('keeps its box while the bar has room and lets it fit its digits when the bar does not', () => {
+		renderTimerWith(<MinTimerFrame />, desktopRunElsewhere);
+
+		const surface = document.querySelector('[data-timer-surface]') as HTMLElement;
+		const clock = surface.querySelector('.tabular-nums') as HTMLElement;
+
+		expect(clock.classList).toContain('w-[5.5rem]');
+		expect(clock.classList).toContain('@max-[21.43rem]/bar:w-auto');
+	});
+});

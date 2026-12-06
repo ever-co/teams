@@ -35,6 +35,16 @@ const TEAM_DROPDOWN_HIDDEN_PATHS = new Set(['/task/[id]', '/profile/[memberId]']
 const CONTROL_SKELETON = 'h-8 shrink-0 animate-pulse rounded-full bg-foreground/[0.05]';
 
 /**
+ * Bar widths are in rem, so they follow the text size. The phone controls (sidebar button, timer, search, What's new,
+ * inbox, account) need 21.5rem, a 375px phone at the default size. Under it the controls close up; under 18.6rem
+ * What's new steps aside and under 16.3rem the inbox too, so the account never leaves the screen and the sidebar
+ * button never lands on the timer.
+ */
+const NARROW_BAR_GAP = '@max-[21.43rem]/bar:gap-1';
+const WHATS_NEW_NARROW_BAR = '@max-[18.6rem]/bar:hidden';
+const INBOX_NARROW_BAR = '@max-[16.3rem]/bar:hidden';
+
+/**
  * The controls of the top bar while the user loads, each at the size of the control it stands for (timer, What's new,
  * inbox, Collaborate, team switcher, shortcuts, theme), so they fill in place instead of appearing one by one.
  */
@@ -117,7 +127,7 @@ export function Navbar({
 	}
 
 	return (
-		<nav className={cn('flex items-center gap-2', className)}>
+		<nav className={cn('flex items-center gap-2', NARROW_BAR_GAP, className)}>
 			{isPublicTeam && (
 				<Button size="default" onClick={openModal}>
 					{t('common.JOIN_REQUEST')}
@@ -135,9 +145,9 @@ export function Navbar({
 			{/* Phones only: the sidebar is a sheet there, so the palette keeps a trigger in the bar. */}
 			<CommandPaletteTrigger variant="icon" className="md:hidden" />
 
-			{!isPublicTeam && <WhatsNewButton />}
+			{!isPublicTeam && <WhatsNewButton className={WHATS_NEW_NARROW_BAR} />}
 
-			{!isPublicTeam && <NotificationBell />}
+			{!isPublicTeam && <NotificationBell className={INBOX_NARROW_BAR} />}
 
 			{/* From a 56rem bar up. Below it the account menu carries them (user-nav-menu), so none is out of reach.
 			    A public team page's bar holds less, so its team switcher fits from a 42rem bar. */}

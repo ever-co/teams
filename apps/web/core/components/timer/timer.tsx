@@ -392,6 +392,9 @@ export function Timer({ className, showTimerButton = true, compact = false }: IC
 const MIN_TIMER_FRAME =
 	'inline-flex h-8 items-center gap-2 rounded-full bg-card pl-3 pr-1 hairline-ring ring-border shadow-[0_1px_1px_rgb(0_0_0/0.04)] sm:pl-1 dark:ring-foreground/15';
 
+/** The clock keeps its width as the digits change; a bar too narrow for the phone controls lets it fit its digits. */
+const CLOCK_WIDTH = 'w-[5.5rem] @max-[21.43rem]/bar:w-auto';
+
 /** From sm up: on a phone the pill has no room left, and the main timer carries the same toggles. */
 const MIN_TIMER_TOGGLES = 'hidden sm:flex';
 
@@ -475,7 +478,8 @@ export function MinTimerFrame({ className }: IClassName) {
 			>
 				<Text
 					className={clsxm(
-						'w-[5.5rem] shrink-0 whitespace-nowrap text-[13px] font-medium tabular-nums',
+						CLOCK_WIDTH,
+						'shrink-0 whitespace-nowrap text-[13px] font-medium tabular-nums',
 						isOnBreak && 'text-muted-foreground'
 					)}
 				>

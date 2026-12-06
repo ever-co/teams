@@ -30,8 +30,12 @@ jest.mock('@/core/components/optimized-components/teams', () => ({
 	LazyRequestToJoinModal: () => null,
 	LazyTeamsDropDown: () => <div data-testid="teams-dropdown" />
 }));
-jest.mock('@/core/components/notifications/inbox/notification-bell', () => ({ NotificationBell: () => null }));
-jest.mock('@/core/components/whats-new/whats-new-button', () => ({ WhatsNewButton: () => null }));
+jest.mock('@/core/components/notifications/inbox/notification-bell', () => ({
+	NotificationBell: ({ className }: { className?: string }) => <div data-testid="inbox-bell" className={className} />
+}));
+jest.mock('@/core/components/whats-new/whats-new-button', () => ({
+	WhatsNewButton: ({ className }: { className?: string }) => <div data-testid="whats-new" className={className} />
+}));
 jest.mock('./header/command-palette-trigger', () => ({ CommandPaletteTrigger: () => null }));
 jest.mock('../../common/keyboard-shortcuts', () => ({
 	KeyboardShortcuts: () => <div data-testid="keyboard-shortcuts" />
@@ -120,5 +124,36 @@ describe('Navbar, in a bar the open sidebar narrows', () => {
 		const group = screen.getByTestId('keyboard-shortcuts').parentElement;
 
 		expect(document.querySelector(TOP_BAR_CONTROLS_SELECTOR)).toBe(group);
+	});
+});
+
+/**
+ * A 375px phone at the largest text size is a bar 16.75rem wide inside: the account left the screen and the sidebar
+ * button lay on the timer. The bar's width is in rem, so the rules follow the text size.
+ */
+describe('Navbar, in a bar too narrow for the phone controls', () => {
+	it('closes the controls up under the width they were drawn for, a 375px phone at the default size', () => {
+		render(<Navbar showTimer />);
+
+		const nav = screen.getByTestId('top-bar-timer').parentElement;
+
+		expect(nav?.className).toContain('@max-[21.43rem]/bar:gap-1');
+	});
+
+	it("steps What's new aside before the inbox", () => {
+		render(<Navbar showTimer />);
+
+		const whatsNew = screen.getByTestId('whats-new').className;
+		const inbox = screen.getByTestId('inbox-bell').className;
+
+		expect(whatsNew).toContain('@max-[18.6rem]/bar:hidden');
+		expect(inbox).toContain('@max-[16.3rem]/bar:hidden');
+	});
+
+	it('leaves the controls of a public team page alone, which has neither', () => {
+		render(<Navbar showTimer publicTeam />);
+
+		expect(screen.queryByTestId('whats-new')).toBeNull();
+		expect(screen.queryByTestId('inbox-bell')).toBeNull();
 	});
 });
