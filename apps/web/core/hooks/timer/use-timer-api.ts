@@ -1118,8 +1118,9 @@ export function useTimerApi({
 		lastStopTimerTimestamp = Date.now();
 
 		// Sync the last few seconds of work before stopping
-		// Placed after debounce check to avoid wasteful duplicate sync calls
-		syncTimer();
+		// Placed after debounce check to avoid wasteful duplicate sync calls. The stop does not wait for it: a heartbeat
+		// that fails (offline) is logged by its mutation and never left as an unhandled rejection
+		syncTimer()?.catch(() => undefined);
 
 		if (!statusEnabled || isCurrentScope()) setTimerStatusFetching(true);
 		const runningLog = timerStatusRef.current?.lastLog;
@@ -1286,7 +1287,8 @@ export function useTimerApi({
 		let syncTimerInterval: NodeJS.Timeout;
 		if (manageRuntime && timerStatus?.running && firstLoad) {
 			syncTimerInterval = setInterval(() => {
-				syncTimer();
+				// A failed heartbeat is logged by its mutation, and the next one tries again
+				syncTimer()?.catch(() => undefined);
 			}, SYNC_TIMER_INTERVAL);
 		}
 		return () => {
