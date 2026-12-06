@@ -238,6 +238,7 @@ export function TimesheetsScreenshotsView({
 			<DiarySlotSheet
 				slot={openSlot}
 				day={day}
+				memberName={member.name}
 				activities={state.activities}
 				isAppsLoading={state.isAppsLoading}
 				isOpen={isSheetOpen}
