@@ -59,7 +59,7 @@ for one room of the caller's tenant, never a wildcard room.
 ## The Board app
 
 The whiteboard (`NEXT_PUBLIC_BOARD_APP_DOMAIN`,
-[ever-teams-boards](https://github.com/ever-co/ever-teams-boards)) runs on its
+[ever-teams-boards](https://github.com/ever-co/teams-boards)) runs on its
 own origin and can serve several Ever Teams deployments, while the session
 cookies of each deployment stay on its own host. They work together through
 `core/lib/board/board-app.ts`:

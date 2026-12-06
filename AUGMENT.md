@@ -29,5 +29,5 @@ in sync.
 ## Documentation
 
 - **Live Docs**: <https://docs.ever.team/docs/introduction>
-- **Docs Repository**: <https://github.com/ever-co/ever-teams-docs/tree/develop/website/docs>
-- **GitHub**: <https://github.com/ever-co/ever-teams>
+- **Docs Repository**: <https://github.com/ever-co/teams-docs/tree/develop/website/docs>
+- **GitHub**: <https://github.com/ever-co/teams>

@@ -3,7 +3,7 @@
 **Feature ID**: `comments-and-trash`
 **Spec**: `./spec.md`
 **Tasks**: `./tasks.md`
-**Platform**: ever-gauzy `docs/specs/features/comments-and-trash/` (PR ever-co/ever-gauzy#11802)
+**Platform**: ever-gauzy `docs/specs/features/comments-and-trash/` (PR ever-co/gauzy#11802)
 **Last updated**: 2026-11-11
 
 ## Platform routes used

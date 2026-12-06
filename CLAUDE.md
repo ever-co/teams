@@ -182,7 +182,7 @@ apps/web/
 
 ## Authentication
 
-The app supports **magic code** (passwordless), **password**, **social/OAuth**, and **forgot/reset password** auth flows. All auth is powered by the [Gauzy API](https://github.com/ever-co/ever-gauzy).
+The app supports **magic code** (passwordless), **password**, **social/OAuth**, and **forgot/reset password** auth flows. All auth is powered by the [Gauzy API](https://github.com/ever-co/gauzy).
 
 ### Key Auth Files
 
@@ -285,8 +285,8 @@ Before large changes, consult:
 - `README.md` - High-level overview and setup
 - `AGENTS.md` - Cursor agent instructions + Nx MCP tooling
 - **Live Docs**: <https://docs.ever.team/docs/introduction>
-- **Docs Repository**: <https://github.com/ever-co/ever-teams-docs/tree/develop/website/docs>
-- **GitHub**: <https://github.com/ever-co/ever-teams>
+- **Docs Repository**: <https://github.com/ever-co/teams-docs/tree/develop/website/docs>
+- **GitHub**: <https://github.com/ever-co/teams>
 
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->

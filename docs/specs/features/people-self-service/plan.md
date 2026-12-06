@@ -239,8 +239,8 @@ the conflict review is a new action with a new client id.
 ## 13. References
 
 - Spec: `./spec.md` · Tasks: `./tasks.md`
-- Platform specs: [`attendance-and-shifts`](https://github.com/ever-co/ever-gauzy/blob/develop/docs/specs/features/attendance-and-shifts/spec.md), [`time-off-management`](https://github.com/ever-co/ever-gauzy/blob/develop/docs/specs/features/time-off-management/spec.md), [`approval-workflows`](https://github.com/ever-co/ever-gauzy/blob/develop/docs/specs/features/approval-workflows/spec.md), [`calendar-and-scheduling`](https://github.com/ever-co/ever-gauzy/blob/develop/docs/specs/features/calendar-and-scheduling/spec.md),
-  [`automation-and-notifications`](https://github.com/ever-co/ever-gauzy/blob/develop/docs/specs/features/automation-and-notifications/spec.md)
+- Platform specs: [`attendance-and-shifts`](https://github.com/ever-co/gauzy/blob/develop/docs/specs/features/attendance-and-shifts/spec.md), [`time-off-management`](https://github.com/ever-co/gauzy/blob/develop/docs/specs/features/time-off-management/spec.md), [`approval-workflows`](https://github.com/ever-co/gauzy/blob/develop/docs/specs/features/approval-workflows/spec.md), [`calendar-and-scheduling`](https://github.com/ever-co/gauzy/blob/develop/docs/specs/features/calendar-and-scheduling/spec.md),
+  [`automation-and-notifications`](https://github.com/ever-co/gauzy/blob/develop/docs/specs/features/automation-and-notifications/spec.md)
 - Related features: [`inbox`](../inbox/spec.md) (push devices, decisions), [`realtime-client`](../realtime-client/spec.md), [`workspace-collaboration-clients`](../workspace-collaboration-clients/spec.md) (shares the
   offline queue, availability helper and app worker)
 - Code: `apps/web/app/[locale]/page-component.tsx`, `apps/web/core/components/dashboards/my-week/`,

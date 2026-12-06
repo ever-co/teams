@@ -6,7 +6,7 @@ there. The time is recorded as embedded time (`source: 'EMBED'`), so reports tel
 that source, the kit records it as `TEAMS`. MIT licensed.
 
 Components to browse: [storybook.ever.team](https://storybook.ever.team). Example apps:
-[packages/toolkit/examples](https://github.com/ever-co/ever-teams/tree/develop/packages/toolkit/examples).
+[packages/toolkit/examples](https://github.com/ever-co/teams/tree/develop/packages/toolkit/examples).
 
 ## Quick start
 
@@ -55,7 +55,7 @@ is `src/app/globals.css` and the paths start with `../../`.
 
 These lines only let Tailwind generate the kit's classes. Their colors come from tokens your theme must then define:
 the kit's colors (`primary`, `secondary`, ...), the CSS variables they read (`--background`, `--primary-foreground`,
-...) and the `tailwindcss-animate` plugin, as the kit's own [`kit.css`](https://github.com/ever-co/ever-teams/blob/develop/packages/toolkit/atoms/src/styles/kit.css) declares them. The kit publishes no
+...) and the `tailwindcss-animate` plugin, as the kit's own [`kit.css`](https://github.com/ever-co/teams/blob/develop/packages/toolkit/atoms/src/styles/kit.css) declares them. The kit publishes no
 Tailwind preset for this, so without that setup those components lose their colors: unless you need your own
 Tailwind to compile the kit, use `styles.css`.
 
@@ -178,7 +178,7 @@ export async function POST() {
 
 `exchangeEmbedToken` of `@ever-teams/api/server` (the kit installs `@ever-teams/api`) makes this request in one call
 and throws typed errors with a next step: see
-[Sign people in from your server](https://github.com/ever-co/ever-teams/tree/develop/packages/api#sign-people-in-from-your-server),
+[Sign people in from your server](https://github.com/ever-co/teams/tree/develop/packages/api#sign-people-in-from-your-server),
 with Express, plain `fetch` and plain HTTP for other languages.
 
 In the page:
@@ -218,7 +218,7 @@ What the kit does with it:
 - The kit reads the organization from the token and lists no other: the token reaches only the timer of that person.
 - The project picker of `TeamsModernTimer` (expand the timer to see it; `TeamsBasicTimer` has none) lists the projects
   the token may track time on, read from `GET /api/embed/projects`
-  ([ever-co/ever-gauzy#12080](https://github.com/ever-co/ever-gauzy/issues/12080)); against an API without that route
+  ([ever-co/gauzy#12080](https://github.com/ever-co/gauzy/issues/12080)); against an API without that route
   it stays empty. The client and task pickers stay empty: the token reads no clients or tasks. Picking another project
   lets go of the task and client the timer remembers from an earlier entry.
 - The report widgets (worked time, activity and project cards, `TeamsBasicReport`, the project, task and app lists,
@@ -248,7 +248,7 @@ closes. The person never types their password in your page, and two-factor sign-
 What the administrator turns on:
 
 - the API has embeds on (`GAUZY_EMBED_TOKENS_ENABLED=true`) in a version with sign-in from sites
-  ([ever-co/ever-gauzy#12094](https://github.com/ever-co/ever-gauzy/issues/12094));
+  ([ever-co/gauzy#12094](https://github.com/ever-co/gauzy/issues/12094));
 - your site is one of the organization's allowed sites, and its switch "People can sign in from this site" is on, in
   Settings > Workspace > Embeds of the web app. It is off for every site until then.
 
@@ -367,7 +367,7 @@ Teams API for the report with an embed credential, and the widget only draws wha
 reaches the client's browser, and the widget sends no request to Ever Teams: `getReport` is its only call.
 
 What you need: an Ever Teams API with the client report route (`POST /api/embed/client-report`, coming with
-[ever-co/ever-gauzy#12076](https://github.com/ever-co/ever-gauzy/issues/12076)), and an embed credential limited to
+[ever-co/gauzy#12076](https://github.com/ever-co/gauzy/issues/12076)), and an embed credential limited to
 that client. The credential is what limits the report to that client: keep it on your server, never in the page, and
 give each client's portal its own.
 
@@ -468,7 +468,7 @@ Without `config.getToken`:
   in their `Authorization` header. Fonts are requested from Google Fonts only with `loadGoogleFonts`. Tracking
   sessions are read only while a component that shows them (filter, insights, heatmap, replay) is on the page.
 - Published versions up to 0.2.14 sent the signed-in user's token to the demo Gauzy API when `config.apiUrl` was not
-  set ([ever-co/ever-teams#5406](https://github.com/ever-co/ever-teams/issues/5406)): on 0.2.x, upgrade, and always
+  set ([ever-co/teams#5406](https://github.com/ever-co/teams/issues/5406)): on 0.2.x, upgrade, and always
   set `apiUrl`.
 
 With `config.getToken` (above), the sign-in dialog, the stored token and the token in the user menu are gone: the
@@ -497,6 +497,6 @@ Ever Teams, the API answers only those sites.
 ## Links
 
 - Components and their props: [storybook.ever.team](https://storybook.ever.team)
-- Example apps (Next.js, Vite, Remix, SaaS starter): [packages/toolkit/examples](https://github.com/ever-co/ever-teams/tree/develop/packages/toolkit/examples)
+- Example apps (Next.js, Vite, Remix, SaaS starter): [packages/toolkit/examples](https://github.com/ever-co/teams/tree/develop/packages/toolkit/examples)
 - API reference: [docs.ever.team/api-reference](https://docs.ever.team/api-reference/)
 - Licence: MIT
