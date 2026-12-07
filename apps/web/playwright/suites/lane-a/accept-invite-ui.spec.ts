@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { expect, test, type Page, type Shield } from '../../fixtures';
-import { APP_ORIGIN } from '../../helpers';
+import { APP_ORIGIN, mockRequestsWhen } from '../../helpers';
 import { MOCK_ORIGIN } from '../../test-servers';
 
 /**
@@ -833,6 +833,49 @@ test.describe('lane-a · /auth/accept-invite: what the invited person sees and w
 		expect(consoleFindings(shield), `the refused forms logged: ${shield.consoleErrors().join(' || ')}`).toEqual([]);
 	});
 
+	test('retrying a workspace invitation after a temporary refusal opens the invited team', async ({ page }) => {
+		const expectedAcceptBody = {
+			user: { firstName: FIRST_NAME, lastName: LAST_NAME, email: INVITED_EMAIL },
+			password: TYPED_PASSWORD,
+			code: INVITE_CODE,
+			email: INVITED_EMAIL
+		};
+
+		const plan: ServedPlan = {
+			followUpReads: true,
+			accept: refusal(503, 'lane-a accept refused five hundred three')
+		};
+		const harness = await serveInvites(page, plan);
+
+		await openInvitePage(page, `?code=${INVITE_CODE}&email=${INVITED_EMAIL}`);
+		await waitForCall(harness, 'POST', VALIDATE_ROUTE);
+		await fillTheForm(page);
+
+		await waitForCall(harness, 'POST', ACCEPT_ROUTE);
+		await expect(failedNotice(page), 'a 503 accept showed no notice').toHaveText(COPY.inviteFailed);
+		await expect(nameField(page)).toHaveValue(INVITED_NAME);
+		await expect(passwordField(page)).toHaveValue(TYPED_PASSWORD);
+		await expect(confirmField(page)).toHaveValue(TYPED_PASSWORD);
+		await expect(termsBox(page)).toHaveAttribute('aria-checked', 'true');
+		await expect(joinButton(page)).toBeEnabled();
+
+		delete plan.accept;
+		await joinButton(page).click();
+		await expect.poll(() => page.url(), { timeout: 30_000 }).toBe(`${APP_ORIGIN}/`);
+		await expect(
+			page.getByRole('heading', { level: 1, name: TEAM_NAME }),
+			'the landing page did not open the team this file served'
+		).toBeVisible();
+
+		const accepts = harness.calls.filter((call) => call.method === 'POST' && call.path === ACCEPT_ROUTE);
+		expect(accepts.map((call) => JSON.parse(call.body ?? '{}'))).toEqual([expectedAcceptBody, expectedAcceptBody]);
+		expect(harness.countOf('POST', VALIDATE_ROUTE)).toBe(1);
+		expect((await page.context().cookies()).find((cookie) => cookie.name === 'auth-active-team')?.value).toBe(
+			TEAM_ID
+		);
+		await expect(nameField(page)).toHaveCount(0);
+	});
+
 	test('8 · a good form: the accept body, the reads it triggers, the cookies it writes, and the page it lands on', async ({
 		page,
 		shield
@@ -1146,7 +1189,11 @@ test.describe('lane-a · /auth/accept-invite: what the invited person sees and w
 	}) => {
 		// phase 1: this file answers only the two invitation calls and lets both follow-up reads through to the lane
 		// mock, which lists no organization (`mock-gauzy-server.mjs:895`) but does list its own team (`:655`)
-		const plan: ServedPlan = { followUpReads: true, readsToMock: true };
+		let releaseAccept!: () => void;
+		const acceptHold = new Promise<void>((resolve) => {
+			releaseAccept = resolve;
+		});
+		const plan: ServedPlan = { followUpReads: true, readsToMock: true, acceptHold };
 		const harness = await serveInvites(page, plan);
 
 		// the mock's own answer to the organization read, read from where it is served (probe 4 D1: `{total: 0, items: []}`)
@@ -1165,13 +1212,24 @@ test.describe('lane-a · /auth/accept-invite: what the invited person sees and w
 
 		await openInvitePage(page, `?code=${INVITE_CODE}&email=${INVITED_EMAIL}`);
 		await waitForCall(harness, 'POST', VALIDATE_ROUTE);
-		await fillTheForm(page);
-		await waitForCall(harness, 'POST', ACCEPT_ROUTE);
+		let beforeFollowUps: number;
+		try {
+			await fillTheForm(page);
+			await waitForCall(harness, 'POST', ACCEPT_ROUTE);
+			beforeFollowUps = (await mock.paths()).length;
+		} finally {
+			releaseAccept();
+		}
 
-		// both reads were recorded here and answered by the mock: this file's log and the mock's log hold them alike
+		// Both reads are forwarded to the backend after the browser harness records them.
 		await waitForCallAfter(harness, 'GET', ORGANIZATIONS_ROUTE, harness.indexOf('POST', ACCEPT_ROUTE));
 		await waitForCallAfter(harness, 'GET', TEAMS_ROUTE, harness.indexOf('POST', ACCEPT_ROUTE));
-		const mockPaths = await mock.paths();
+		const phaseRequests = await mockRequestsWhen((requests) =>
+			[ORGANIZATIONS_ROUTE, TEAMS_ROUTE].every((path) =>
+				requests.slice(beforeFollowUps).some((request) => request.method === 'GET' && request.path === path)
+			)
+		);
+		const mockPaths = phaseRequests.slice(beforeFollowUps).map((request) => request.path);
 		report('phase 1 mock paths', {
 			mockPaths: mockPaths.filter((path) => path === ORGANIZATIONS_ROUTE || path === TEAMS_ROUTE),
 			organizationLists

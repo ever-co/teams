@@ -353,7 +353,7 @@ function recordBrowserCalls(page: Page) {
 }
 
 const taskOf = (sequence: number, overrides: Partial<ServedTask> = {}): ServedTask => ({
-	id: `77777777-7777-4777-8777-0000000000${String(sequence).padStart(2, '0')}`,
+	id: `77777777-7777-4777-8777-${String(sequence).padStart(12, '0')}`,
 	title: `Probe trash ${sequence}`,
 	deletedAt: dayIso(-sequence),
 	...overrides
@@ -1113,6 +1113,33 @@ test.describe('lane-a · /team/tasks/trash: what the trash page shows and what t
 
 	// ------------------------------------------------ 12. more than one page
 
+	test('loading more trash after a new deletion keeps one row for each task', async ({ page, fixture }) => {
+		await turnTrashOn(page);
+		const initialTasks = Array.from({ length: 102 }, (_, index) => taskOf(index + 1));
+		const served = await serveTaskTrash(page, { items: initialTasks });
+		await signInAndVisit(page, fixture, PAGE_PATH);
+		await expect(rows(page)).toHaveCount(50, { timeout: 20_000 });
+		served.items.unshift(taskOf(103));
+		await loadMoreButton(page, 50, 102).click();
+		await expect
+			.poll(() => served.shapes(), { timeout: 15_000 })
+			.toEqual([`GET ${TRASH_ROUTE}${listQuery(fixture)}`, `GET ${TRASH_ROUTE}${secondQuery(fixture)}`]);
+		await expect(rows(page)).toHaveCount(99);
+		await expect(rows(page).getByText(taskOf(50).title, { exact: true })).toHaveCount(1);
+		await loadMoreButton(page, 99, 103).click();
+		const thirdQuery = secondQuery(fixture).replace('skip=50', 'skip=100');
+		await expect
+			.poll(() => served.shapes(), { timeout: 15_000 })
+			.toEqual([
+				`GET ${TRASH_ROUTE}${listQuery(fixture)}`,
+				`GET ${TRASH_ROUTE}${secondQuery(fixture)}`,
+				`GET ${TRASH_ROUTE}${thirdQuery}`
+			]);
+		await expect(rows(page)).toHaveCount(102);
+		expect(await rowTexts(page)).toEqual(initialTasks.map((task) => plainRow(task.title, task.deletedAt)));
+		await expect(loadMoreButton(page, 102, 103)).toHaveCount(0);
+	});
+
 	test('12 · more than a page: fifty rows, the Load more label, and the next page it reads', async ({
 		page,
 		fixture,
@@ -1148,5 +1175,45 @@ test.describe('lane-a · /team/tasks/trash: what the trash page shows and what t
 			consoleErrors: shield.consoleErrors()
 		});
 		expect(consoleFindings(shield), 'the page logged a console error').toEqual([]);
+	});
+
+	test('13 · restoring the only search match keeps the filter and clearing it reveals the remaining task', async ({
+		page,
+		fixture,
+		shield
+	}) => {
+		await turnTrashOn(page);
+		const target = taskOf(1, { taskNumber: 'API-42' });
+		const survivor = taskOf(2);
+		const served = await serveTaskTrash(page, { items: [target, survivor] });
+		await signInAndVisit(page, fixture, PAGE_PATH);
+		await expect(rows(page)).toHaveCount(2);
+
+		const search = searchInput(page);
+		await search.fill('42');
+		await expect.poll(() => rowTexts(page)).toEqual([`API-42 ${plainRow(target.title, target.deletedAt)}`]);
+
+		const beforeRestore = served.calls.length;
+		await expect(restoreButtons(page)).toHaveCount(1);
+		await restoreButtons(page).click();
+		await expect(copy(page, T.NO_MATCH_TITLE)).toBeVisible();
+		await expect(search).toHaveValue('42');
+		await expect(rows(page)).toHaveCount(0);
+
+		const recovery = `PUT ${writePath(target.id, 'recover')}${writeQuery(fixture)}`;
+		const recoveryIndex = served.shapes().indexOf(recovery, beforeRestore);
+		expect(recoveryIndex).toBeGreaterThanOrEqual(beforeRestore);
+		await expect
+			.poll(() => served.shapes().slice(recoveryIndex + 1))
+			.toContain(`GET ${TRASH_ROUTE}${listQuery(fixture, '42')}`);
+
+		const beforeClear = served.calls.length;
+		await search.fill('');
+		await expect.poll(() => rowTexts(page)).toEqual([plainRow(survivor.title, survivor.deletedAt)]);
+		await expect
+			.poll(() => served.shapes().slice(beforeClear))
+			.toContain(`GET ${TRASH_ROUTE}${listQuery(fixture)}`);
+		expect(served.shapes().filter((shape) => !shape.startsWith('GET '))).toEqual([recovery]);
+		expect(consoleFindings(shield)).toEqual([]);
 	});
 });

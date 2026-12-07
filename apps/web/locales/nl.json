@@ -531,7 +531,8 @@
 			"ERROR_MESSAGE": "Controleer je verbinding en probeer het opnieuw."
 		},
 		"export": {
-			"FAILED": "Het bestand kon niet worden gemaakt. Probeer het opnieuw."
+			"FAILED": "Het bestand kon niet worden gemaakt. Probeer het opnieuw.",
+			"DONE": "Bestand geëxporteerd"
 		},
 		"timesheets": {
 			"TITLE": "Urenstaten",
@@ -2443,6 +2444,7 @@
 			"ENTER_EMAIL": "Voer e-mail in",
 			"WORKSPACES_NOT_FOUND": "Werkruimtes niet gevonden",
 			"INVALID_CODE_TRY_AGAIN": "Ongeldige code. Probeer opnieuw.",
+			"SIGN_IN_CODE_TOO_SHORT": "Je inlogcode moet {length} tekens bevatten",
 			"EXISTING_ACCOUNT_SIGN_IN_FIRST": "Dit e-mailadres heeft al een account. Log daarop in en accepteer daarna de uitnodiging vanaf je startpagina.",
 			"EMPTY_WORKSPACE_WARNING_TITLE": "Deze werkruimte heeft geen teams",
 			"EMPTY_WORKSPACE_WARNING_MESSAGE": "U wordt gevraagd een team aan te maken na het inloggen.",
@@ -2880,6 +2882,13 @@
 			"SEARCH_TASKS": "Taken zoeken",
 			"TYPE_AND_NUMBER": "Type + Nummer",
 			"NO_ISSUE_TYPE": "Geen probleemtype",
+			"DUE_OVERDUE": "Te laat",
+			"DUE_EARLIER": "Eerder",
+			"DUE_TODAY": "Vandaag",
+			"DUE_TOMORROW": "Morgen",
+			"DUE_WITHIN_WEEK": "Binnen een week",
+			"DUE_LATER": "Later",
+			"NO_DUE_DATE": "Geen deadline",
 			"NO_USER_ASSIGNED": "Geen gebruiker toegewezen",
 			"ACTIVE_EMPTY_TITLE": "Niets in uitvoering",
 			"ACTIVE_EMPTY_MESSAGE": "Alle taken van het team zijn klaar. Ze blijven onder Klaar.",
@@ -3077,6 +3086,8 @@
 		},
 		"START_TIMER": "Selecteer of maak een nieuwe taak aan om de tijd bij te houden of maak een plan",
 		"ALREADY_TRACKING_MESSAGE": "Je houdt al tijd bij in een ander tabblad of apparaat.",
+		"RUN_OF_ANOTHER_TEAM": "Loopt in {team}",
+		"RUN_OF_ANOTHER_TEAM_UNNAMED": "Loopt in een ander team van je",
 		"TRACKING_DISABLED_MESSAGE": "Tijdregistratie staat voor jou uit. Een beheerder van de organisatie kan het inschakelen.",
 		"NOT_IN_TEAM_MESSAGE": "Je kunt hier geen tijd bijhouden. Je bent geen lid van dit team.",
 		"DAILY_PLAN_REQUIRED_MESSAGE": "Je team vraagt om een dagplan voordat je tijd bijhoudt. Plan je dag en start daarna opnieuw.",
@@ -8531,6 +8542,30 @@
 		"SAVE_FAILED": "Je tijdzone kon niet worden opgeslagen.",
 		"SAVE_FAILED_DESCRIPTION": "Je profiel is niet gewijzigd. Controleer je verbinding en probeer het opnieuw.",
 		"TRY_AGAIN": "Opnieuw proberen"
+	},
+	"licence": {
+		"SECTION": "Licentie",
+		"OPTIONAL": "Een licentie is optioneel. Alle functies werken ook zonder, voor elk aantal leden.",
+		"CONNECTION_LABEL": "Verbinding met Ever Platform",
+		"CONNECTED": "Verbonden",
+		"NOT_CONNECTED": "Niet verbonden",
+		"PLAN_LABEL": "Huidig abonnement",
+		"FREE": "Gratis onder AGPL",
+		"PLAN_EXPIRED": "{plan} (verlopen)",
+		"MEMBERS_LABEL": "Leden",
+		"MEMBERS": "{members, plural, one {# lid} other {# leden}}",
+		"MEMBERS_COVERED": "{members, plural, one {# lid} other {# leden}}, de licentie dekt er {covered, number}",
+		"MEMBERS_COUNTED": "Actieve personen: {employees, number} · Actieve agents: {agents, number}",
+		"ADD_MEMBERS": "Leden toevoegen",
+		"SEE_LICENCES": "Licenties bekijken",
+		"ADDRESS_HINT": "Open het adres in een nieuw tabblad of kopieer het",
+		"OPEN": "Openen",
+		"OPENS_IN_NEW_TAB": "Opent in een nieuw tabblad",
+		"COPY_ADDRESS": "Adres kopiëren",
+		"ADDRESS_COPIED": "Adres gekopieerd",
+		"ADDRESS_NOT_COPIED": "Het adres kon niet worden gekopieerd. Selecteer het en kopieer het zelf.",
+		"NOTICE_OVER": "Je hebt {members, plural, one {# lid} other {# leden}}. Je licentie dekt er {covered, number}. Voeg {extra, plural, one {# lid} other {# leden}} toe: {price} per lid per maand.",
+		"NOTICE_NO_LICENCE": "Je hebt {members, plural, one {# lid} other {# leden}}. Gratis onder AGPL. Gebruik je het voor je bedrijf? Een licentie dekt {covered, plural, one {# lid} other {# leden}}, daarna {price} per extra lid per maand."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Alleen lezen",

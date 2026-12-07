@@ -531,7 +531,8 @@
 			"ERROR_MESSAGE": "Check your connection, then try again."
 		},
 		"export": {
-			"FAILED": "The file could not be created. Try again."
+			"FAILED": "The file could not be created. Try again.",
+			"DONE": "File exported"
 		},
 		"timesheets": {
 			"TITLE": "Timesheets",
@@ -2443,6 +2444,7 @@
 			"ENTER_EMAIL": "Enter email",
 			"WORKSPACES_NOT_FOUND": "Workspaces not found",
 			"INVALID_CODE_TRY_AGAIN": "Invalid code. Please try again.",
+			"SIGN_IN_CODE_TOO_SHORT": "Your sign-in code must contain {length} characters",
 			"EXISTING_ACCOUNT_SIGN_IN_FIRST": "This email already has an account. Sign in to it, then accept the invitation from your home.",
 			"EMPTY_WORKSPACE_WARNING_TITLE": "This workspace has no teams",
 			"EMPTY_WORKSPACE_WARNING_MESSAGE": "You'll be prompted to create a team after logging in.",
@@ -2880,6 +2882,13 @@
 			"SEARCH_TASKS": "Search tasks",
 			"TYPE_AND_NUMBER": "Type + number",
 			"NO_ISSUE_TYPE": "No issue Type",
+			"DUE_OVERDUE": "Overdue",
+			"DUE_EARLIER": "Earlier",
+			"DUE_TODAY": "Today",
+			"DUE_TOMORROW": "Tomorrow",
+			"DUE_WITHIN_WEEK": "Within a week",
+			"DUE_LATER": "Later",
+			"NO_DUE_DATE": "No due date",
 			"NO_USER_ASSIGNED": "No user assigned",
 			"ACTIVE_EMPTY_TITLE": "Nothing in progress",
 			"ACTIVE_EMPTY_MESSAGE": "Every task of the team is finished. Finished tasks stay under Done.",
@@ -3077,6 +3086,8 @@
 		},
 		"START_TIMER": "Please, select or create a new task to start tracking the time or create a plan",
 		"ALREADY_TRACKING_MESSAGE": "You're already tracking time in another tab or device.",
+		"RUN_OF_ANOTHER_TEAM": "Running in {team}",
+		"RUN_OF_ANOTHER_TEAM_UNNAMED": "Running in another of your teams",
 		"TRACKING_DISABLED_MESSAGE": "Time tracking is turned off for you. An organization admin can turn it on.",
 		"NOT_IN_TEAM_MESSAGE": "You can't track time here. You are not a member of this team.",
 		"DAILY_PLAN_REQUIRED_MESSAGE": "Your team asks for a plan of the day before you track time. Plan your day, then start again.",
@@ -8531,6 +8542,30 @@
 		"SAVE_FAILED": "Your time zone could not be saved.",
 		"SAVE_FAILED_DESCRIPTION": "Your profile has not changed. Check your connection and try again.",
 		"TRY_AGAIN": "Try again"
+	},
+	"licence": {
+		"SECTION": "Licence",
+		"OPTIONAL": "A licence is optional. Every feature works without one, for any number of members.",
+		"CONNECTION_LABEL": "Ever Platform connection",
+		"CONNECTED": "Connected",
+		"NOT_CONNECTED": "Not connected",
+		"PLAN_LABEL": "Current plan",
+		"FREE": "Free under AGPL",
+		"PLAN_EXPIRED": "{plan} (expired)",
+		"MEMBERS_LABEL": "Members",
+		"MEMBERS": "{members, plural, one {# member} other {# members}}",
+		"MEMBERS_COVERED": "{members, plural, one {# member} other {# members}}, licence covers {covered, number}",
+		"MEMBERS_COUNTED": "Active people: {employees, number} · Active agents: {agents, number}",
+		"ADD_MEMBERS": "Add members",
+		"SEE_LICENCES": "See licences",
+		"ADDRESS_HINT": "Open the address in a new tab, or copy it",
+		"OPEN": "Open",
+		"OPENS_IN_NEW_TAB": "Opens in a new tab",
+		"COPY_ADDRESS": "Copy address",
+		"ADDRESS_COPIED": "Address copied",
+		"ADDRESS_NOT_COPIED": "The address could not be copied. Select it and copy it by hand.",
+		"NOTICE_OVER": "You have {members, plural, one {# member} other {# members}}. Your licence covers {covered, number}. Add {extra, plural, one {# member} other {# members}}: {price} per member per month.",
+		"NOTICE_NO_LICENCE": "You have {members, plural, one {# member} other {# members}}. Free under AGPL. Running it for your business? A licence covers {covered, plural, one {# member} other {# members}}, and {price} per additional member per month."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Read only",

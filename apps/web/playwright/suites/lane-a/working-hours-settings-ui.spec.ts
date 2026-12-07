@@ -1458,7 +1458,84 @@ test.describe('lane-a · Settings › Personal › Working hours: what the page 
 		expect(consoleFindings(shield), 'the page logged a console error while it complained').toEqual([]);
 	});
 
+	test('repairing overlapping Monday hours restores the daily total after reload', async ({ page, fixture }) => {
+		await signInAndVisit(page, fixture, PAGE);
+		await seedWeek(
+			page,
+			storageKeyOf(fixture.ids.user),
+			week([
+				{
+					day: 'monday',
+					isWorking: true,
+					slots: [
+						{ id: 'm1', start: '09:00', end: '12:00' },
+						{ id: 'm2', start: '11:00', end: '14:00' }
+					]
+				}
+			])
+		);
+		await reloadWeek(page);
+		await expect.poll(() => rowAlertTexts(page, 0)).toEqual([T.RANGE_OVERLAP]);
+		// A later range that overlaps an earlier one contributes zero until it is repaired.
+		expect((await readWeek(page)).rows[0].duration).toBe(hoursLabel(3 * 3600));
+		const secondEnd = endField(page, DAY_ORDER[0], 2);
+		await expect(secondEnd).toHaveAttribute('aria-invalid', 'true');
+
+		const secondStart = startField(page, DAY_ORDER[0], 2);
+		await secondStart.fill('12:00 PM');
+		await expect.poll(() => rowAlertTexts(page, 0)).toEqual([]);
+		expect((await readWeek(page)).rows[0].duration).toBe(hoursLabel(5 * 3600));
+
+		await reloadWeek(page);
+		await expect.poll(() => rowFieldValues(page, 0)).toEqual(rangeFields(['09:00', '12:00', '12:00', '14:00']));
+		const monday = (await readWeek(page)).rows[0];
+		expect(monday.duration).toBe(hoursLabel(5 * 3600));
+		expect(monday.alerts).toEqual([]);
+		await expect(secondEnd).not.toHaveAttribute('aria-invalid', 'true');
+	});
+
 	// ---------------------------------- 8. Copy Monday to weekdays
+
+	test('shortening one copied workday leaves the other weekday ranges intact after reload', async ({
+		page,
+		fixture
+	}) => {
+		await signInAndVisit(page, fixture, PAGE);
+		await seedWeek(
+			page,
+			storageKeyOf(fixture.ids.user),
+			week([
+				{
+					day: 'monday',
+					isWorking: true,
+					slots: [
+						{ id: 'm1', start: '09:00', end: '12:00' },
+						{ id: 'm2', start: '13:00', end: '17:00' }
+					]
+				}
+			])
+		);
+		await reloadWeek(page);
+		const weekendFields = async () => Promise.all([5, 6].map((day) => rowFieldValues(page, day)));
+		const weekend = await weekendFields();
+		await copyMondayButton(page).click();
+		const full = rangeFields(['09:00', '12:00', '13:00', '17:00']);
+		await expect.poll(() => rowFieldValues(page, 1)).toEqual(full);
+		const tuesdayEnd = endField(page, DAY_ORDER[1], 2);
+		await tuesdayEnd.fill('4:00 PM');
+		await tuesdayEnd.press('Tab');
+		const shortened = rangeFields(['09:00', '12:00', '13:00', '16:00']);
+		await expect.poll(() => rowFieldValues(page, 1)).toEqual(shortened);
+		await reloadWeek(page);
+		for (const day of [0, 2, 3, 4]) await expect.poll(() => rowFieldValues(page, day)).toEqual(full);
+		expect(await rowFieldValues(page, 1)).toEqual(shortened);
+		const { rows } = await readWeek(page);
+		expect(rows.slice(0, 5).map((row) => row.duration)).toEqual(
+			[7, 6, 7, 7, 7].map((hours) => hoursLabel(hours * 3600))
+		);
+		expect(await weekendFields()).toEqual(weekend);
+		expect(rows.slice(5).map((row) => row.ariaChecked)).toEqual(['false', 'false']);
+	});
 
 	test('8 · Copy Monday to weekdays: Tue to Fri take Monday, including whether it is a working day, and the weekend does not', async ({
 		page,
@@ -1610,6 +1687,40 @@ test.describe('lane-a · Settings › Personal › Working hours: what the page 
 	});
 
 	// ---------------------------------- 9. a save the browser refuses
+
+	test('a later working hours edit saves despite a failed first write', async ({ page, fixture }) => {
+		const calls = recordBrowserCalls(page);
+		await signInAndVisit(page, fixture, PAGE);
+		await page.evaluate(() => {
+			const prefix = 'ever-teams:working-hours:';
+			let failed = false;
+			const originalSet = window.localStorage.setItem.bind(window.localStorage);
+			window.localStorage.setItem = function (name: string, value: string) {
+				if (!failed && String(name).startsWith(prefix)) {
+					failed = true;
+					throw new Error('first working-hours save refused');
+				}
+				return originalSet(name, value);
+			};
+		});
+		const key = storageKeyOf(fixture.ids.user);
+		const expected = ['false', 'false', ...defaultAriaChecked().slice(2)];
+		expect((await storedWeek(page, key)).raw).toBeNull();
+		await switchOf(page, DAY_ORDER[0]).click();
+		await expect(text(section(page), T.SAVE_FAILED_TITLE)).toBeVisible();
+		expect((await storedWeek(page, key)).raw).toBeNull();
+		await switchOf(page, DAY_ORDER[1]).click();
+		await expect(text(section(page), T.SAVE_FAILED_TITLE)).toHaveCount(0);
+		const afterSecondEdit = await readWeek(page);
+		expect(afterSecondEdit.rows.map((row) => row.ariaChecked)).toEqual(expected);
+		expect((await storedShapes(page, key)).map((day) => String(day.isWorking))).toEqual(expected);
+		await reloadWeek(page);
+		const afterReload = await readWeek(page);
+		expect(afterReload.rows.map((row) => row.ariaChecked)).toEqual(expected);
+		expect((await storedShapes(page, key)).map((day) => String(day.isWorking))).toEqual(expected);
+		expect(calls.ownWrites()).toEqual([]);
+		expect(calls.scheduleCalls()).toEqual([]);
+	});
 
 	test('9 · a save the browser refuses: the notice, the edit still on screen, nothing kept, and gone on reload', async ({
 		page,

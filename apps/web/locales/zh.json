@@ -531,7 +531,8 @@
 			"ERROR_MESSAGE": "请检查网络连接后重试。"
 		},
 		"export": {
-			"FAILED": "无法创建文件，请重试。"
+			"FAILED": "无法创建文件，请重试。",
+			"DONE": "文件已导出"
 		},
 		"timesheets": {
 			"TITLE": "工时表",
@@ -2443,6 +2444,7 @@
 			"ENTER_EMAIL": "输入电子邮箱",
 			"WORKSPACES_NOT_FOUND": "工作区未找到",
 			"INVALID_CODE_TRY_AGAIN": "无效的代码。请重试。",
+			"SIGN_IN_CODE_TOO_SHORT": "您的登录码必须包含 {length} 个字符",
 			"EXISTING_ACCOUNT_SIGN_IN_FIRST": "此电子邮箱已有账户。请先登录该账户，然后在您的主页接受邀请。",
 			"EMPTY_WORKSPACE_WARNING_TITLE": "此工作区没有团队",
 			"EMPTY_WORKSPACE_WARNING_MESSAGE": "登录后将提示您创建团队。",
@@ -2880,6 +2882,13 @@
 			"SEARCH_TASKS": "搜索任务",
 			"TYPE_AND_NUMBER": "类型 + 编号",
 			"NO_ISSUE_TYPE": "无议题类型",
+			"DUE_OVERDUE": "已逾期",
+			"DUE_EARLIER": "更早",
+			"DUE_TODAY": "今天",
+			"DUE_TOMORROW": "明天",
+			"DUE_WITHIN_WEEK": "一周内",
+			"DUE_LATER": "以后",
+			"NO_DUE_DATE": "无截止日期",
 			"NO_USER_ASSIGNED": "未分配用户",
 			"ACTIVE_EMPTY_TITLE": "没有进行中的任务",
 			"ACTIVE_EMPTY_MESSAGE": "团队的所有任务都已完成，可在“已完成”中查看。",
@@ -3077,6 +3086,8 @@
 		},
 		"START_TIMER": "请选择或创建新任务以开始计时 或製定計劃",
 		"ALREADY_TRACKING_MESSAGE": "您已经在另一个标签页或设备上跟踪时间。",
+		"RUN_OF_ANOTHER_TEAM": "正在 {team} 中计时",
+		"RUN_OF_ANOTHER_TEAM_UNNAMED": "正在你的另一个团队中计时",
 		"TRACKING_DISABLED_MESSAGE": "您的时间跟踪已关闭。组织管理员可以将其开启。",
 		"NOT_IN_TEAM_MESSAGE": "你无法在此记录时间，因为你不是该团队的成员。",
 		"DAILY_PLAN_REQUIRED_MESSAGE": "您的团队要求先制定当日计划再记录时间。请先规划今天，然后重新开始。",
@@ -8531,6 +8542,30 @@
 		"SAVE_FAILED": "无法保存你的时区。",
 		"SAVE_FAILED_DESCRIPTION": "你的个人资料没有更改。请检查网络连接后重试。",
 		"TRY_AGAIN": "重试"
+	},
+	"licence": {
+		"SECTION": "许可证",
+		"OPTIONAL": "许可证是可选的。无论成员多少，不购买也能使用全部功能。",
+		"CONNECTION_LABEL": "与 Ever Platform 的连接",
+		"CONNECTED": "已连接",
+		"NOT_CONNECTED": "未连接",
+		"PLAN_LABEL": "当前方案",
+		"FREE": "基于 AGPL 免费使用",
+		"PLAN_EXPIRED": "{plan}（已过期）",
+		"MEMBERS_LABEL": "成员",
+		"MEMBERS": "{members, plural, other {# 名成员}}",
+		"MEMBERS_COVERED": "{members, plural, other {# 名成员}}，许可证涵盖 {covered, number} 名",
+		"MEMBERS_COUNTED": "活跃人员：{employees, number} · 活跃智能体：{agents, number}",
+		"ADD_MEMBERS": "添加成员",
+		"SEE_LICENCES": "查看许可证",
+		"ADDRESS_HINT": "在新标签页中打开地址，或复制地址",
+		"OPEN": "打开",
+		"OPENS_IN_NEW_TAB": "将在新标签页中打开",
+		"COPY_ADDRESS": "复制地址",
+		"ADDRESS_COPIED": "地址已复制",
+		"ADDRESS_NOT_COPIED": "无法复制地址，请选中后手动复制。",
+		"NOTICE_OVER": "你有 {members, plural, other {# 名成员}}。你的许可证涵盖 {covered, number} 名。请添加 {extra, plural, other {# 名成员}}：每名成员每月 {price}。",
+		"NOTICE_NO_LICENCE": "你有 {members, plural, other {# 名成员}}。基于 AGPL 免费使用。用于公司业务？一份许可证涵盖 {covered, plural, other {# 名成员}}，每增加一名成员每月 {price}。"
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "只读",

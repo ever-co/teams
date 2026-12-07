@@ -13,7 +13,7 @@ import { Trail } from './command.js';
 import { Failure } from './output.js';
 import { EXIT_FAILED, EXIT_USAGE, Refusal, UsageError } from './refusals.js';
 
-const ISSUES = 'https://github.com/ever-co/ever-teams/issues';
+const ISSUES = 'https://github.com/ever-co/teams/issues';
 
 const TOKEN_PAGE = 'Settings > API tokens';
 

@@ -436,9 +436,14 @@ test('1 own profile: the band as printed, the tabs and which one is selected, an
 	expect(figureText).toContain('Today 0h 0m');
 	expect(figureText).toContain('This month 3h 0m');
 	expect(figureText).toContain('Active days 3');
-	// `Last active` prints the served day (`useLastActiveLabel`, user-profile-detail.tsx:384-400); the served day is
-	// the first day of the month the read asked for, so only its shape is pinned here, never today's date.
-	expect(figureText).toMatch(/Last active [A-Z][a-z]{2} \d{1,2}$/);
+	// The mock serves the first day of the current UTC month. The first two days have relative labels.
+	const utcToday = new Date();
+	const utcMonth = utcToday.toISOString().slice(0, 7);
+	const monthStart = new Date(`${utcMonth}-01T00:00:00Z`);
+	const lastActive =
+		['Today', 'Yesterday'][utcToday.getUTCDate() - 1] ??
+		new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(monthStart);
+	expect(figureText).toContain(`Last active ${lastActive}`);
 	// The figures strip is a list, not a region (metric-strip.tsx:165-205).
 	await expect(page.getByRole('region', { name: 'Time figures' })).toHaveCount(0);
 
@@ -503,7 +508,6 @@ test('1 own profile: the band as printed, the tabs and which one is selected, an
 	console.log(`[profile] MEASURE summaryRead ${JSON.stringify(summaryReads)}`);
 	expect(summaryReads).toHaveLength(1);
 	// The summary is the current month in the profile's own zone (UTC), half-open (use-profile-activity.test.tsx:157-171).
-	const utcMonth = new Date().toISOString().slice(0, 7);
 	console.log(`[profile] MEASURE utcMonthStart ${JSON.stringify(`${utcMonth}-01`)}`);
 	expect(summaryReads[0]).toContain('includeDaily=false');
 	expect(summaryReads[0]).toContain(`employeeId=${fixture.ids.employee}`);
@@ -918,8 +922,12 @@ test('6 Planned: the served plan and its figures, then no plan at all', async ({
 	expect(aria).toContain('Blocks');
 	// The Planned sub-tabs and their views (user-profile-plans.tsx:379-427); the labels below are the strings the run printed.
 	expect(aria).toContain('Planned time: 8h 0m');
-	expect(aria).toContain('Estimate: 1h');
-	expect(await mainText(page)).toContain('This tab shows all your planned tasks');
+	await expect(page.getByRole('main').getByRole('button', { name: 'Estimate: 1h', exact: true })).toBeVisible();
+	await page
+		.getByRole('tab', { name: /^Planned/ })
+		.first()
+		.hover();
+	await expect(page.getByText('This tab shows all your planned tasks', { exact: true })).toBeVisible();
 	const planReads = await readsTo('/api/daily-plan');
 	console.log(`[profile] MEASURE planReads ${JSON.stringify(planReads)}`);
 	expect(planReads.some((line) => line.includes(`/api/daily-plan/employee/${fixture.ids.employee}`))).toBe(true);
@@ -945,6 +953,111 @@ test('6 Planned: the served plan and its figures, then no plan at all', async ({
 	console.log(`[profile] MEASURE noPlanChips ${JSON.stringify(emptyChips)}`);
 	expect(emptyChips).toContain('Planned 0');
 	await expect(noPlan.getByRole('tab', { name: /^Outstanding/ })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('shows only the member’s time on today’s planned task in the Worked figure', async ({ page, app, fixture }) => {
+	const { employee, teammateEmployee, task } = fixture.ids;
+	const planDate = '2026-03-17';
+	const atNoon = planDate + 'T12:00:00.000Z';
+	const logs = [
+		{ employeeId: employee, taskId: task, startedAt: atNoon, duration: 4500 },
+		{ employeeId: teammateEmployee, taskId: task, startedAt: atNoon, duration: 7200 },
+		{ employeeId: employee, taskId: 'other-task', startedAt: atNoon, duration: 1800 },
+		{ employeeId: employee, taskId: task, startedAt: '2026-03-16T12:00:00.000Z', duration: 3600 },
+		{ employeeId: employee, taskId: task, startedAt: '2026-03-18T12:00:00.000Z', duration: 5400 }
+	];
+	await page.clock.setFixedTime(new Date(atNoon));
+	await app(`/profile/${fixture.ids.user}`, { scenario: { manager: true, planDate }, requireShell: false });
+	const reads: Array<{ employees: string[]; tasks: string[]; from: string | null; to: string | null }> = [];
+	await page.route(
+		(url) => url.origin === MOCK_API_ORIGIN && url.pathname === '/api/timesheet/time-log',
+		async (route) => {
+			if (route.request().method() === 'OPTIONS') return answerJson(route, 204, undefined);
+			if (route.request().method() !== 'GET') return route.fallback();
+			const query = new URL(route.request().url()).searchParams;
+			const idsFor = (name: string) =>
+				[...query].filter(([key]) => key.startsWith(name + '[')).map(([, value]) => value);
+			const employees = idsFor('employeeIds');
+			const tasks = idsFor('taskIds');
+			const from = query.get('startDate');
+			const to = query.get('endDate');
+			reads.push({ employees, tasks, from, to });
+			return answerJson(
+				route,
+				200,
+				logs.filter(
+					(log) =>
+						(!employees.length || employees.includes(log.employeeId)) &&
+						(!tasks.length || tasks.includes(log.taskId)) &&
+						(!from || Date.parse(log.startedAt) >= Date.parse(from)) &&
+						(!to || Date.parse(log.startedAt) <= Date.parse(to))
+				)
+			);
+		}
+	);
+
+	await page
+		.getByRole('tab', { name: /^Planned/ })
+		.first()
+		.click();
+	const main = page.getByRole('main');
+	await expect(main.getByRole('button', { name: 'Planned time: 8h 0m', exact: true })).toBeVisible();
+	await expect(main.getByText('Worked', { exact: true }).locator('+ span')).toHaveText('1h 15m');
+	expect(reads).toContainEqual({
+		employees: [employee],
+		tasks: [task],
+		from: expect.any(String),
+		to: expect.any(String)
+	});
+});
+
+test('the empty Future plan view survives reload and Today restores the member’s plan', async ({
+	app,
+	fixture,
+	page
+}) => {
+	const planDate = '2026-03-17';
+	await page.clock.setFixedTime(new Date(`${planDate}T12:00:00`));
+	// The fixed browser clock also replaces the Performance API used by the shell readiness helper.
+	await app(`/profile/${fixture.ids.user}`, { scenario: { manager: true, planDate }, requireShell: false });
+	await expect(page.getByRole('heading', { level: 1, name: fixture.names.user, exact: true })).toBeVisible();
+
+	const main = page.getByRole('main');
+	const planned = page.getByRole('tab', { name: /^Planned/ }).first();
+	const views = main.getByRole('tablist', { name: 'Plans to show' });
+	const today = views.getByRole('tab', { name: /^Today/ });
+	const future = views.getByRole('tab', { name: /^Future/ });
+	const plannedTime = main.getByRole('button', { name: 'Planned time: 8h 0m', exact: true });
+	const empty = main.getByText('No task planned', { exact: true });
+	await planned.click();
+	await today.click();
+	await expect(plannedTime).toBeVisible();
+	await future.click();
+	await expect(future).toHaveAttribute('aria-selected', 'true');
+	await expect(empty).toBeVisible();
+	await expect(plannedTime).toHaveCount(0);
+
+	const assigned = page.getByRole('tab', { name: /^Assigned/ }).first();
+	await assigned.click();
+	await expect(assigned).toHaveAttribute('aria-selected', 'true');
+	const mark = (await mockRequests()).length;
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	await planned.click();
+	await expect(future).toHaveAttribute('aria-selected', 'true');
+	await expect(empty).toBeVisible();
+	const employeePlans = `/api/daily-plan/employee/${fixture.ids.employee}`;
+	await expect
+		.poll(async () =>
+			(await mockRequests())
+				.slice(mark)
+				.some((call) => call.method === 'GET' && call.path === employeePlans && call.status === 200)
+		)
+		.toBe(true);
+
+	await today.click();
+	await expect(today).toHaveAttribute('aria-selected', 'true');
+	await expect(plannedTime).toBeVisible();
+	await expect(empty).toHaveCount(0);
 });
 
 // 7 — Stats: the yearly read and what the served day prints for a reader.
@@ -985,10 +1098,15 @@ test('7 Stats: the calendar read with includeDaily, and what its day and months 
 	const monthRows = await textsOf(page.locator('main ul[aria-label] li'));
 	console.log(`[profile] MEASURE months ${JSON.stringify({ monthLabel, monthRows })}`);
 	expect(monthLabel).toContain(`Tracked time per month in ${year}`);
-	expect(monthRows[0]).toContain('1h 0m');
-	expect(monthRows[0]).toContain('1 active day');
-	expect(monthRows[1]).toContain('0h 0m');
-	expect(monthRows[monthRows.length - 1]).toContain('–');
+	expect(monthRows).toHaveLength(12);
+	const currentMonth = new Date().getUTCMonth();
+	for (const [month, row] of monthRows.entries()) {
+		const name = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' }).format(
+			Date.UTC(Number(year), month)
+		);
+		const figures = month === 0 ? '1h 0m 1 active day' : '0h 0m 0 active days';
+		expect(row).toBe(`${name} ${month > currentMonth ? '– –' : figures}`);
+	}
 
 	const tableText = flat(await page.locator('main table').first().innerText());
 	console.log(`[profile] MEASURE srOnlyTable ${JSON.stringify(tableText)}`);
@@ -1339,6 +1457,163 @@ test('12 Add time: the fields as printed, and the overlap lookup that saves noth
 	console.log(`[profile] MEASURE guardToasts ${JSON.stringify(toasts.map((t) => t.slice(0, 160)))}`);
 	expect(toasts.some((toast) => toast.includes('Time overlap check failed'))).toBe(true);
 	await expect(page.getByRole('dialog')).toHaveCount(1);
+});
+
+test('moving manual time outside a running timer saves the corrected interval', async ({ app, fixture, page }) => {
+	const ids = fixture.ids;
+	const planDate = '2026-03-17';
+	const now = await page.evaluate((day) => new Date(day + 'T13:00:00').toISOString(), planDate);
+	await page.clock.setFixedTime(new Date(now));
+	await app(`/profile/${ids.user}`, { scenario: { manager: true, planDate }, requireShell: false });
+	const [freeStart, freeEnd, timerStart, overlapStart, overlapEnd] = await page.evaluate(
+		(day) => ['09:00', '09:15', '11:00', '11:15', '11:30'].map((time) => new Date(day + 'T' + time).toISOString()),
+		planDate
+	);
+	const running = {
+		id: 'aaaaaaaa-aaaa-4aaa-8aaa-000000000ec3',
+		employeeId: ids.employee,
+		taskId: ids.task,
+		startedAt: timerStart,
+		stoppedAt: null,
+		isRunning: true,
+		duration: 0
+	};
+	const createdId = 'aaaaaaaa-aaaa-4aaa-8aaa-000000000ec4';
+	const logPath = '/api/timesheet/time-log';
+	const conflicts: Array<{
+		employeeId: string | null;
+		organizationId: string | null;
+		start: string | null;
+		end: string | null;
+	}> = [];
+	const writes: Array<{ method: string; path: string; body: unknown }> = [];
+	const created: Array<Record<string, unknown>> = [];
+	page.on('request', (request) => {
+		const url = new URL(request.url());
+		if (
+			url.origin === MOCK_API_ORIGIN &&
+			(url.pathname.startsWith(logPath) || url.pathname.startsWith('/api/timesheet/timer/')) &&
+			!['GET', 'OPTIONS'].includes(request.method())
+		) {
+			writes.push({
+				method: request.method(),
+				path: url.pathname,
+				body: request.postData() ? request.postDataJSON() : null
+			});
+		}
+	});
+	await page.route(
+		(url) => url.origin === MOCK_API_ORIGIN && [logPath, logPath + '/conflict'].includes(url.pathname),
+		async (route) => {
+			const request = route.request();
+			const url = new URL(request.url());
+			const query = url.searchParams;
+			if (request.method() === 'OPTIONS') return answerJson(route, 204, undefined);
+			if (url.pathname === logPath + '/conflict' && request.method() === 'GET') {
+				const start = query.get('startDate');
+				const end = query.get('endDate');
+				conflicts.push({
+					employeeId: query.get('employeeId'),
+					organizationId: query.get('organizationId'),
+					start,
+					end
+				});
+				if (
+					!start ||
+					!end ||
+					query.get('employeeId') !== ids.employee ||
+					query.get('organizationId') !== ids.organizationA
+				)
+					return answerJson(route, 400, {});
+				return answerJson(
+					route,
+					200,
+					Date.parse(end) > Date.parse(timerStart) && Date.parse(start) < Date.parse(now) ? [running] : []
+				);
+			}
+			if (url.pathname === logPath && request.method() === 'POST') {
+				const body = request.postDataJSON();
+				const log = {
+					...body,
+					id: createdId,
+					duration: (Date.parse(body.stoppedAt) - Date.parse(body.startedAt)) / 1000
+				};
+				created.push(log);
+				return answerJson(route, 201, log);
+			}
+			if (
+				request.method() === 'GET' &&
+				query.get('employeeIds[0]') === ids.employee &&
+				query.get('taskIds[0]') === ids.task
+			) {
+				const from = query.get('startDate');
+				const to = query.get('endDate');
+				const logs = [running, ...created].filter((log) => {
+					const start = Date.parse(String(log.startedAt));
+					return (!from || start >= Date.parse(from)) && (!to || start <= Date.parse(to));
+				});
+				return answerJson(route, 200, logs);
+			}
+			return route.fallback();
+		}
+	);
+	await page.getByRole('button', { name: 'Add time', exact: true }).click();
+	const dialog = page.getByRole('dialog');
+	const startField = dialog.getByRole('textbox', { name: /Start time/ });
+	const endField = dialog.getByRole('textbox', { name: /End time/ });
+	const add = dialog.getByRole('button', { name: 'Add time', exact: true });
+	await dialog.getByRole('textbox', { name: /Duration/ }).fill('0:15');
+	await startField.fill('11:15 AM');
+	await endField.fill('11:30 AM');
+	await add.click();
+	await expect(dialog.getByRole('alert')).toHaveText(
+		'Your timer is running over this time. Stop it first, or choose a time outside it.'
+	);
+	await expect(page.getByRole('button', { name: 'Add time anyway', exact: true })).toHaveCount(0);
+	const scope = { employeeId: ids.employee, organizationId: ids.organizationA };
+	expect(conflicts).toEqual([{ ...scope, start: overlapStart, end: overlapEnd }]);
+	expect(writes).toEqual([]);
+	await startField.fill('9:00 AM');
+	await endField.fill('9:15 AM');
+	await add.click();
+	await expect(dialog).toHaveCount(0);
+	expect(conflicts).toEqual([
+		{ ...scope, start: overlapStart, end: overlapEnd },
+		{ ...scope, start: freeStart, end: freeEnd }
+	]);
+	const expected = {
+		...scope,
+		tenantId: ids.tenantA,
+		organizationTeamId: ids.teamA,
+		taskId: ids.task,
+		startedAt: freeStart,
+		stoppedAt: freeEnd,
+		logType: 'MANUAL',
+		source: 'BROWSER'
+	};
+	expect(writes).toEqual([{ method: 'POST', path: logPath, body: expect.objectContaining(expected) }]);
+	const sheetRead = page.waitForResponse((response) => {
+		const url = new URL(response.url());
+		return (
+			response.request().method() === 'GET' &&
+			url.origin === MOCK_API_ORIGIN &&
+			url.pathname === logPath &&
+			url.searchParams.get('employeeIds[0]') === ids.employee &&
+			url.searchParams.get('taskIds[0]') === ids.task
+		);
+	});
+	await page
+		.getByRole('tab', { name: /^Planned/ })
+		.first()
+		.click();
+	const sheet = await sheetRead;
+	expect(sheet.ok()).toBe(true);
+	expect(await sheet.json()).toEqual([
+		running,
+		expect.objectContaining({ ...expected, id: createdId, duration: 900 })
+	]);
+	await expect(page.getByRole('main').getByText('Worked', { exact: true }).locator('+ span')).toHaveText('0h 15m');
+	expect(writes).toHaveLength(1);
 });
 
 // 13 — Add time sent: the body the dialog sends once the overlap lookup is answered.

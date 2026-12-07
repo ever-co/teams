@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { zipEntriesOf } from '../../../core/lib/utils/workspace-import-zip';
 import { expect, test, type BootstrapFixture, type Page, type Shield } from '../../fixtures';
 import { APP_ORIGIN, hardVisit, signInAndVisit } from '../../helpers';
 import { MOCK_ORIGIN } from '../../test-servers';
@@ -420,7 +421,11 @@ function listedProjects(fixture: BootstrapFixture): ServedListedProject[] {
 
 /* --------------------------------------------- the stubs ---------------------------------------------- */
 
-type ReportScript = { rows?: ServedReportRow[]; status?: number; delayMs?: number };
+type ReportScript = {
+	rows?: ServedReportRow[] | ((params: URLSearchParams) => ServedReportRow[]);
+	status?: number;
+	delayMs?: number;
+};
 type ProjectsScript = { items?: ServedListedProject[]; status?: number };
 type ServedCall = { method: string; path: string; search: string; params: URLSearchParams };
 
@@ -450,7 +455,7 @@ function serveReport(page: Page, script: ReportScript): ServedCall[] {
 			return route.fulfill({
 				status: 200,
 				headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
-				body: JSON.stringify(script.rows ?? [])
+				body: JSON.stringify(typeof script.rows === 'function' ? script.rows(url.searchParams) : (script.rows ?? []))
 			});
 		}
 	);
@@ -1453,5 +1458,255 @@ test.describe('lane-a · Reports › Project budget: what the page shows and sen
 			boardAfterCoercion: flat(await board(page).innerText()),
 			unbudgetedAfterCoercion: flat(await unbudgeted(page).innerText())
 		});
+	});
+
+	test('14 · removing a conflicting status restores the selected project and keeps it after reload', async ({
+		page,
+		fixture
+	}) => {
+		const project = 'Row pb-near-hours';
+		await openReport(page, fixture, { rows: REPORT_ROWS }, { listed: listedProjects(fixture) });
+		await expect(metaLine(page)).toHaveText(projectsMeta(10), { timeout: 20_000 });
+
+		// Once a filter is active the trigger also shows its count.
+		const trigger = page.getByRole('button').filter({ has: page.getByText(EN.common.FILTER, { exact: true }) });
+		const pick = async (category: string, option: string) => {
+			await trigger.click();
+			await page.getByRole('menuitem', { name: category, exact: true }).click();
+			await menuOption(page, option).click();
+			await page.keyboard.press('Escape');
+			await page.keyboard.press('Escape');
+		};
+		await pick(B.FILTER_PROJECTS, project);
+		await pick(B.FILTER_STATUS, B.RISK_OVER);
+		const projectChip = page.getByRole('button', { name: removeChip(project), exact: true });
+		const statusChip = page.getByRole('button', { name: removeChip(B.RISK_OVER), exact: true });
+		await expect(metaLine(page)).toHaveText(projectsMeta(0));
+		await expect(board(page).getByText(B.FILTERED_EMPTY_TITLE, { exact: true })).toBeVisible();
+		await expect(exportButton(page)).toBeDisabled();
+		await expect(projectChip).toBeVisible();
+
+		const expectSelectedProject = async () => {
+			await expect(metaLine(page)).toHaveText(projectsMeta(1), { timeout: 20_000 });
+			await expect(statusChip).toHaveCount(0);
+			await expect(projectChip).toBeVisible();
+			const card = laneCards(page, B.RISK_NEAR);
+			await expect(card).toHaveCount(1);
+			await expect(card).toContainText(project);
+			await expect(card).toContainText(left('0h 30m'));
+			await expect(exportButton(page)).toBeEnabled();
+		};
+		await statusChip.click();
+		await expectSelectedProject();
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		await expectSelectedProject();
+		report('14 filter recovery', {
+			meta: await metaLine(page).innerText(),
+			selected: await laneCards(page, B.RISK_NEAR).allTextContents(),
+			exportEnabled: await exportButton(page).isEnabled()
+		});
+	});
+
+	test('exporting the period budget to Excel keeps hours and costs numeric', async ({ page, fixture }) => {
+		const calls = await openReport(page, fixture, { rows: REPORT_ROWS }, { listed: listedProjects(fixture) });
+		const clock = await browserClock(page);
+		await scopeTabs(page).getByRole('tab', { name: B.SCOPE_PERIOD }).click();
+		await expect(metaLine(page)).toContainText(clock.monthText);
+		await expect.poll(() => rangesOf(calls)).toContain(clock.monthFrom + '..' + clock.monthTo);
+		await exportButton(page).click();
+		const [download] = await Promise.all([
+			page.waitForEvent('download'),
+			page.getByRole('menuitem', { name: EN.common.XLSX, exact: true }).click()
+		]);
+		expect(download.suggestedFilename()).toBe(
+			'project-budget-' + clock.monthFromKey + '-' + clock.monthToKey + '.xlsx'
+		);
+		const bytes = readFileSync(await download.path());
+		const archive = zipEntriesOf(Uint8Array.from(bytes).buffer);
+		if (!archive.entries) throw new Error('Invalid Excel archive: ' + archive.problem);
+		const xml = (name: string) => {
+			const entry = archive.entries.find((part) => part.name === name);
+			if (!entry) throw new Error('Missing workbook part: ' + name);
+			return new TextDecoder().decode(entry.bytes);
+		};
+		const cells = await page.evaluate(
+			({ strings, sheet }) => {
+				const parser = new DOMParser();
+				const table = parser.parseFromString(strings, 'application/xml');
+				const worksheet = parser.parseFromString(sheet, 'application/xml');
+				const shared = Array.from(table.querySelectorAll('si'), (item) => item.textContent);
+				return Object.fromEntries(
+					Array.from(worksheet.querySelectorAll('sheetData c'), (cell) => {
+						const type = cell.getAttribute('t') ?? 'n';
+						const raw = cell.querySelector('v')?.textContent;
+						let value: number | string | null | undefined = raw;
+						if (type === 's') value = shared[Number(raw)];
+						if (type === 'inlineStr') value = cell.querySelector('is')?.textContent;
+						if (type === 'n' && raw) value = Number(raw);
+						return [cell.getAttribute('r'), value];
+					})
+				);
+			},
+			{ strings: xml('xl/sharedStrings.xml'), sheet: xml('xl/worksheets/sheet1.xml') }
+		);
+		expect(cells).toMatchObject({
+			A1: B.COLUMN_PROJECT,
+			B1: B.COLUMN_TYPE,
+			C1: B.CSV_CURRENCY,
+			D1: B.COLUMN_BUDGET,
+			E1: B.COLUMN_SPENT,
+			F1: B.COLUMN_REMAINING,
+			G1: B.CSV_USED,
+			H1: EN.common.STATUS,
+			A2: 'Row pb-over-hours',
+			B2: 'Hours',
+			D2: 6,
+			E2: 9.75,
+			F2: -3.75,
+			G2: 162.5,
+			A3: 'Row pb-over-cost',
+			B3: 'Cost',
+			C3: 'EUR',
+			D3: 500,
+			E3: 640,
+			F3: -140,
+			G3: 128
+		});
+	});
+
+	test('exporting selected projects reflects the remaining project after a filter is removed', async ({
+		page,
+		fixture
+	}) => {
+		await openReport(page, fixture, { rows: REPORT_ROWS }, { listed: listedProjects(fixture) });
+		await expect(metaLine(page)).toHaveText(projectsMeta(10));
+		const over = 'Row pb-over-hours';
+		const near = 'Row pb-near-hours';
+		const trigger = page.getByRole('button').filter({ has: page.getByText(EN.common.FILTER, { exact: true }) });
+		await trigger.click();
+		await page.getByRole('menuitem', { name: B.FILTER_PROJECTS, exact: true }).click();
+		await menuOption(page, over).click();
+		await menuOption(page, near).click();
+		await page.keyboard.press('Escape');
+		await page.keyboard.press('Escape');
+
+		const exportedRows = async () => {
+			await exportButton(page).click();
+			const [download] = await Promise.all([
+				page.waitForEvent('download'),
+				page.getByRole('menuitem', { name: B.CSV, exact: true }).click()
+			]);
+			return readFileSync(await download.path(), 'utf8')
+				.trimEnd()
+				.split(/\r?\n/)
+				.slice(1);
+		};
+		const overRow = `${over},Hours,,6,9.75,-3.75,162.5,Over budget`;
+		const nearRow = `${near},Hours,,8,7.5,0.5,93.8,Near budget`;
+		await expect(metaLine(page)).toHaveText(projectsMeta(2));
+		expect(await exportedRows()).toEqual([overRow, nearRow]);
+
+		await page.getByRole('button', { name: removeChip(over), exact: true }).click();
+		await expect(metaLine(page)).toHaveText(projectsMeta(1));
+		await expect(laneCards(page, B.RISK_NEAR)).toContainText(near);
+		expect(await exportedRows()).toEqual([nearRow]);
+	});
+
+	test('budget type and risk filters stay applied when comparing periods', async ({ page, fixture }) => {
+		const clock = await browserClock(page);
+		const previousRows = REPORT_ROWS.map((row) => {
+			if (row.project.id === 'pb-over-cost') return { ...row, spent: 100 };
+			if (row.project.id === 'pb-within-cost') return { ...row, spent: 1500 };
+			return row;
+		});
+		const calls = await openReport(
+			page,
+			fixture,
+			{
+				rows: (params) =>
+					params.get('startDate') === clock.previousFrom && params.get('endDate') === clock.previousTo
+						? previousRows
+						: REPORT_ROWS
+			},
+			{ listed: listedProjects(fixture) }
+		);
+		await expect(metaLine(page)).toHaveText(projectsMeta(10));
+		const pick = async (category: string, option: string) => {
+			await page
+				.getByRole('button')
+				.filter({ has: page.getByText(EN.common.FILTER, { exact: true }) })
+				.click();
+			await page.getByRole('menuitem', { name: category, exact: true }).click();
+			await menuOption(page, option).click();
+			await page.keyboard.press('Escape');
+			await page.keyboard.press('Escape');
+		};
+		await pick(B.FILTER_BUDGET_TYPE, B.TYPE_COST);
+		await pick(B.FILTER_STATUS, B.RISK_OVER);
+
+		const costChip = page.getByRole('button', { name: removeChip(B.TYPE_COST), exact: true });
+		const expectCostProject = async (meta: string, projectId: string) => {
+			await expect(metaLine(page)).toHaveText(meta);
+			await expect(board(page).locator('a[href^="/projects/"]')).toHaveCount(1);
+			await expect(lane(page, B.RISK_OVER).locator(`a[href="/projects/${projectId}"]`)).toBeVisible();
+			await expect(costChip).toBeVisible();
+		};
+		await expectCostProject(projectsMeta(1), 'pb-over-cost');
+		await scopeTabs(page).getByRole('tab', { name: B.SCOPE_PERIOD }).click();
+		await expectCostProject(`${clock.monthText} · ${projectsMeta(1)}`, 'pb-over-cost');
+		await periodGroup(page).getByRole('button', { name: EN.dashboard.period.PREVIOUS }).click();
+		await expect.poll(() => rangesOf(calls)).toContain(`${clock.previousFrom}..${clock.previousTo}`);
+		await expectCostProject(`${clock.previousText} · ${projectsMeta(1)}`, 'pb-within-cost');
+		await scopeTabs(page).getByRole('tab', { name: B.SCOPE_WHOLE }).click();
+		await expectCostProject(projectsMeta(1), 'pb-over-cost');
+		expect(filterParamsOf(calls)).toEqual([]);
+	});
+
+	test('following a project budget link preserves the saved project filter', async ({ page, fixture }) => {
+		const calls = await openReport(page, fixture, { rows: REPORT_ROWS }, { listed: listedProjects(fixture) });
+		const near = { id: 'pb-near-hours', risk: B.RISK_NEAR, amount: left('0h 30m') };
+		const linked = { id: 'pb-over-hours', risk: B.RISK_OVER, amount: over('3h 45m') };
+		const nameOf = (project: typeof near) => 'Row ' + project.id;
+		const expectSelection = async (selected: typeof near, excluded: typeof near) => {
+			await expect(metaLine(page)).toHaveText(projectsMeta(1));
+			await expect(page.getByRole('button', { name: removeChip(nameOf(selected)), exact: true })).toBeVisible();
+			await expect(page.getByRole('button', { name: removeChip(nameOf(excluded)), exact: true })).toHaveCount(0);
+			const card = laneCards(page, selected.risk);
+			await expect(card).toHaveCount(1);
+			await expect(card).toContainText(nameOf(selected));
+			await expect(card).toContainText(selected.amount);
+			await expect(laneCards(page, excluded.risk)).toHaveCount(0);
+		};
+		const visit = async (path: string) => {
+			const fresh = page
+				.waitForEvent('framenavigated', (frame) => frame === page.mainFrame())
+				.then(() =>
+					page.waitForRequest((req) => {
+						const url = new URL(req.url());
+						return (
+							req.frame() === page.mainFrame() &&
+							req.method() === 'GET' &&
+							url.origin === MOCK_API_ORIGIN &&
+							url.pathname === REPORT_PATH &&
+							url.searchParams.get('organizationId') === fixture.ids.organizationA &&
+							url.searchParams.get('tenantId') === fixture.ids.tenantA
+						);
+					})
+				);
+			await page.goto(APP_ORIGIN + path, { waitUntil: 'domcontentloaded' });
+			const response = await (await fresh).response();
+			expect(response?.status()).toBe(200);
+		};
+		await filterButton(page).click();
+		await page.getByRole('menuitem', { name: B.FILTER_PROJECTS, exact: true }).click();
+		await menuOption(page, nameOf(near)).click();
+		await page.keyboard.press('Escape');
+		await page.keyboard.press('Escape');
+		await expectSelection(near, linked);
+		await visit(PAGE_PATH + '?project=' + linked.id);
+		await expectSelection(linked, near);
+		await visit(PAGE_PATH);
+		await expectSelection(near, linked);
+		expect(filterParamsOf(calls)).toEqual([]);
 	});
 });

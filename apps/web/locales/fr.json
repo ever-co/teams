@@ -531,7 +531,8 @@
 			"ERROR_MESSAGE": "Vérifiez votre connexion, puis réessayez."
 		},
 		"export": {
-			"FAILED": "Le fichier n'a pas pu être créé. Réessayez."
+			"FAILED": "Le fichier n'a pas pu être créé. Réessayez.",
+			"DONE": "Fichier exporté"
 		},
 		"timesheets": {
 			"TITLE": "Feuilles de temps",
@@ -2443,6 +2444,7 @@
 			"ENTER_EMAIL": "Saisissez votre adresse e-mail",
 			"WORKSPACES_NOT_FOUND": "Aucun espace de travail trouvé",
 			"INVALID_CODE_TRY_AGAIN": "Code invalide. Veuillez réessayer.",
+			"SIGN_IN_CODE_TOO_SHORT": "Votre code de connexion doit contenir {length} caractères",
 			"EXISTING_ACCOUNT_SIGN_IN_FIRST": "Cette adresse e-mail a déjà un compte. Connectez-vous-y, puis acceptez l'invitation depuis votre accueil.",
 			"EMPTY_WORKSPACE_WARNING_TITLE": "Cet espace de travail n'a aucune équipe",
 			"EMPTY_WORKSPACE_WARNING_MESSAGE": "Vous serez invité à créer une équipe après la connexion.",
@@ -2880,6 +2882,13 @@
 			"SEARCH_TASKS": "Rechercher des tâches",
 			"TYPE_AND_NUMBER": "Type + Numéro",
 			"NO_ISSUE_TYPE": "Aucun type de problème",
+			"DUE_OVERDUE": "En retard",
+			"DUE_EARLIER": "Plus tôt",
+			"DUE_TODAY": "Aujourd'hui",
+			"DUE_TOMORROW": "Demain",
+			"DUE_WITHIN_WEEK": "Dans les 7 prochains jours",
+			"DUE_LATER": "Plus tard",
+			"NO_DUE_DATE": "Sans échéance",
 			"NO_USER_ASSIGNED": "Aucun utilisateur assigné",
 			"ACTIVE_EMPTY_TITLE": "Rien en cours",
 			"ACTIVE_EMPTY_MESSAGE": "Toutes les tâches de l'équipe sont terminées. Elles restent dans Terminées.",
@@ -3077,6 +3086,8 @@
 		},
 		"START_TIMER": "Veuillez sélectionner ou créer une nouvelle tâche pour commencer le suivi du temps ou créer un plan",
 		"ALREADY_TRACKING_MESSAGE": "Vous suivez déjà le temps dans un autre onglet ou appareil.",
+		"RUN_OF_ANOTHER_TEAM": "En cours dans {team}",
+		"RUN_OF_ANOTHER_TEAM_UNNAMED": "En cours dans une autre de vos équipes",
 		"TRACKING_DISABLED_MESSAGE": "Le suivi du temps est désactivé pour vous. Un administrateur de l'organisation peut le réactiver.",
 		"NOT_IN_TEAM_MESSAGE": "Vous ne pouvez pas suivre le temps ici. Vous n'êtes pas membre de cette équipe.",
 		"DAILY_PLAN_REQUIRED_MESSAGE": "Votre équipe demande un plan du jour avant de suivre le temps. Planifiez votre journée, puis relancez.",
@@ -8531,6 +8542,30 @@
 		"SAVE_FAILED": "Votre fuseau horaire n'a pas pu être enregistré.",
 		"SAVE_FAILED_DESCRIPTION": "Votre profil n'a pas changé. Vérifiez votre connexion et réessayez.",
 		"TRY_AGAIN": "Réessayer"
+	},
+	"licence": {
+		"SECTION": "Licence",
+		"OPTIONAL": "La licence est facultative. Toutes les fonctionnalités restent disponibles sans elle, quel que soit le nombre de membres.",
+		"CONNECTION_LABEL": "Connexion à Ever Platform",
+		"CONNECTED": "Connecté",
+		"NOT_CONNECTED": "Non connecté",
+		"PLAN_LABEL": "Offre actuelle",
+		"FREE": "Gratuit sous AGPL",
+		"PLAN_EXPIRED": "{plan} (expirée)",
+		"MEMBERS_LABEL": "Membres",
+		"MEMBERS": "{members, plural, one {# membre} other {# membres}}",
+		"MEMBERS_COVERED": "{members, plural, one {# membre} other {# membres}}, la licence en couvre {covered, number}",
+		"MEMBERS_COUNTED": "Personnes actives : {employees, number} · Agents actifs : {agents, number}",
+		"ADD_MEMBERS": "Ajouter des membres",
+		"SEE_LICENCES": "Voir les licences",
+		"ADDRESS_HINT": "Ouvrez l'adresse dans un nouvel onglet ou copiez-la",
+		"OPEN": "Ouvrir",
+		"OPENS_IN_NEW_TAB": "S'ouvre dans un nouvel onglet",
+		"COPY_ADDRESS": "Copier l'adresse",
+		"ADDRESS_COPIED": "Adresse copiée",
+		"ADDRESS_NOT_COPIED": "L'adresse n'a pas pu être copiée. Sélectionnez-la et copiez-la à la main.",
+		"NOTICE_OVER": "Vous avez {members, plural, one {# membre} other {# membres}}. Votre licence en couvre {covered, number}. Ajoutez {extra, plural, one {# membre} other {# membres}} : {price} par membre et par mois.",
+		"NOTICE_NO_LICENCE": "Vous avez {members, plural, one {# membre} other {# membres}}. Gratuit sous AGPL. Vous l'utilisez pour votre entreprise ? Une licence couvre {covered, plural, one {# membre} other {# membres}}, puis {price} par membre supplémentaire et par mois."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Lecture seule",

@@ -531,7 +531,8 @@
 			"ERROR_MESSAGE": "Verifique sua conexão e tente novamente."
 		},
 		"export": {
-			"FAILED": "Não foi possível criar o arquivo. Tente novamente."
+			"FAILED": "Não foi possível criar o arquivo. Tente novamente.",
+			"DONE": "Arquivo exportado"
 		},
 		"timesheets": {
 			"TITLE": "Folhas de horas",
@@ -2443,6 +2444,7 @@
 			"ENTER_EMAIL": "Inserir E-mail",
 			"WORKSPACES_NOT_FOUND": "Espaços de trabalho não encontrados",
 			"INVALID_CODE_TRY_AGAIN": "Código inválido. Por favor, tente novamente.",
+			"SIGN_IN_CODE_TOO_SHORT": "O seu código de início de sessão deve conter {length} caracteres",
 			"EXISTING_ACCOUNT_SIGN_IN_FIRST": "Este e-mail já tem uma conta. Inicie sessão nela e depois aceite o convite a partir da sua página inicial.",
 			"EMPTY_WORKSPACE_WARNING_TITLE": "Este espaço de trabalho não tem equipes",
 			"EMPTY_WORKSPACE_WARNING_MESSAGE": "Você será solicitado a criar uma equipe após o login.",
@@ -2880,6 +2882,13 @@
 			"SEARCH_TASKS": "Pesquisar tarefas",
 			"TYPE_AND_NUMBER": "Tipo + Número",
 			"NO_ISSUE_TYPE": "Sem tipo de problema",
+			"DUE_OVERDUE": "Atrasadas",
+			"DUE_EARLIER": "Anteriores",
+			"DUE_TODAY": "Hoje",
+			"DUE_TOMORROW": "Amanhã",
+			"DUE_WITHIN_WEEK": "Nos próximos 7 dias",
+			"DUE_LATER": "Mais tarde",
+			"NO_DUE_DATE": "Sem data de vencimento",
 			"NO_USER_ASSIGNED": "Nenhum usuário atribuído",
 			"ACTIVE_EMPTY_TITLE": "Nada em andamento",
 			"ACTIVE_EMPTY_MESSAGE": "Todas as tarefas da equipe estão concluídas. Elas ficam em Concluídas.",
@@ -3077,6 +3086,8 @@
 		},
 		"START_TIMER": "Por favor, selecione ou crie uma nova tarefa para começar a rastrear o tempo ou crie um plano",
 		"ALREADY_TRACKING_MESSAGE": "Você já está rastreando o tempo em outra aba ou dispositivo.",
+		"RUN_OF_ANOTHER_TEAM": "Em andamento em {team}",
+		"RUN_OF_ANOTHER_TEAM_UNNAMED": "Em andamento em outra das suas equipes",
 		"TRACKING_DISABLED_MESSAGE": "O registro de tempo está desativado para você. Um administrador da organização pode ativá-lo.",
 		"NOT_IN_TEAM_MESSAGE": "Você não pode registrar tempo aqui. Você não é membro desta equipe.",
 		"DAILY_PLAN_REQUIRED_MESSAGE": "A sua equipa pede um plano do dia antes de registar tempo. Planeie o seu dia e inicie novamente.",
@@ -8531,6 +8542,30 @@
 		"SAVE_FAILED": "Não foi possível salvar seu fuso horário.",
 		"SAVE_FAILED_DESCRIPTION": "Seu perfil não mudou. Verifique sua conexão e tente novamente.",
 		"TRY_AGAIN": "Tentar novamente"
+	},
+	"licence": {
+		"SECTION": "Licença",
+		"OPTIONAL": "A licença é opcional. Todos os recursos funcionam sem ela, para qualquer número de membros.",
+		"CONNECTION_LABEL": "Conexão com o Ever Platform",
+		"CONNECTED": "Conectado",
+		"NOT_CONNECTED": "Não conectado",
+		"PLAN_LABEL": "Plano atual",
+		"FREE": "Gratuito sob AGPL",
+		"PLAN_EXPIRED": "{plan} (expirado)",
+		"MEMBERS_LABEL": "Membros",
+		"MEMBERS": "{members, plural, =0 {# membros} one {# membro} other {# membros}}",
+		"MEMBERS_COVERED": "{members, plural, =0 {# membros} one {# membro} other {# membros}}, a licença cobre {covered, number}",
+		"MEMBERS_COUNTED": "Pessoas ativas: {employees, number} · Agentes ativos: {agents, number}",
+		"ADD_MEMBERS": "Adicionar membros",
+		"SEE_LICENCES": "Ver licenças",
+		"ADDRESS_HINT": "Abra o endereço em uma nova aba ou copie-o",
+		"OPEN": "Abrir",
+		"OPENS_IN_NEW_TAB": "Abre em uma nova aba",
+		"COPY_ADDRESS": "Copiar endereço",
+		"ADDRESS_COPIED": "Endereço copiado",
+		"ADDRESS_NOT_COPIED": "Não foi possível copiar o endereço. Selecione-o e copie à mão.",
+		"NOTICE_OVER": "Você tem {members, plural, =0 {# membros} one {# membro} other {# membros}}. Sua licença cobre {covered, number}. Adicione {extra, plural, =0 {# membros} one {# membro} other {# membros}}: {price} por membro por mês.",
+		"NOTICE_NO_LICENCE": "Você tem {members, plural, =0 {# membros} one {# membro} other {# membros}}. Gratuito sob AGPL. Usa na sua empresa? Uma licença cobre {covered, plural, =0 {# membros} one {# membro} other {# membros}}, e cada membro adicional custa {price} por mês."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Somente leitura",

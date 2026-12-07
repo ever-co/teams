@@ -1118,8 +1118,9 @@ export function useTimerApi({
 		lastStopTimerTimestamp = Date.now();
 
 		// Sync the last few seconds of work before stopping
-		// Placed after debounce check to avoid wasteful duplicate sync calls
-		syncTimer();
+		// Placed after debounce check to avoid wasteful duplicate sync calls. The stop does not wait for it: a heartbeat
+		// that fails (offline) is logged by its mutation and never left as an unhandled rejection
+		syncTimer()?.catch(() => undefined);
 
 		if (!statusEnabled || isCurrentScope()) setTimerStatusFetching(true);
 		const runningLog = timerStatusRef.current?.lastLog;
@@ -1187,8 +1188,11 @@ export function useTimerApi({
 				});
 
 				// Clear active task via API when timer stops. Skipped when the timer was already stopped: a team
-				// switch can send two stops, and the one answered 406 may already carry the new team.
-				if (activeTeamId && user && !('alreadyStopped' in res)) {
+				// switch can send two stops, and the one answered 406 may already carry the new team. Skipped too for a
+				// run whose entry names another team: this team's task is not that run's, and stays picked (#5731)
+				const stoppedRunTeamId = runningLog?.organizationTeamId;
+				const wasRunOfAnotherTeam = !!stoppedRunTeamId && stoppedRunTeamId !== activeTeamId;
+				if (activeTeamId && user && !('alreadyStopped' in res) && !wasRunOfAnotherTeam) {
 					const currentMember = activeTeam?.members?.find((m) => m.employee?.userId === user.id);
 
 					if (currentMember?.id) {
@@ -1283,7 +1287,8 @@ export function useTimerApi({
 		let syncTimerInterval: NodeJS.Timeout;
 		if (manageRuntime && timerStatus?.running && firstLoad) {
 			syncTimerInterval = setInterval(() => {
-				syncTimer();
+				// A failed heartbeat is logged by its mutation, and the next one tries again
+				syncTimer()?.catch(() => undefined);
 			}, SYNC_TIMER_INTERVAL);
 		}
 		return () => {
@@ -1391,7 +1396,12 @@ export function useTimerApi({
 		if ((isSwitchAwayFromRun || isTaskLeft) && timerStatusRef.current?.running && firstLoad) {
 			// If timer is started at some other source keep the timer running...
 			// If timer is started in the browser Stop the timer on Task Change
-			if (timerStatusRef.current.lastLog?.source === ETimeLogSource.TEAMS) {
+			// A run whose entry names another team is not this page's run: a task picked here never switches away from
+			// it, and it is stopped only by its own Stop (#5731)
+			const runTeamId = timerStatusRef.current.lastLog?.organizationTeamId;
+			const isRunOfAnotherTeam = !!runTeamId && runTeamId !== activeTeamRef.current?.id;
+			const isTeamsRun = timerStatusRef.current.lastLog?.source === ETimeLogSource.TEAMS;
+			if (isTeamsRun && !isRunOfAnotherTeam) {
 				const timeSinceLastStop = Date.now() - lastStopTimerTimestamp;
 				if (timeSinceLastStop > STOP_TIMER_EFFECT_DEBOUNCE_MS) {
 					notifyAutomaticStop(stopTimer(), t('toasts.timer.STOPPED_TASK_SWITCH'));
@@ -1402,7 +1412,7 @@ export function useTimerApi({
 		if (currentTaskId) {
 			lastActiveTaskId.current = currentTaskId;
 		}
-	}, [firstLoad, activeTeamTask?.id, stopTimer, timerStatusRef, isUpdatingActiveTask, t, store]);
+	}, [firstLoad, activeTeamTask?.id, stopTimer, timerStatusRef, isUpdatingActiveTask, t, store, activeTeamRef]);
 
 	// ==================== RETURN ====================
 

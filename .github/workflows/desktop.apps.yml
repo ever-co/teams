@@ -47,7 +47,7 @@ jobs:
         run: |
           deadline=$((SECONDS + 450))
           while [ "$SECONDS" -lt "$deadline" ]; do
-            if timeout 30 git ls-remote --tags https://github.com/ever-co/ever-teams | grep -Eq "^${SHA}[[:space:]]+refs/tags/v[0-9]+[.][0-9]+[.][0-9]+(\^\{\})?$"; then
+            if timeout 30 git ls-remote --tags https://github.com/ever-co/teams | grep -Eq "^${SHA}[[:space:]]+refs/tags/v[0-9]+[.][0-9]+[.][0-9]+(\^\{\})?$"; then
               echo "${SHA} is tagged"
               exit 0
             fi
@@ -63,9 +63,9 @@ jobs:
           github-token: ${{ secrets.GH_TOKEN }}
           script: |
             const owner = 'ever-co';
-            const repo = 'ever-teams-desktop';
-            // Same rule as the bump-version-electron.js scripts: the newest vX.Y.Z tag of ever-co/ever-teams
-            const tags = await github.paginate(github.rest.repos.listTags, { owner, repo: 'ever-teams', per_page: 100 });
+            const repo = 'teams-desktop';
+            // Same rule as the bump-version-electron.js scripts: the newest vX.Y.Z tag of ever-co/teams
+            const tags = await github.paginate(github.rest.repos.listTags, { owner, repo: 'teams', per_page: 100 });
             const newest = (list) => list
               .map((t) => t.name)
               .filter((name) => /^v[0-9]+[.][0-9]+[.][0-9]+$/.test(name))
@@ -76,7 +76,7 @@ jobs:
             const headSha = context.payload.workflow_run && context.payload.workflow_run.head_sha;
             const tag = newest(tags.filter((t) => headSha && t.commit && t.commit.sha === headSha)) || newest(tags);
             if (!tag) {
-              core.warning('No vX.Y.Z tag on ever-co/ever-teams: the builds pick their own version');
+              core.warning('No vX.Y.Z tag on ever-co/teams: the builds pick their own version');
               return;
             }
             // Output first: if the release calls below fail, the builds still share this version and publish-release still runs
@@ -111,7 +111,7 @@ jobs:
       - name: Check out Git repository
         uses: actions/checkout@v4
         with:
-          repository: "ever-co/ever-gauzy"
+          repository: "ever-co/gauzy"
           ref: master
 
       - name: Install Node.js, NPM and Yarn
@@ -194,7 +194,7 @@ jobs:
         run: 'sudo npm install --quiet -g node-gyp@10.2.0 ts-node@10.9.2 nx@^23.3.0'
 
       - name: Configure Registry
-        uses: ever-co/ever-gauzy/.github/actions/configure-registry@727973d766f3968d3f1184300af085872abcb20b
+        uses: ever-co/gauzy/.github/actions/configure-registry@727973d766f3968d3f1184300af085872abcb20b
         with:
           verdaccio-registry: ${{ vars.VERDACCIO_REGISTRY }}
           verdaccio-token: ${{ secrets.VERDACCIO_TOKEN }}
@@ -237,9 +237,9 @@ jobs:
         env:
           # The version create-release picked (empty if it failed: the script then picks the newest tag)
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
-          DESKTOP_TIMER_APP_REPO_NAME: 'ever-teams-desktop'
+          DESKTOP_TIMER_APP_REPO_NAME: 'teams-desktop'
           DESKTOP_TIMER_APP_REPO_OWNER: 'ever-co'
           COMPANY_SITE_LINK: "https://ever.team"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
@@ -312,7 +312,7 @@ jobs:
       - name: Fetch Ever Teams branding assets
         shell: bash
         env:
-          BRANDING_BASE_URL: ${{ vars.DESKTOP_BRANDING_BASE_URL || 'https://raw.githubusercontent.com/ever-co/ever-teams/develop' }}
+          BRANDING_BASE_URL: ${{ vars.DESKTOP_BRANDING_BASE_URL || 'https://raw.githubusercontent.com/ever-co/teams/develop' }}
         run: |
           set -euo pipefail
           dest="apps/desktop-timer/src/assets/branding"
@@ -359,11 +359,11 @@ jobs:
           COMPANY_FACEBOOK_LINK: "https://www.facebook.com/everteamshq"
           COMPANY_TWITTER_LINK: "https://twitter.com/ever_teams"
           COMPANY_LINKEDIN_LINK: "https://www.linkedin.com/company/ever-co"
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
           DESKTOP_TIMER_APP_ID: "com.ever.everteamsdesktop"
-          DESKTOP_TIMER_APP_REPO_NAME: "ever-teams-desktop"
+          DESKTOP_TIMER_APP_REPO_NAME: "teams-desktop"
           DESKTOP_TIMER_APP_REPO_OWNER: "ever-co"
           DESKTOP_TIMER_APP_WELCOME_TITLE: "Welcome to Ever Teams"
           DESKTOP_TIMER_APP_WELCOME_CONTENT: "Ever Teams is a productivity tool that helps you to stay focused on your work and manage your team work better."
@@ -373,7 +373,7 @@ jobs:
           # the URL is unset) — the shipped app would show raw i18n keys. Leave the URL empty so gauzy's
           # complete ui-core translations are bundled; set repo/org var DESKTOP_I18N_FILES_URL to a
           # folder of Ever Teams-specific <lang>.json files to override (previous value:
-          # https://raw.githubusercontent.com/ever-co/ever-teams/develop/apps/desktop/i18n).
+          # https://raw.githubusercontent.com/ever-co/teams/develop/apps/desktop/i18n).
           I18N_FILES_URL: ${{ vars.DESKTOP_I18N_FILES_URL }}
           # Local copies made by the "Fetch Ever Teams branding assets" step (paths are relative to
           # apps/desktop-timer/src, the same form as gauzy's own defaults). Previously the dead
@@ -461,7 +461,7 @@ jobs:
       - name: Check out Git repository
         uses: actions/checkout@v4
         with:
-          repository: "ever-co/ever-gauzy"
+          repository: "ever-co/gauzy"
           ref: master
 
       - name: Install Node.js, NPM and Yarn
@@ -591,9 +591,9 @@ jobs:
         env:
           # The version create-release picked (empty if it failed: the script then picks the newest tag)
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
-          DESKTOP_TIMER_APP_REPO_NAME: 'ever-teams-desktop'
+          DESKTOP_TIMER_APP_REPO_NAME: 'teams-desktop'
           DESKTOP_TIMER_APP_REPO_OWNER: 'ever-co'
           COMPANY_SITE_LINK: "https://ever.team"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
@@ -655,7 +655,7 @@ jobs:
       - name: Fetch Ever Teams branding assets
         shell: bash
         env:
-          BRANDING_BASE_URL: ${{ vars.DESKTOP_BRANDING_BASE_URL || 'https://raw.githubusercontent.com/ever-co/ever-teams/develop' }}
+          BRANDING_BASE_URL: ${{ vars.DESKTOP_BRANDING_BASE_URL || 'https://raw.githubusercontent.com/ever-co/teams/develop' }}
         run: |
           set -euo pipefail
           dest="apps/desktop-timer/src/assets/branding"
@@ -703,11 +703,11 @@ jobs:
           COMPANY_FACEBOOK_LINK: "https://www.facebook.com/everteamshq"
           COMPANY_TWITTER_LINK: "https://twitter.com/ever_teams"
           COMPANY_LINKEDIN_LINK: "https://www.linkedin.com/company/ever-co"
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
           DESKTOP_TIMER_APP_ID: "com.ever.everteamsdesktop"
-          DESKTOP_TIMER_APP_REPO_NAME: "ever-teams-desktop"
+          DESKTOP_TIMER_APP_REPO_NAME: "teams-desktop"
           DESKTOP_TIMER_APP_REPO_OWNER: "ever-co"
           DESKTOP_TIMER_APP_WELCOME_TITLE: "Welcome to Ever Teams"
           DESKTOP_TIMER_APP_WELCOME_CONTENT: "Ever Teams is a productivity tool that helps you to stay focused on your work and manage your team work better."
@@ -717,7 +717,7 @@ jobs:
           # the URL is unset) — the shipped app would show raw i18n keys. Leave the URL empty so gauzy's
           # complete ui-core translations are bundled; set repo/org var DESKTOP_I18N_FILES_URL to a
           # folder of Ever Teams-specific <lang>.json files to override (previous value:
-          # https://raw.githubusercontent.com/ever-co/ever-teams/develop/apps/desktop/i18n).
+          # https://raw.githubusercontent.com/ever-co/teams/develop/apps/desktop/i18n).
           I18N_FILES_URL: ${{ vars.DESKTOP_I18N_FILES_URL }}
           # Local copies made by the "Fetch Ever Teams branding assets" step (paths are relative to
           # apps/desktop-timer/src, the same form as gauzy's own defaults). Previously the dead
@@ -795,7 +795,7 @@ jobs:
       - name: Check out Git repository
         uses: actions/checkout@v4
         with:
-          repository: "ever-co/ever-gauzy"
+          repository: "ever-co/gauzy"
           ref: master
 
       - name: Install Node.js, NPM and Yarn
@@ -895,9 +895,9 @@ jobs:
         env:
           # The version create-release picked (empty if it failed: the script then picks the newest tag)
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
-          DESKTOP_TIMER_APP_REPO_NAME: 'ever-teams-desktop'
+          DESKTOP_TIMER_APP_REPO_NAME: 'teams-desktop'
           DESKTOP_TIMER_APP_REPO_OWNER: 'ever-co'
           COMPANY_SITE_LINK: "https://ever.team"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
@@ -935,7 +935,7 @@ jobs:
       - name: Fetch Ever Teams branding assets
         shell: bash
         env:
-          BRANDING_BASE_URL: ${{ vars.DESKTOP_BRANDING_BASE_URL || 'https://raw.githubusercontent.com/ever-co/ever-teams/develop' }}
+          BRANDING_BASE_URL: ${{ vars.DESKTOP_BRANDING_BASE_URL || 'https://raw.githubusercontent.com/ever-co/teams/develop' }}
         run: |
           set -euo pipefail
           dest="apps/desktop-timer/src/assets/branding"
@@ -1011,11 +1011,11 @@ jobs:
           COMPANY_FACEBOOK_LINK: "https://www.facebook.com/everteamshq"
           COMPANY_TWITTER_LINK: "https://twitter.com/ever_teams"
           COMPANY_LINKEDIN_LINK: "https://www.linkedin.com/company/ever-co"
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
           DESKTOP_TIMER_APP_ID: "com.ever.everteamsdesktop"
-          DESKTOP_TIMER_APP_REPO_NAME: "ever-teams-desktop"
+          DESKTOP_TIMER_APP_REPO_NAME: "teams-desktop"
           DESKTOP_TIMER_APP_REPO_OWNER: "ever-co"
           DESKTOP_TIMER_APP_WELCOME_TITLE: "Welcome to Ever Teams"
           DESKTOP_TIMER_APP_WELCOME_CONTENT: "Ever Teams is a productivity tool that helps you to stay focused on your work and manage your team work better."
@@ -1025,7 +1025,7 @@ jobs:
           # the URL is unset) — the shipped app would show raw i18n keys. Leave the URL empty so gauzy's
           # complete ui-core translations are bundled; set repo/org var DESKTOP_I18N_FILES_URL to a
           # folder of Ever Teams-specific <lang>.json files to override (previous value:
-          # https://raw.githubusercontent.com/ever-co/ever-teams/develop/apps/desktop/i18n).
+          # https://raw.githubusercontent.com/ever-co/teams/develop/apps/desktop/i18n).
           I18N_FILES_URL: ${{ vars.DESKTOP_I18N_FILES_URL }}
           # Local copies made by the "Fetch Ever Teams branding assets" step (paths are relative to
           # apps/desktop-timer/src, the same form as gauzy's own defaults). Previously the dead
@@ -1127,7 +1127,7 @@ jobs:
       - name: Check out Git repository
         uses: actions/checkout@v4
         with:
-          repository: "ever-co/ever-gauzy"
+          repository: "ever-co/gauzy"
           ref: master
           clean: false
 
@@ -1251,7 +1251,7 @@ jobs:
           "PYTHON=$py"            | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Configure Registry
-        uses: ever-co/ever-gauzy/.github/actions/configure-registry@727973d766f3968d3f1184300af085872abcb20b
+        uses: ever-co/gauzy/.github/actions/configure-registry@727973d766f3968d3f1184300af085872abcb20b
         with:
           verdaccio-registry: ${{ vars.VERDACCIO_REGISTRY }}
           verdaccio-token: ${{ secrets.VERDACCIO_TOKEN }}
@@ -1295,9 +1295,9 @@ jobs:
         env:
           # The version create-release picked (empty if it failed: the script then picks the newest tag)
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
-          DESKTOP_TIMER_APP_REPO_NAME: 'ever-teams-desktop'
+          DESKTOP_TIMER_APP_REPO_NAME: 'teams-desktop'
           DESKTOP_TIMER_APP_REPO_OWNER: 'ever-co'
           COMPANY_SITE_LINK: "https://ever.team"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
@@ -1376,7 +1376,7 @@ jobs:
       - name: Fetch Ever Teams branding assets
         shell: bash
         env:
-          BRANDING_BASE_URL: ${{ vars.DESKTOP_BRANDING_BASE_URL || 'https://raw.githubusercontent.com/ever-co/ever-teams/develop' }}
+          BRANDING_BASE_URL: ${{ vars.DESKTOP_BRANDING_BASE_URL || 'https://raw.githubusercontent.com/ever-co/teams/develop' }}
         run: |
           set -euo pipefail
           dest="apps/desktop-timer/src/assets/branding"
@@ -1421,11 +1421,11 @@ jobs:
           COMPANY_FACEBOOK_LINK: "https://www.facebook.com/everteamshq"
           COMPANY_TWITTER_LINK: "https://twitter.com/ever_teams"
           COMPANY_LINKEDIN_LINK: "https://www.linkedin.com/company/ever-co"
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
           DESKTOP_TIMER_APP_ID: "com.ever.everteamsdesktop"
-          DESKTOP_TIMER_APP_REPO_NAME: "ever-teams-desktop"
+          DESKTOP_TIMER_APP_REPO_NAME: "teams-desktop"
           DESKTOP_TIMER_APP_REPO_OWNER: "ever-co"
           DESKTOP_TIMER_APP_WELCOME_TITLE: "Welcome to Ever Teams"
           DESKTOP_TIMER_APP_WELCOME_CONTENT: "Ever Teams is a productivity tool that helps you to stay focused on your work and manage your team work better."
@@ -1435,7 +1435,7 @@ jobs:
           # the URL is unset) — the shipped app would show raw i18n keys. Leave the URL empty so gauzy's
           # complete ui-core translations are bundled; set repo/org var DESKTOP_I18N_FILES_URL to a
           # folder of Ever Teams-specific <lang>.json files to override (previous value:
-          # https://raw.githubusercontent.com/ever-co/ever-teams/develop/apps/desktop/i18n).
+          # https://raw.githubusercontent.com/ever-co/teams/develop/apps/desktop/i18n).
           I18N_FILES_URL: ${{ vars.DESKTOP_I18N_FILES_URL }}
           # Local copies made by the "Fetch Ever Teams branding assets" step (paths are relative to
           # apps/desktop-timer/src, the same form as gauzy's own defaults). Previously the dead
@@ -1459,7 +1459,7 @@ jobs:
       - name: Check out Git repository
         uses: actions/checkout@v4
         with:
-          repository: "ever-co/ever-gauzy"
+          repository: "ever-co/gauzy"
           ref: master
           clean: false
 
@@ -1680,9 +1680,9 @@ jobs:
         env:
           # The version create-release picked (empty if it failed: the script then picks the newest tag)
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
-          DESKTOP_TIMER_APP_REPO_NAME: 'ever-teams-desktop'
+          DESKTOP_TIMER_APP_REPO_NAME: 'teams-desktop'
           DESKTOP_TIMER_APP_REPO_OWNER: 'ever-co'
           COMPANY_SITE_LINK: "https://ever.team"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
@@ -1757,7 +1757,7 @@ jobs:
       - name: Fetch Ever Teams branding assets
         shell: bash
         env:
-          BRANDING_BASE_URL: ${{ vars.DESKTOP_BRANDING_BASE_URL || 'https://raw.githubusercontent.com/ever-co/ever-teams/develop' }}
+          BRANDING_BASE_URL: ${{ vars.DESKTOP_BRANDING_BASE_URL || 'https://raw.githubusercontent.com/ever-co/teams/develop' }}
         run: |
           set -euo pipefail
           dest="apps/desktop-timer/src/assets/branding"
@@ -1802,11 +1802,11 @@ jobs:
           COMPANY_FACEBOOK_LINK: "https://www.facebook.com/everteamshq"
           COMPANY_TWITTER_LINK: "https://twitter.com/ever_teams"
           COMPANY_LINKEDIN_LINK: "https://www.linkedin.com/company/ever-co"
-          PROJECT_REPO: "https://github.com/ever-co/ever-teams.git"
+          PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_TIMER_APP_NAME: "ever-teams-desktop"
           DESKTOP_TIMER_APP_DESCRIPTION: "Ever Teams Desktop"
           DESKTOP_TIMER_APP_ID: "com.ever.everteamsdesktop"
-          DESKTOP_TIMER_APP_REPO_NAME: "ever-teams-desktop"
+          DESKTOP_TIMER_APP_REPO_NAME: "teams-desktop"
           DESKTOP_TIMER_APP_REPO_OWNER: "ever-co"
           DESKTOP_TIMER_APP_WELCOME_TITLE: "Welcome to Ever Teams"
           DESKTOP_TIMER_APP_WELCOME_CONTENT: "Ever Teams is a productivity tool that helps you to stay focused on your work and manage your team work better."
@@ -1816,7 +1816,7 @@ jobs:
           # the URL is unset) — the shipped app would show raw i18n keys. Leave the URL empty so gauzy's
           # complete ui-core translations are bundled; set repo/org var DESKTOP_I18N_FILES_URL to a
           # folder of Ever Teams-specific <lang>.json files to override (previous value:
-          # https://raw.githubusercontent.com/ever-co/ever-teams/develop/apps/desktop/i18n).
+          # https://raw.githubusercontent.com/ever-co/teams/develop/apps/desktop/i18n).
           I18N_FILES_URL: ${{ vars.DESKTOP_I18N_FILES_URL }}
           # Local copies made by the "Fetch Ever Teams branding assets" step (paths are relative to
           # apps/desktop-timer/src, the same form as gauzy's own defaults). Previously the dead
@@ -1896,7 +1896,7 @@ jobs:
           github-token: ${{ secrets.GH_TOKEN }}
           script: |
             const owner = 'ever-co';
-            const repo = 'ever-teams-desktop';
+            const repo = 'teams-desktop';
             const tag = process.env.RELEASE_TAG;
             const { data: releases } = await github.rest.repos.listReleases({ owner, repo, per_page: 100 });
             const release = releases.find((r) => r.tag_name === tag);

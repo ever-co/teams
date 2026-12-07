@@ -181,7 +181,11 @@ export function InitState() {
 	// The heartbeat is what proves a TEAMS timer is still open, so it runs even with auto refresh disabled.
 	useEffect(() => {
 		if (!teamReady || !staleTimerChecked || !timerRunning) return;
-		const interval = window.setInterval(() => timerOwner.syncTimer(), SHELL_REFRESH_INTERVAL);
+		// A failed heartbeat is logged by its mutation, and the next one tries again
+		const interval = window.setInterval(
+			() => timerOwner.syncTimer()?.catch(() => undefined),
+			SHELL_REFRESH_INTERVAL
+		);
 		return () => window.clearInterval(interval);
 	}, [staleTimerChecked, teamReady, timerRunning, timerOwner.syncTimer]);
 

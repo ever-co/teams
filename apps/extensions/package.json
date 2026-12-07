@@ -5,6 +5,11 @@
 	"description": "Ever Teams Browser Extensions",
 	"license": "GPL-3.0",
 	"author": "Ever Co. LTD",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/ever-co/teams.git",
+		"directory": "apps/extensions"
+	},
 	"scripts": {
 		"dev": "yarn plasmo dev",
 		"start": "yarn dev",

@@ -129,13 +129,8 @@ import { MOCK_ORIGIN } from '../../test-servers';
  *   field and 80 saves (`-s3-lane-a-teamgeneral-2.log`: MEASURE `4 value after filling 81 characters` = 80 `x`, then the
  *   clamped PUT went out). `validateName`'s own length branch (`team-identity-section.tsx:120-127`) is a guard the UI
  *   cannot reach; the empty name is the refusal the row really shows.
- * - **A size chosen in this session prints nowhere in the trigger.** Right after the pick the trigger's own text is empty
- *   (MEASURE `5 size trigger after the pick` = `""`, `5 comboboxes after the pick` = `team = ` while every other
- *   combobox on the same page prints its value), although the PUT carries `teamSize` and the picker marks the chosen
- *   option `data-state="checked"`. What the trigger prints comes from `SelectValue`'s children
- *   (`core/components/common/select.tsx:176-186` prints them only when the caller passed some) and
- *   `team-identity-section.tsx:62-65` passes one only for a **stored** value — so the chosen word appears once the team is
- *   read again: MEASURE `5 size trigger after reload` = `2 - 5 people`. Test 5 pins both halves.
+ * - **A newly chosen size stays visible.** Earlier runs recorded a blank trigger until reload. Test 5 now checks
+ *   that the trigger shows the selected size immediately, the option is checked, and a reload restores its label.
  * - **The emoji picker mounts inside a shadow root** (`node_modules/emoji-mart/dist/module.js` calls `attachShadow`):
  *   Playwright's locator reaches its buttons, a browser-side `querySelectorAll` does not — in
  *   `-s3-lane-a-teamgeneral-1.log` the same popover had `locator('button').count()` above 1 while its
@@ -1075,14 +1070,7 @@ test.describe('lane-a · Settings › Team › General', () => {
 		put = await served.nextTeamPut(mark);
 		report('5 size PUT body', put.body);
 		expect(jsonOf(put).teamSize ?? null).not.toBeNull();
-		// measured (`-s3-lane-a-teamgeneral-2.log`, MEASURE `5 size trigger after the pick` = `""` and
-		// `5 comboboxes after the pick` = `team = ` while every other combobox on the page prints its value): a size
-		// chosen in this session leaves the trigger printing **nothing** — the row's own state holds the choice, but what
-		// the trigger prints comes from `SelectValue` (`core/components/common/select.tsx:176-186` prints `children` only
-		// when the caller passed one, and `team-identity-section.tsx:62-65` passes `valueLabel` only for a non-empty
-		// stored value) — while the picker itself marks the chosen size (`select.tsx:349-357` writes
-		// `data-state="checked"`, measured). The stored value prints after a read of the team; that is the reload below.
-		await expect.poll(() => sizeTrigger.textContent()).toBe('');
+		await expect(sizeTrigger).toHaveText(chosenSize);
 		report('5 comboboxes after the pick', await comboboxValues(page));
 		await openSelect(sizeTrigger);
 		const chosenOption = page.getByRole('option', { name: chosenSize, exact: true });
@@ -1156,6 +1144,73 @@ test.describe('lane-a · Settings › Team › General', () => {
 	test.describe('visibility', () => {
 		// the clipboard grant belongs to this test only (`team-visibility-section.tsx:64-71` writes it on Copy)
 		test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+		test('opening the public team link copied from settings', async ({ page, browser, fixture }) => {
+			const { ids, names } = fixture;
+			const store = newStore(ids, names, {
+				team: {
+					profile_link: fixture.profileLink
+				}
+			});
+
+			const served = await serveStore(page, ids, store);
+
+			await signInAndVisit(page, fixture, PAGE_PATH);
+			await expect(section(page, 'visibility')).toBeVisible({ timeout: 45_000 });
+
+			const expectedTeamUrl = `${APP_ORIGIN}/en/team/${ids.teamA}/${fixture.profileLink}`;
+			const publicApiPath = `/api/public/team/${fixture.profileLink}/${ids.teamA}`;
+			const linkField = page.getByRole('textbox', { name: S.SHARE_LINK_LABEL });
+			await expect(linkField).toHaveValue(expectedTeamUrl, { timeout: 15_000 });
+
+			const mark = served.calls.length;
+
+			const copyButton = section(page, 'visibility').getByRole('button', {
+				name: S.SHARE_LINK_COPY,
+				exact: true
+			});
+			await expect(copyButton).toBeVisible();
+			await copyButton.press('Enter');
+
+			await expect(
+				section(page, 'visibility').getByRole('button', { name: S.SHARE_LINK_COPIED, exact: true })
+			).toBeVisible({ timeout: 15_000 });
+
+			const clipboard = await page.evaluate(() => window.navigator.clipboard.readText());
+			expect(clipboard).toBe(expectedTeamUrl);
+
+			const publicContext = await browser.newContext();
+			try {
+				await publicContext.route('**/*', (route) => {
+					const origin = new URL(route.request().url()).origin;
+					return origin === APP_ORIGIN || origin === MOCK_API_ORIGIN ? route.continue() : route.abort();
+				});
+				const publicPage = await publicContext.newPage();
+				const [teamRead] = await Promise.all([
+					publicPage.waitForResponse((response) => {
+						const url = new URL(response.url());
+						return (
+							response.request().method() === 'GET' &&
+							url.origin === MOCK_API_ORIGIN &&
+							url.pathname === publicApiPath
+						);
+					}),
+					publicPage.goto(clipboard, { waitUntil: 'domcontentloaded' })
+				]);
+				expect(teamRead.status()).toBe(200);
+				await expect(
+					publicPage.getByRole('heading', { name: names.teamA, exact: true, level: 1 })
+				).toBeVisible();
+				await expect(publicPage.getByText('3 members', { exact: true }).first()).toBeVisible();
+				const cards = publicPage
+					.locator('div[class*="overflow-x-auto"] > ul > li')
+					.filter({ hasText: names.task, visible: true });
+				await expect(cards).toHaveCount(3);
+				expect(served.writesSince(mark)).toEqual([]);
+			} finally {
+				await publicContext.close();
+			}
+		});
 
 		test('7 private and back: each body, the link only while public, and Copy puts the printed link on the clipboard', async ({
 			page,
@@ -1850,6 +1905,41 @@ test.describe('lane-a · Settings › Team › General', () => {
 		await expect(teamRowButton(page, S.AVATAR_REMOVE)).toHaveCount(0);
 		await expect(teamRowButton(page, S.AVATAR_UPLOAD)).toBeVisible();
 		report('18 avatar writes', served.writesSince(mark));
+		expect(consoleFindings(shield)).toEqual([]);
+	});
+
+	test('19 canceling a team transfer clears the selected manager when the dialog reopens', async ({
+		page,
+		fixture,
+		shield
+	}) => {
+		const { ids, names } = fixture;
+		const store = newStore(ids, names, {
+			members: rosterOf(ids, names, 'EMPLOYEE', { selfIsManager: true, teammateIsManager: true })
+		});
+		const served = await serveStore(page, ids, store);
+		await signInAndVisit(page, fixture, PAGE_PATH);
+		const transfer = dangerButton(page, S.TRANSFER_ACTION);
+		await expect(transfer).toBeEnabled({ timeout: 45_000 });
+
+		const mark = served.calls.length;
+		await transfer.click();
+		const dialog = page.getByRole('dialog');
+		const picker = dialog.getByRole('combobox');
+		const confirm = dialog.getByRole('button', { name: S.TRANSFER_ACTION, exact: true });
+		await expect(picker).toHaveText(S.TRANSFER_PICK_PLACEHOLDER);
+		await openSelect(picker);
+		await pickOption(page, names.teammate);
+		await expect(picker).toHaveText(names.teammate);
+		await expect(confirm).toBeEnabled();
+		await dialog.getByRole('button', { name: C.CANCEL, exact: true }).click();
+		await expect(dialog).toBeHidden();
+
+		await transfer.click();
+		await expect(dialog).toBeVisible();
+		await expect(picker).toHaveText(S.TRANSFER_PICK_PLACEHOLDER);
+		await expect(confirm).toBeDisabled();
+		expect(served.writesSince(mark)).toEqual([]);
 		expect(consoleFindings(shield)).toEqual([]);
 	});
 });

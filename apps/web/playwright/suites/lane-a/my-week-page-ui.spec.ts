@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { Locator } from '@playwright/test';
 
 import { expect, test, type Page } from '../../fixtures';
-import { mockReset, mockStateWhen, signInAndVisit, waitForShellReady } from '../../helpers';
+import { mockReset, mockStateWhen, signInAndVisit, waitForShellReady, type BootstrapFixture } from '../../helpers';
 import { APP_ORIGIN, MOCK_ORIGIN } from '../../test-servers';
 
 /**
@@ -47,19 +47,12 @@ import { APP_ORIGIN, MOCK_ORIGIN } from '../../test-servers';
  * answering `OPTIONS` with 204 (the pattern of `suites/lane-a/api-tokens-settings-ui.spec.ts:221-345`): the time logs
  * (the mock answers `[]` unless `scenario.timeLogs` is set, `mock-gauzy-server.mjs:798-801`), the billed (kept-rates)
  * read, the project rates (the mock has no `/api/organization-projects/<id>/rates` handler at all), the time goals and
- * their progress (`/api/time-goals/progress` → `[]` at `:820`). `route.fetch()` is never called, so every served
- * answer is this file's.
+ * their progress (`/api/time-goals/progress` → `[]` at `:820`). These reads are answered from this file's store.
  *
  * ## Time zones
  *
- * The page builds its days and its `timeZone` param from `getDefaultTimezone()`
- * (`core/lib/helpers/date-and-time.ts:313` = `Intl.DateTimeFormat().resolvedOptions().timeZone`), reached at
- * `use-my-week-page.ts:105`; `localDayKeyOf` (`core/lib/utils/dashboard-export.ts:90-95`) and the printed clocks are
- * local too. **The browser's zone is the zone of this page's days**, and the mock organization's own `timeZone: 'UTC'`
- * (`mock-gauzy-server.mjs:795`) is never used here — test 10 pins the read's `timeZone` against the zone read from the
- * page. The lane's config sets no `timezoneId` (`playwright/playwright.lane.config.ts:45-55`), so the browser runs in
- * the machine's zone and the served instants and the expected labels come from the same clock. Every date here is
- * calendar arithmetic (`setDate`), never ± 24 h, and no test pins today's date.
+ * The browser-local cases replace the mock user's UTC zone with null on GET /api/user/me and use Chrome's
+ * inherited time zone. The travel case gives the profile a Tokyo zone and runs Chrome in New York.
  *
  * ## Where the numbers came from
  *
@@ -119,9 +112,6 @@ import { APP_ORIGIN, MOCK_ORIGIN } from '../../test-servers';
  *   `makeEmployee`), so the page always prints `myWeek.NO_LIMIT` here. Those states are pinned by
  *   `core/lib/utils/dashboards/my-week.test.ts` (`weeklyLimitSecondsOf`, `myWeekTargetOf`, the verdicts at 25 / 75 /
  *   92.5 / 105 %).
- * - The `RECENT_ENTRY_COUNT = 8` cap and its `myWeek.RECENT_LATEST` meta (`my-week-recent-entries.tsx:132-138`) are not
- *   exercised: a served list longer than eight would leave half of it unasserted. The cap is a constant at
- *   `my-week.ts:32` and no unit test pins it.
  * - `api/page-gate.spec.ts`, `suites/lane-d/page-gate-*.spec.ts` and `suites/mock/routes.spec.ts` already cover the
  *   route and its gate; this file does not repeat them.
  */
@@ -374,6 +364,7 @@ const ratesFor = (fixture: Fixture) => ({
 
 type Script = {
 	logs: ServedLog[];
+	profileTimeZone?: string;
 	/** The billed (kept-rates) read's answer; the lane's mock has nothing to answer here. */
 	billable?: ServedLog[];
 	/** project id → the `projectRatesSchema` answer (`core/types/schemas/organization/rates.schema.ts:13-20`). */
@@ -389,12 +380,22 @@ type Script = {
 };
 
 /**
- * Store-backed: every answer is the current store, `route.fetch()` is never called, and `OPTIONS` answers 204 with the
+ * The week data comes from the current store, and `OPTIONS` answers 204 with the
  * mock's CORS headers (a page on `localhost:3031` talking to `127.0.0.1:3992` throws an answer away without them).
  */
 async function serveMyWeek(page: Page, script: Script) {
 	const calls: ServedCall[] = [];
 	const json = { ...CORS_HEADERS, 'content-type': 'application/json' };
+
+	await page.route(
+		(url) => url.origin === new URL(MOCK_ORIGIN).origin && url.pathname === '/api/user/me',
+		async (route) => {
+			if (route.request().method() !== 'GET') return route.fallback();
+			const response = await route.fetch();
+			const profile = await response.json();
+			return route.fulfill({ response, json: { ...profile, timeZone: script.profileTimeZone ?? null } });
+		}
+	);
 
 	await page.route(
 		(url) =>
@@ -788,6 +789,81 @@ test('the week with served logs: the summary, the day totals, the project shares
 
 	expect(consoleFindings(shield), 'a clean week logs nothing').toEqual([]);
 	expect(shield.pageErrors()).toEqual([]);
+});
+
+test('switching to last week keeps the current totals until the other week arrives', async ({ page, fixture }) => {
+	const lastWeek = localWeek(-1);
+	const previousLog = logOf(fixture, {
+		id: 'last-week-log',
+		taskId: 'last-week-task',
+		taskTitle: 'Last week entry',
+		date: dayOf(lastWeek, 2, 9),
+		seconds: 5 * HOUR
+	});
+	const currentLog = logOf(fixture, {
+		id: 'current-week-log',
+		taskId: fixture.ids.task,
+		taskTitle: fixture.names.task,
+		date: dayOf(localWeek(0), 0, 9),
+		seconds: 2 * HOUR
+	});
+
+	const served = await serveMyWeek(page, { logs: [currentLog, previousLog] });
+	const lastWeekParams = widenedOf(lastWeek);
+
+	let releaseLastWeek = () => {};
+	const heldLastWeek = new Promise<void>((resolve) => {
+		releaseLastWeek = resolve;
+	});
+
+	const matchesLastWeek = (url: URL) =>
+		url.origin === new URL(MOCK_ORIGIN).origin &&
+		url.pathname === LOGS_PATH &&
+		url.searchParams.get('startDate') === lastWeekParams.startDate &&
+		url.searchParams.get('endDate') === lastWeekParams.endDate &&
+		url.searchParams.get('employeeIds[0]') === fixture.ids.employee;
+	await page.route(matchesLastWeek, async (route) => {
+		if (route.request().method() !== 'GET') return route.fallback();
+
+		await heldLastWeek;
+		await route.fallback();
+	});
+
+	await signInAndVisit(page, fixture, PAGE);
+
+	const recent = recentOf(page);
+	const titles = recent.getByRole('link');
+	const lastWeekTab = tabOf(page, EN.common.LAST_WEEK);
+	const figure = weekFigureOf(page);
+	const total = summaryOf(page).locator('p > [aria-hidden="true"]');
+
+	await expect(figure).toHaveText(EN.dashboard.myWeek.TRACKED_THIS_WEEK);
+	await expect(total).toHaveText(durationOf(2 * HOUR));
+	await expect(titles).toHaveText([fixture.names.task]);
+
+	try {
+		await Promise.all([
+			page.waitForRequest((request) => request.method() === 'GET' && matchesLastWeek(new URL(request.url()))),
+			lastWeekTab.click()
+		]);
+		await expect(lastWeekTab).toHaveAttribute('aria-selected', 'true');
+		await expect(figure).toHaveText(EN.dashboard.myWeek.TRACKED_THIS_WEEK);
+		await expect(total).toHaveText(durationOf(2 * HOUR));
+		await expect(titles).toHaveText([fixture.names.task]);
+	} finally {
+		releaseLastWeek();
+	}
+
+	await expect(figure).toHaveText(EN.dashboard.myWeek.TRACKED_LAST_WEEK);
+	await expect(total).toHaveText(durationOf(5 * HOUR));
+	await expect(titles).toHaveText(['Last week entry']);
+
+	expect(served.weekReads().map((read) => read.params)).toContainEqual(
+		expect.objectContaining({
+			...lastWeekParams,
+			'employeeIds[0]': fixture.ids.employee
+		})
+	);
 });
 
 test('the period switch: the range each choice reads, what each one prints, and that goals belong to this week', async ({
@@ -1308,6 +1384,207 @@ test('a refused goals read: the goals block stays away and the rest of the week 
 	).toEqual([]);
 });
 
+test.describe('My Week while traveling', () => {
+	test.use({ timezoneId: 'America/New_York' });
+
+	async function openTravelWeek(page: Page, fixture: BootstrapFixture, instant: string) {
+		await signInAndVisit(page, fixture, '/');
+		await page.clock.setFixedTime(new Date(instant));
+		const group = page.getByRole('button', {
+			name: copy('sidebar.TOGGLE_GROUP', { name: copy('sidebar.MY_WORKS') }),
+			exact: true
+		});
+		await expect(group).toBeVisible();
+		if ((await group.getAttribute('aria-expanded')) === 'false') await group.click();
+		await page.getByRole('link', { name: EN.dashboard.myWeek.TITLE, exact: true }).click();
+	}
+
+	const dayTotal = (page: Page, label: string) =>
+		dayTableOf(page)
+			.getByRole('row')
+			.filter({ has: page.getByRole('rowheader', { name: label, exact: true }) })
+			.getByRole('cell');
+
+	test('My Week counts a stale running timer to its last heartbeat and a live timer to the read', async ({
+		page,
+		fixture,
+		shield
+	}) => {
+		const staleTitle = 'Review the schedule';
+		const liveTitle = 'Prepare the release';
+		const stale = {
+			...logOf(fixture, {
+				id: 'stale-timer',
+				date: new Date('2026-11-24T05:00:00Z'),
+				seconds: 20 * 60,
+				taskId: 'schedule-review',
+				taskTitle: staleTitle
+			}),
+			duration: 0,
+			isRunning: true
+		};
+		const live = {
+			...logOf(fixture, {
+				id: 'live-timer',
+				date: new Date('2026-11-25T04:45:00Z'),
+				seconds: 42 * 60,
+				taskId: 'release-prep',
+				taskTitle: liveTitle
+			}),
+			duration: 0,
+			isRunning: true
+		};
+		const served = await serveMyWeek(page, { logs: [stale, live], profileTimeZone: 'Asia/Tokyo (UTC +09:00)' });
+		const [read] = await Promise.all([
+			page.waitForResponse((response) => {
+				const url = new URL(response.url());
+				return (
+					response.request().method() === 'GET' &&
+					response.status() === 200 &&
+					url.origin === new URL(MOCK_ORIGIN).origin &&
+					url.pathname === LOGS_PATH &&
+					url.searchParams.get('employeeIds[0]') === fixture.ids.employee &&
+					url.searchParams.get('tenantId') === fixture.ids.tenantA &&
+					url.searchParams.get('organizationId') === fixture.ids.organizationA &&
+					url.searchParams.get('timeZone') === 'Asia/Tokyo' &&
+					url.searchParams.get('startDate') === '2026-11-21T15:00:00.000Z' &&
+					url.searchParams.get('endDate') === '2026-11-30T14:59:59.999Z' &&
+					url.searchParams.get('billableOnly') !== 'true'
+				);
+			}),
+			openTravelWeek(page, fixture, '2026-11-25T05:30:55Z')
+		]);
+		expect(await read.json()).toEqual([stale, live]);
+		await expect(weekFigureOf(page)).toHaveText(EN.dashboard.myWeek.TRACKED_THIS_WEEK);
+		await expect(dayTotal(page, 'Wednesday, Nov 25')).toHaveText(durationOf(45 * 60));
+		const currentReads = () =>
+			served.weekReads().filter((call) => call.params.startDate === '2026-11-21T15:00:00.000Z').length;
+		const initialReads = currentReads();
+		await tabOf(page, EN.common.LAST_WEEK).click();
+		await expect(page.getByText(EN.dashboard.myWeek.EMPTY_LAST_WEEK, { exact: true })).toBeVisible();
+		// Cross the minute boundary inside the live query's 30-second freshness window.
+		await page.clock.setFixedTime(new Date('2026-11-25T05:31:05Z'));
+		await tabOf(page, EN.common.THIS_WEEK).click();
+		await expect(weekFigureOf(page)).toHaveText(EN.dashboard.myWeek.TRACKED_THIS_WEEK);
+		await expect(summaryOf(page).locator('p > [aria-hidden="true"]')).toHaveText(durationOf(65 * 60));
+		await expect(dayTotal(page, 'Tuesday, Nov 24')).toHaveText(durationOf(20 * 60));
+		await expect(dayTotal(page, 'Wednesday, Nov 25')).toHaveText(durationOf(45 * 60));
+		for (const [title, minutes] of [
+			[staleTitle, 20],
+			[liveTitle, 45]
+		] as const) {
+			const row = recentOf(page)
+				.getByRole('listitem')
+				.filter({ has: page.getByRole('link', { name: title, exact: true }) });
+			await expect(row.getByText(durationOf(minutes * 60), { exact: true })).toBeVisible();
+		}
+		expect(currentReads()).toBe(initialReads);
+		expect(consoleFindings(shield)).toEqual([]);
+	});
+
+	test('switching weeks assigns Sunday and Monday entries to the Tokyo workweek', async ({
+		page,
+		fixture,
+		shield
+	}) => {
+		const sundayTitle = 'Review the schedule';
+		const mondayTitle = 'Plan the next release';
+		const lastWeekLog = logOf(fixture, {
+			id: 'sunday-review',
+			date: new Date('2026-11-22T12:00:00Z'),
+			seconds: 50 * 60,
+			taskId: 'sunday-review-task',
+			taskTitle: sundayTitle
+		});
+		const thisWeekLog = logOf(fixture, {
+			id: 'monday-planning',
+			date: new Date('2026-11-22T16:00:00Z'),
+			seconds: 18 * 60,
+			taskId: 'monday-planning-task',
+			taskTitle: mondayTitle
+		});
+		const served = await serveMyWeek(page, {
+			logs: [lastWeekLog, thisWeekLog],
+			profileTimeZone: 'Asia/Tokyo (UTC +09:00)'
+		});
+		await openTravelWeek(page, fixture, '2026-11-22T20:00:00Z');
+
+		const entry = (title: string) => recentOf(page).getByText(title, { exact: true });
+		const checkThisWeek = async () => {
+			await expect(weekFigureOf(page)).toHaveText(EN.dashboard.myWeek.TRACKED_THIS_WEEK);
+			await expect(summaryOf(page)).toContainText(`${EN.common.TODAY}${durationOf(18 * 60)}`);
+			await expect(dayTotal(page, 'Monday, Nov 23')).toHaveText(durationOf(18 * 60));
+			await expect(entry(mondayTitle)).toBeVisible();
+			await expect(entry(sundayTitle)).toBeHidden();
+		};
+		const checkLastWeek = async () => {
+			await expect(weekFigureOf(page)).toHaveText(EN.dashboard.myWeek.TRACKED_LAST_WEEK);
+			await expect(dayTotal(page, 'Sunday, Nov 22')).toHaveText(durationOf(50 * 60));
+			await expect(entry(sundayTitle)).toBeVisible();
+			await expect(entry(mondayTitle)).toBeHidden();
+		};
+
+		await checkThisWeek();
+		await tabOf(page, EN.common.LAST_WEEK).click();
+		await checkLastWeek();
+		await tabOf(page, EN.common.THIS_WEEK).click();
+		await checkThisWeek();
+
+		const reads = served.weekReads().map((read) => read.params);
+		for (const [startDate, endDate] of [
+			['2026-11-21T15:00:00.000Z', '2026-11-30T14:59:59.999Z'],
+			['2026-11-14T15:00:00.000Z', '2026-11-23T14:59:59.999Z']
+		]) {
+			expect(reads).toContainEqual(
+				expect.objectContaining({
+					timeZone: 'Asia/Tokyo',
+					'employeeIds[0]': fixture.ids.employee,
+					startDate,
+					endDate
+				})
+			);
+		}
+		expect(consoleFindings(shield)).toEqual([]);
+	});
+
+	test('returning to this week groups time on the Tokyo profile day', async ({ page, fixture, shield }) => {
+		const logs = [
+			logOf(fixture, { id: 'travel-before-midnight', date: new Date('2026-11-21T14:30:00Z'), seconds: 12 * 60 }),
+			logOf(fixture, { id: 'travel-after-midnight', date: new Date('2026-11-21T16:30:00Z'), seconds: 6 * 60 }),
+			logOf(fixture, { id: 'travel-sunday-morning', date: new Date('2026-11-22T01:39:00Z'), seconds: 44 * 60 })
+		];
+		const served = await serveMyWeek(page, { logs, profileTimeZone: 'Asia/Tokyo (UTC +09:00)' });
+		await openTravelWeek(page, fixture, '2026-11-22T03:00:00Z');
+		const checkCurrentWeek = async () => {
+			await expect(weekFigureOf(page)).toHaveText(EN.dashboard.myWeek.TRACKED_THIS_WEEK);
+			await expect(summaryOf(page)).toContainText(`${EN.common.TODAY}${durationOf(50 * 60)}`);
+			await expect(dayTotal(page, 'Saturday, Nov 21')).toHaveText(durationOf(12 * 60));
+			await expect(dayTotal(page, 'Sunday, Nov 22')).toHaveText(durationOf(50 * 60));
+		};
+		await checkCurrentWeek();
+		await tabOf(page, EN.common.LAST_WEEK).click();
+		await expect(page.getByText(EN.dashboard.myWeek.EMPTY_LAST_WEEK, { exact: true })).toBeVisible();
+		await tabOf(page, EN.common.THIS_WEEK).click();
+		await checkCurrentWeek();
+
+		const reads = served.weekReads().map((read) => read.params);
+		for (const [startDate, endDate] of [
+			['2026-11-14T15:00:00.000Z', '2026-11-23T14:59:59.999Z'],
+			['2026-11-07T15:00:00.000Z', '2026-11-16T14:59:59.999Z']
+		]) {
+			expect(reads).toContainEqual(
+				expect.objectContaining({
+					timeZone: 'Asia/Tokyo',
+					'employeeIds[0]': fixture.ids.employee,
+					startDate,
+					endDate
+				})
+			);
+		}
+		expect(consoleFindings(shield)).toEqual([]);
+	});
+});
+
 test('an entry that crosses midnight stays on the day it started on, in the zone the page counts its days in', async ({
 	page,
 	fixture,
@@ -1386,4 +1663,56 @@ test('a reload keeps no period: the page is back on this week and reads it again
 	).toBe(false);
 
 	expect(consoleFindings(shield), 'a reload logs nothing').toEqual([]);
+});
+
+test('switching weeks restores the eight newest entries and the full tracked total', async ({
+	page,
+	fixture,
+	shield
+}) => {
+	const lastWeek = localWeek(-1);
+	const hours = [12, 16, 8, 14, 11, 9, 15, 10, 13];
+	const lastWeekLogs = hours.map((hour) =>
+		logOf(fixture, {
+			id: `log-at-${hour}`,
+			taskId: `task-at-${hour}`,
+			taskTitle: `Entry at ${hour}`,
+			date: dayOf(lastWeek, 2, hour),
+			seconds: 20 * 60
+		})
+	);
+	const currentLog = logOf(fixture, {
+		id: 'current-week-log',
+		taskId: fixture.ids.task,
+		taskTitle: fixture.names.task,
+		date: dayOf(localWeek(0), 0, 9),
+		seconds: 30 * 60
+	});
+	const served = await serveMyWeek(page, { logs: [...lastWeekLogs, currentLog] });
+	await signInAndVisit(page, fixture, PAGE);
+
+	const recent = recentOf(page);
+	const titles = recent.getByRole('link');
+	const expectLastWeek = async () => {
+		await expect(weekFigureOf(page)).toHaveText(EN.dashboard.myWeek.TRACKED_LAST_WEEK);
+		await expect(titles).toHaveText([16, 15, 14, 13, 12, 11, 10, 9].map((hour) => `Entry at ${hour}`));
+		await expect(metaOf(recent)).toHaveText(copy('dashboard.myWeek.RECENT_LATEST', { shown: 8, total: 9 }));
+		// The tracked figure includes the oldest entry even though its task is outside the recent list.
+		await expect(summaryOf(page).locator('p > [aria-hidden="true"]')).toHaveText(durationOf(3 * HOUR));
+	};
+
+	await expect(titles).toHaveText([fixture.names.task]);
+	await tabOf(page, EN.common.LAST_WEEK).click();
+	await expectLastWeek();
+	expect(served.weekReads().map((read) => read.params)).toContainEqual(
+		expect.objectContaining({ ...widenedOf(lastWeek), 'employeeIds[0]': fixture.ids.employee })
+	);
+
+	await tabOf(page, EN.common.THIS_WEEK).click();
+	await expect(titles).toHaveText([fixture.names.task]);
+	await expect(metaOf(recent)).toHaveText(copy('dashboard.calendar.ENTRY_COUNT', { count: 1 }));
+
+	await tabOf(page, EN.common.LAST_WEEK).click();
+	await expectLastWeek();
+	expect(consoleFindings(shield)).toEqual([]);
 });

@@ -19,7 +19,7 @@ ARG NEXT_PUBLIC_BUILD_SHA
 FROM node:${NODE_VERSION}-slim AS base
 
 LABEL maintainer='ever@ever.co'
-LABEL org.opencontainers.image.source='https://github.com/ever-co/ever-teams'
+LABEL org.opencontainers.image.source='https://github.com/ever-co/teams'
 
 WORKDIR /app
 

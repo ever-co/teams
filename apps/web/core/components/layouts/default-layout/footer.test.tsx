@@ -80,10 +80,10 @@ describe('Footer build identity', () => {
 			)
 		).toBeTruthy();
 		expect(screen.getByRole('link', { name: 'b9316fa' }).getAttribute('href')).toBe(
-			'https://github.com/ever-co/ever-teams/commit/b9316faee8735d1ee3d8acedde19980fd7f75f9e'
+			'https://github.com/ever-co/teams/commit/b9316faee8735d1ee3d8acedde19980fd7f75f9e'
 		);
 		expect(screen.getByRole('link', { name: '63cb7a9' }).getAttribute('href')).toBe(
-			'https://github.com/ever-co/ever-gauzy/commit/63cb7a951107b2ab44d98617358c682bf9560eb8'
+			'https://github.com/ever-co/gauzy/commit/63cb7a951107b2ab44d98617358c682bf9560eb8'
 		);
 	});
 
