@@ -27,7 +27,7 @@ const defaultConfig = `export const config = {
 	production: false,
 	I18N_FILES_URL: '',
 	COMPANY_SITE_LINK: 'https://ever.team/',
-	COMPANY_GITHUB_LINK: 'https://github.com/ever-co/ever-teams',
+	COMPANY_GITHUB_LINK: 'https://github.com/ever-co/teams',
 	NAME: 'ever-teams-server-web',
 	DESCRIPTION: 'Ever Teams Server Web',
 	APP_ID: 'com.ever.teams.serverweb',

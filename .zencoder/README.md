@@ -298,9 +298,9 @@ When contributing to Zencoder configuration:
 
 For issues, improvements, or feedback on Zencoder configuration:
 
-- **Project Repository**: https://github.com/ever-co/ever-teams
+- **Project Repository**: https://github.com/ever-co/teams
 - **Documentation**: https://docs.ever.team
-- **Issue Tracker**: https://github.com/ever-co/ever-teams/issues
+- **Issue Tracker**: https://github.com/ever-co/teams/issues
 
 ---
 

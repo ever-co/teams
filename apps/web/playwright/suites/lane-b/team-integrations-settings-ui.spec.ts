@@ -23,7 +23,7 @@ import { MOCK_ORIGIN } from '../../test-servers';
  * - `core/lib/utils/settings-integrations.ts:329-335` builds `https://github.com/apps/<name>/installations/new?state=…`,
  *   the only hard-coded third-party host on this page;
  * - the Ever Platform section (covered by `suites/mock/ever-settings.spec.ts`, not here) renders a
- *   `https://github.com/ever-co/ever-teams/blob/develop/docs/ever-platform/anonymous-usage-statistics.md` link
+ *   `https://github.com/ever-co/teams/blob/develop/docs/ever-platform/anonymous-usage-statistics.md` link
  *   (`target="_blank"`), measured in `-probe-integrations-run1.log` as the only `a[target="_blank"]` of a plain load.
  *   It is never clicked here, and the guard aborts nothing.
  *

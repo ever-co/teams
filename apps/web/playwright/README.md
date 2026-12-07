@@ -238,7 +238,7 @@ and it is safe only because a lane owns its ports exclusively.
   `isActive: false`, `tenantId: null` and `isEmailVerified: false`, and `/auth/login` and `/auth/signin.email.password`
   both answer `401 {"message":"Unauthorized","statusCode":401}`. That is not the API being difficult:
   `app/api/auth/register/route.ts` keeps a self-registration inactive until the verification e-mail is opened (owner
-  decision 4, ever-co/ever-gauzy#11341), answers 201 `{verifyEmail: true}`, and lets the *sign-in after the
+  decision 4, ever-co/gauzy#11341), answers 201 `{verifyEmail: true}`, and lets the *sign-in after the
   confirmation* build the workspace (`finish-signup.ts`). Asking the API to verify it does not work either — a
   register body carrying `user.isEmailVerified: true` came back `false`, which is the answer wanted. So
   `scripts/provision-demo-tenant.mjs` now stops there and says what remains (open the link sent to a mailbox;

@@ -574,8 +574,8 @@ docs(readme): update installation steps
 ### Project Documentation
 
 - **Live Docs**: https://docs.ever.team/docs/introduction
-- **Docs Repository**: https://github.com/ever-co/ever-teams-docs/tree/develop/website/docs
-- **GitHub Repository**: https://github.com/ever-co/ever-teams
+- **Docs Repository**: https://github.com/ever-co/teams-docs/tree/develop/website/docs
+- **GitHub Repository**: https://github.com/ever-co/teams
 
 ### Related Configuration Files
 
