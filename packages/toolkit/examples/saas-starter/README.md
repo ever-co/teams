@@ -29,7 +29,7 @@ This was built using the starter template [SaaS Starter](https://github.com/next
 ## Getting Started
 
 ```bash
-git clone https://github.com/ever-co/ever-teams/tree/develop/packages/toolkit/examples/saas-starter
+git clone https://github.com/ever-co/teams/tree/develop/packages/toolkit/examples/saas-starter
 cd saas-starter
 yarn install
 ```

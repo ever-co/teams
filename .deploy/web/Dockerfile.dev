@@ -41,7 +41,7 @@ ARG NODE_VERSION=26.12.1
 FROM node:${NODE_VERSION}-alpine AS development
 
 LABEL maintainer='ever@ever.co'
-LABEL org.opencontainers.image.source='https://github.com/ever-co/ever-teams'
+LABEL org.opencontainers.image.source='https://github.com/ever-co/teams'
 LABEL description='Ever Teams Web - Development Environment with Hot Reload'
 
 # ==============================================================================

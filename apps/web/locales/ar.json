@@ -466,7 +466,8 @@
 			"ERROR_MESSAGE": "تحقّق من اتصالك ثم أعد المحاولة."
 		},
 		"export": {
-			"FAILED": "تعذّر إنشاء الملف. أعد المحاولة."
+			"FAILED": "تعذّر إنشاء الملف. أعد المحاولة.",
+			"DONE": "تم تصدير الملف"
 		},
 		"timesheets": {
 			"TITLE": "الجداول الزمنية",
@@ -2443,6 +2444,7 @@
 			"ENTER_EMAIL": "أدخل البريد الإلكتروني",
 			"WORKSPACES_NOT_FOUND": "لم يتم العثور على مساحات عمل",
 			"INVALID_CODE_TRY_AGAIN": "رمز غير صالح. الرجاء المحاولة مرة أخرى.",
+			"SIGN_IN_CODE_TOO_SHORT": "يجب أن يتكون رمز تسجيل الدخول من {length} أحرف",
 			"EXISTING_ACCOUNT_SIGN_IN_FIRST": "هذا البريد الإلكتروني لديه حساب بالفعل. سجّل الدخول إليه، ثم اقبل الدعوة من صفحتك الرئيسية.",
 			"EMPTY_WORKSPACE_WARNING_TITLE": "مساحة العمل هذه لا تحتوي على فرق",
 			"EMPTY_WORKSPACE_WARNING_MESSAGE": "ستتم مطالبتك بإنشاء فريق بعد تسجيل الدخول.",
@@ -2880,6 +2882,13 @@
 			"SEARCH_TASKS": "البحث في المهام",
 			"TYPE_AND_NUMBER": "النوع + الرقم",
 			"NO_ISSUE_TYPE": "لا يوجد نوع قضية",
+			"DUE_OVERDUE": "متأخرة",
+			"DUE_EARLIER": "أقدم",
+			"DUE_TODAY": "اليوم",
+			"DUE_TOMORROW": "غدًا",
+			"DUE_WITHIN_WEEK": "خلال أسبوع",
+			"DUE_LATER": "لاحقًا",
+			"NO_DUE_DATE": "بدون تاريخ استحقاق",
 			"NO_USER_ASSIGNED": "لم يتم تعيين مستخدم",
 			"ACTIVE_EMPTY_TITLE": "لا شيء قيد التنفيذ",
 			"ACTIVE_EMPTY_MESSAGE": "كل مهام الفريق منتهية. تبقى في قسم المنتهية.",
@@ -3077,6 +3086,8 @@
 		},
 		"START_TIMER": "يرجى تحديد أو إنشاء مهمة جديدة لبدء تتبع الوقت أو وضع خطة",
 		"ALREADY_TRACKING_MESSAGE": "أنت تتبع الوقت بالفعل في علامة تبويب أو جهاز آخر.",
+		"RUN_OF_ANOTHER_TEAM": "يعمل في {team}",
+		"RUN_OF_ANOTHER_TEAM_UNNAMED": "يعمل في فريق آخر من فرقك",
 		"TRACKING_DISABLED_MESSAGE": "تتبع الوقت معطّل لك. يمكن لمسؤول المؤسسة تفعيله.",
 		"NOT_IN_TEAM_MESSAGE": "لا يمكنك تتبع الوقت هنا. لست عضوًا في هذا الفريق.",
 		"DAILY_PLAN_REQUIRED_MESSAGE": "يطلب فريقك خطة لليوم قبل تتبّع الوقت. خطّط ليومك ثم ابدأ من جديد.",
@@ -8531,6 +8542,30 @@
 		"SAVE_FAILED": "تعذّر حفظ منطقتك الزمنية.",
 		"SAVE_FAILED_DESCRIPTION": "لم يتغير ملفك الشخصي. تحقق من اتصالك وحاول مرة أخرى.",
 		"TRY_AGAIN": "حاول مرة أخرى"
+	},
+	"licence": {
+		"SECTION": "الترخيص",
+		"OPTIONAL": "الترخيص اختياري. تعمل جميع الميزات بدونه، لأي عدد من الأعضاء.",
+		"CONNECTION_LABEL": "الاتصال بـ Ever Platform",
+		"CONNECTED": "متصل",
+		"NOT_CONNECTED": "غير متصل",
+		"PLAN_LABEL": "الخطة الحالية",
+		"FREE": "مجاني بموجب رخصة AGPL",
+		"PLAN_EXPIRED": "{plan} (منتهية)",
+		"MEMBERS_LABEL": "الأعضاء",
+		"MEMBERS": "{members, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
+		"MEMBERS_COVERED": "{members, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}، والترخيص يغطي {covered, number}",
+		"MEMBERS_COUNTED": "الأشخاص النشطون: {employees, number} · الوكلاء النشطون: {agents, number}",
+		"ADD_MEMBERS": "إضافة أعضاء",
+		"SEE_LICENCES": "عرض التراخيص",
+		"ADDRESS_HINT": "افتح العنوان في علامة تبويب جديدة، أو انسخه",
+		"OPEN": "فتح",
+		"OPENS_IN_NEW_TAB": "يُفتح في علامة تبويب جديدة",
+		"COPY_ADDRESS": "نسخ العنوان",
+		"ADDRESS_COPIED": "تم نسخ العنوان",
+		"ADDRESS_NOT_COPIED": "تعذر نسخ العنوان. حدده وانسخه يدويًا.",
+		"NOTICE_OVER": "لديك {members, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}. ترخيصك يغطي {covered, number}. أضف {extra, plural, zero {لا أعضاء} one {عضوًا واحدًا} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}}: {price} لكل عضو شهريًا.",
+		"NOTICE_NO_LICENCE": "لديك {members, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}. مجاني بموجب رخصة AGPL. هل تستخدمه في عملك؟ يغطي الترخيص {covered, plural, zero {لا أعضاء} one {عضوًا واحدًا} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}}، ثم {price} شهريًا لكل عضو إضافي."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "للقراءة فقط",

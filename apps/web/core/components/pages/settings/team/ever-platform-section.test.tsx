@@ -138,7 +138,7 @@ describe('EverPlatformSection', () => {
 		expect(container.querySelector('pre')).toBeNull();
 		// The docs link points at the public documentation, never at an Ever Platform host.
 		const link = screen.getByText('pages.settingsTeam.everPlatform.STATS_DOCS_LINK').closest('a');
-		expect(link?.getAttribute('href')).toMatch(/^https:\/\/github\.com\/ever-co\/ever-teams\//);
+		expect(link?.getAttribute('href')).toMatch(/^https:\/\/github\.com\/ever-co\/teams\//);
 	});
 
 	it('renders no statistics card when this web app runs without its statistics module', () => {

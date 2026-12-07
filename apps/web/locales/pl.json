@@ -531,7 +531,8 @@
 			"ERROR_MESSAGE": "Sprawdź połączenie i spróbuj ponownie."
 		},
 		"export": {
-			"FAILED": "Nie udało się utworzyć pliku. Spróbuj ponownie."
+			"FAILED": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
+			"DONE": "Plik wyeksportowany"
 		},
 		"timesheets": {
 			"TITLE": "Karty czasu pracy",
@@ -2443,6 +2444,7 @@
 			"ENTER_EMAIL": "Wprowadź E-mail",
 			"WORKSPACES_NOT_FOUND": "Nie znaleziono Przestrzeni Roboczych",
 			"INVALID_CODE_TRY_AGAIN": "Nieprawidłowy Kod. Proszę spróbować ponownie.",
+			"SIGN_IN_CODE_TOO_SHORT": "Kod logowania musi zawierać {length} znaków",
 			"EXISTING_ACCOUNT_SIGN_IN_FIRST": "Ten adres e-mail ma już konto. Zaloguj się na nie, a następnie zaakceptuj zaproszenie na swojej stronie głównej.",
 			"EMPTY_WORKSPACE_WARNING_TITLE": "Ta przestrzeń robocza nie ma zespołów",
 			"EMPTY_WORKSPACE_WARNING_MESSAGE": "Zostaniesz poproszony o utworzenie zespołu po zalogowaniu.",
@@ -2880,6 +2882,13 @@
 			"SEARCH_TASKS": "Szukaj zadań",
 			"TYPE_AND_NUMBER": "Typ + Numer",
 			"NO_ISSUE_TYPE": "Brak typu problemu",
+			"DUE_OVERDUE": "Po terminie",
+			"DUE_EARLIER": "Wcześniej",
+			"DUE_TODAY": "Dzisiaj",
+			"DUE_TOMORROW": "Jutro",
+			"DUE_WITHIN_WEEK": "W ciągu tygodnia",
+			"DUE_LATER": "Później",
+			"NO_DUE_DATE": "Brak terminu",
 			"NO_USER_ASSIGNED": "Brak przypisanego użytkownika",
 			"ACTIVE_EMPTY_TITLE": "Nic w toku",
 			"ACTIVE_EMPTY_MESSAGE": "Wszystkie zadania zespołu są zakończone. Zostają w zakładce Zakończone.",
@@ -3077,6 +3086,8 @@
 		},
 		"START_TIMER": "Proszę wybrać lub utworzyć nowe zadanie, aby rozpocząć śledzenie czasu lub utwórz plan",
 		"ALREADY_TRACKING_MESSAGE": "Już śledzisz czas w innej karcie lub urządzeniu.",
+		"RUN_OF_ANOTHER_TEAM": "Trwa w zespole {team}",
+		"RUN_OF_ANOTHER_TEAM_UNNAMED": "Trwa w innym z twoich zespołów",
 		"TRACKING_DISABLED_MESSAGE": "Śledzenie czasu jest dla Ciebie wyłączone. Administrator organizacji może je włączyć.",
 		"NOT_IN_TEAM_MESSAGE": "Nie możesz tu śledzić czasu. Nie jesteś członkiem tego zespołu.",
 		"DAILY_PLAN_REQUIRED_MESSAGE": "Twój zespół wymaga planu dnia przed śledzeniem czasu. Zaplanuj dzień, a potem uruchom ponownie.",
@@ -8531,6 +8542,30 @@
 		"SAVE_FAILED": "Nie udało się zapisać twojej strefy czasowej.",
 		"SAVE_FAILED_DESCRIPTION": "Twój profil się nie zmienił. Sprawdź połączenie i spróbuj ponownie.",
 		"TRY_AGAIN": "Spróbuj ponownie"
+	},
+	"licence": {
+		"SECTION": "Licencja",
+		"OPTIONAL": "Licencja jest opcjonalna. Wszystkie funkcje działają bez niej, dla dowolnej liczby osób.",
+		"CONNECTION_LABEL": "Połączenie z Ever Platform",
+		"CONNECTED": "Połączono",
+		"NOT_CONNECTED": "Nie połączono",
+		"PLAN_LABEL": "Obecny plan",
+		"FREE": "Bezpłatnie na licencji AGPL",
+		"PLAN_EXPIRED": "{plan} (wygasł)",
+		"MEMBERS_LABEL": "Członkowie",
+		"MEMBERS": "{members, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}",
+		"MEMBERS_COVERED": "{members, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}, licencja obejmuje {covered, number}",
+		"MEMBERS_COUNTED": "Aktywne osoby: {employees, number} · Aktywni agenci: {agents, number}",
+		"ADD_MEMBERS": "Dodaj osoby",
+		"SEE_LICENCES": "Zobacz licencje",
+		"ADDRESS_HINT": "Otwórz adres w nowej karcie lub go skopiuj",
+		"OPEN": "Otwórz",
+		"OPENS_IN_NEW_TAB": "Otwiera się w nowej karcie",
+		"COPY_ADDRESS": "Kopiuj adres",
+		"ADDRESS_COPIED": "Skopiowano adres",
+		"ADDRESS_NOT_COPIED": "Nie udało się skopiować adresu. Zaznacz go i skopiuj ręcznie.",
+		"NOTICE_OVER": "Masz {members, plural, one {# osobę} few {# osoby} many {# osób} other {# osoby}}. Twoja licencja obejmuje {covered, number}. Dodaj {extra, plural, one {# osobę} few {# osoby} many {# osób} other {# osoby}}: {price} za osobę miesięcznie.",
+		"NOTICE_NO_LICENCE": "Masz {members, plural, one {# osobę} few {# osoby} many {# osób} other {# osoby}}. Bezpłatnie na licencji AGPL. Używasz w firmie? Licencja obejmuje {covered, plural, one {# osobę} few {# osoby} many {# osób} other {# osoby}}, a każda kolejna osoba kosztuje {price} miesięcznie."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Tylko do odczytu",

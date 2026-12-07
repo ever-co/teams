@@ -531,7 +531,8 @@
 			"ERROR_MESSAGE": "Controlla la connessione e riprova."
 		},
 		"export": {
-			"FAILED": "Impossibile creare il file. Riprova."
+			"FAILED": "Impossibile creare il file. Riprova.",
+			"DONE": "File esportato"
 		},
 		"timesheets": {
 			"TITLE": "Fogli ore",
@@ -2443,6 +2444,7 @@
 			"ENTER_EMAIL": "Inserisci l'Email",
 			"WORKSPACES_NOT_FOUND": "Spazi di Lavoro Non Trovati",
 			"INVALID_CODE_TRY_AGAIN": "Codice non valido. Riprova.",
+			"SIGN_IN_CODE_TOO_SHORT": "Il codice di accesso deve contenere {length} caratteri",
 			"EXISTING_ACCOUNT_SIGN_IN_FIRST": "Questa email ha già un account. Accedi a quell'account, poi accetta l'invito dalla tua home.",
 			"EMPTY_WORKSPACE_WARNING_TITLE": "Questo spazio di lavoro non ha team",
 			"EMPTY_WORKSPACE_WARNING_MESSAGE": "Ti verrà chiesto di creare un team dopo l'accesso.",
@@ -2880,6 +2882,13 @@
 			"SEARCH_TASKS": "Cerca attività",
 			"TYPE_AND_NUMBER": "Tipo + Numero",
 			"NO_ISSUE_TYPE": "Nessun tipo di problema",
+			"DUE_OVERDUE": "In ritardo",
+			"DUE_EARLIER": "Precedenti",
+			"DUE_TODAY": "Oggi",
+			"DUE_TOMORROW": "Domani",
+			"DUE_WITHIN_WEEK": "Entro una settimana",
+			"DUE_LATER": "Più avanti",
+			"NO_DUE_DATE": "Nessuna scadenza",
 			"NO_USER_ASSIGNED": "Nessun utente assegnato",
 			"ACTIVE_EMPTY_TITLE": "Niente in corso",
 			"ACTIVE_EMPTY_MESSAGE": "Tutte le attività del team sono finite. Restano in Completate.",
@@ -3077,6 +3086,8 @@
 		},
 		"START_TIMER": "Per favore, seleziona o crea un nuovo compito per iniziare a tracciare il tempo o creare un piano",
 		"ALREADY_TRACKING_MESSAGE": "Stai già tracciando il tempo in un'altra scheda o dispositivo.",
+		"RUN_OF_ANOTHER_TEAM": "In corso in {team}",
+		"RUN_OF_ANOTHER_TEAM_UNNAMED": "In corso in un altro dei tuoi team",
 		"TRACKING_DISABLED_MESSAGE": "Il monitoraggio del tempo è disattivato per te. Un amministratore dell'organizzazione può attivarlo.",
 		"NOT_IN_TEAM_MESSAGE": "Qui non puoi tracciare il tempo. Non sei un membro di questo team.",
 		"DAILY_PLAN_REQUIRED_MESSAGE": "Il tuo team richiede un piano del giorno prima di tracciare il tempo. Pianifica la giornata, poi riavvia.",
@@ -8531,6 +8542,30 @@
 		"SAVE_FAILED": "Non è stato possibile salvare il tuo fuso orario.",
 		"SAVE_FAILED_DESCRIPTION": "Il tuo profilo non è cambiato. Controlla la connessione e riprova.",
 		"TRY_AGAIN": "Riprova"
+	},
+	"licence": {
+		"SECTION": "Licenza",
+		"OPTIONAL": "La licenza è facoltativa. Tutte le funzioni sono disponibili anche senza, per qualsiasi numero di membri.",
+		"CONNECTION_LABEL": "Connessione a Ever Platform",
+		"CONNECTED": "Connesso",
+		"NOT_CONNECTED": "Non connesso",
+		"PLAN_LABEL": "Piano attuale",
+		"FREE": "Gratuito con licenza AGPL",
+		"PLAN_EXPIRED": "{plan} (scaduto)",
+		"MEMBERS_LABEL": "Membri",
+		"MEMBERS": "{members, plural, one {# membro} other {# membri}}",
+		"MEMBERS_COVERED": "{members, plural, one {# membro} other {# membri}}, la licenza ne copre {covered, number}",
+		"MEMBERS_COUNTED": "Persone attive: {employees, number} · Agenti attivi: {agents, number}",
+		"ADD_MEMBERS": "Aggiungi membri",
+		"SEE_LICENCES": "Vedi le licenze",
+		"ADDRESS_HINT": "Apri l'indirizzo in una nuova scheda o copialo",
+		"OPEN": "Apri",
+		"OPENS_IN_NEW_TAB": "Si apre in una nuova scheda",
+		"COPY_ADDRESS": "Copia indirizzo",
+		"ADDRESS_COPIED": "Indirizzo copiato",
+		"ADDRESS_NOT_COPIED": "Non è stato possibile copiare l'indirizzo. Selezionalo e copialo a mano.",
+		"NOTICE_OVER": "Hai {members, plural, one {# membro} other {# membri}}. La tua licenza ne copre {covered, number}. Aggiungi {extra, plural, one {# membro} other {# membri}}: {price} per membro al mese.",
+		"NOTICE_NO_LICENCE": "Hai {members, plural, one {# membro} other {# membri}}. Gratuito con licenza AGPL. Lo usi per la tua azienda? Una licenza copre {covered, plural, one {# membro} other {# membri}}, poi {price} al mese per ogni membro in più."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Sola lettura",

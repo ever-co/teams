@@ -191,7 +191,7 @@ import { APP_ORIGIN, MOCK_ORIGIN } from '../../test-servers';
  * members, so `showsNoMembers` is not reachable through this mock; the `UPDATING` bar and both page skeletons
  * (`isLoading` / `isUpdating`, which need a read slow enough to watch, `delays` not armed here); the PDF's bytes (only
  * its file name is checked); `ActualExpectedTable` and `ActualExpectedFigures` (finding 5 — nothing imports them, so
- * there is nothing for a browser to reach); `useChartSlider`'s hover path (only the keyboard path is measured, test 8);
+ * there is nothing for a browser to reach);
  * the workspace date-format variants `report-workspace-locale.test.ts` pins (the fixture organization carries no
  * workspace format, `mock-gauzy-server.mjs:86-96`, so the browser's own `Intl` is what prints here); and what other
  * specs already pin for this page.
@@ -1408,6 +1408,54 @@ test.describe('lane-c · Reports › Actual & expected hours: figures, grouping,
 
 	// --------------------------------- 8. the variance chart: its name, its rows, its keyboard
 
+	test('pointing to different report days', async ({ page, fixture }) => {
+		const calls = await serveWeeklyReport(page, {
+			rows: [
+				{
+					employeeId: fixture.ids.employee,
+					fullName: 'Served Manager',
+					dates: { [dayKey(-1)]: 9 * HOUR, [dayKey(-2)]: 3 * HOUR }
+				}
+			]
+		});
+		await serveDailyPlans(page, [
+			{ date: dayKey(-1), employeeId: fixture.ids.employee, workTimePlanned: 8, status: 'ready' },
+			{ date: dayKey(-2), employeeId: fixture.ids.employee, workTimePlanned: 8, status: 'ready' }
+		]);
+		await signInAndVisit(page, fixture, PAGE_PATH);
+		await expect.poll(() => calls.length).toBeGreaterThanOrEqual(1);
+		await periodTrigger(page).click();
+		await presetList(page).getByRole('button', { name: C.FILTER_LAST_7_DAYS }).click();
+
+		const chart = chartSlider(page);
+		const rect = chart.locator('rect[fill="transparent"]');
+		const tooltip = chart.locator('div.pointer-events-none.absolute.z-10');
+		const tooltipRow = (label: string) => tooltip.getByText(label, { exact: true }).locator('..');
+		await expect(rect).toBeVisible();
+		await expect(chart).toHaveAttribute('aria-valuemax', '6');
+		const bounds = await rect.boundingBox();
+		if (!bounds) throw new Error('The daily chart has no plot area');
+		const { width, height } = bounds;
+
+		await rect.hover({ position: { x: (width * 5.5) / 7, y: height / 2 } });
+		await expect(tooltip).toBeVisible();
+		await expect(chart).toHaveAttribute('aria-valuenow', '5');
+		await expect(tooltip).toContainText(chartDayLabelOf(-1));
+		await expect(tooltipRow(A.TRACKED)).toContainText(durationShort(9 * HOUR));
+		await expect(tooltipRow(A.PLANNED)).toContainText(hoursLabel(8 * HOUR));
+		await expect(tooltipRow(A.OVER_PLAN)).toContainText(differenceOver(hoursLabel(HOUR)));
+
+		await rect.hover({ position: { x: (width * 4.5) / 7, y: height / 2 } });
+		await expect(chart).toHaveAttribute('aria-valuenow', '4');
+		await expect(tooltip).toContainText(chartDayLabelOf(-2));
+		await expect(tooltipRow(A.TRACKED)).toContainText(durationShort(3 * HOUR));
+		await expect(tooltipRow(A.PLANNED)).toContainText(hoursLabel(8 * HOUR));
+		await expect(tooltipRow(A.UNDER_PLAN)).toContainText(differenceUnder(hoursLabel(5 * HOUR)));
+
+		await periodTrigger(page).hover();
+		await expect(tooltip).toBeHidden();
+	});
+
 	test('8 · the chart is a slider with a table behind it', async ({ page, fixture, shield }) => {
 		const calls = await serveWeeklyReport(page, {
 			rows: [
@@ -1513,17 +1561,6 @@ test.describe('lane-c · Reports › Actual & expected hours: figures, grouping,
 			await popover(page).getByRole('gridcell').count(),
 			'the calendar shows its own month plus the outside days'
 		).toBeGreaterThan(30);
-		const monthText = flat((await popover(page).locator('[aria-label="Month"]').textContent()) ?? '');
-		const yearText = flat((await popover(page).locator('[aria-label="Year"]').textContent()) ?? '');
-		const monthIndex = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].find(
-			(index) =>
-				new Intl.DateTimeFormat('en', { month: 'long' }).format(new Date(Number(yearText), index, 12)) ===
-				monthText
-		);
-		if (monthIndex === undefined) {
-			throw new Error(`the calendar's month label ${monthText} is not a month name`);
-		}
-		report('calendar-month', { monthText, yearText, weekFrom: dayKey(week[0]) });
 
 		const before = calls.length;
 		await periodGroup(page).getByRole('button', { name: PERIOD.PREVIOUS, exact: true }).click();
@@ -1549,8 +1586,15 @@ test.describe('lane-c · Reports › Actual & expected hours: figures, grouping,
 
 		// the calendar opens on the month the period starts in: pick its 10th and its 14th
 		await periodTrigger(page).click();
-		const firstDay = new Date(Number(yearText), monthIndex, 10, 12);
-		const lastDay = new Date(Number(yearText), monthIndex, 14, 12);
+		const periodStart = localDay(week[0] - 7);
+		const year = periodStart.getFullYear();
+		const monthIndex = periodStart.getMonth();
+		const monthText = new Intl.DateTimeFormat('en', { month: 'long' }).format(periodStart);
+		await expect(popover(page).locator('[aria-label="Month"]')).toHaveText(monthText);
+		await expect(popover(page).locator('[aria-label="Year"]')).toHaveText(String(year));
+		report('calendar-month', { monthText, year, weekFrom: previousBounds.fromKey });
+		const firstDay = new Date(year, monthIndex, 10, 12);
+		const lastDay = new Date(year, monthIndex, 14, 12);
 		const readsBeforeRange = calls.length;
 		await popover(page).getByRole('gridcell', { name: '10', exact: true }).click();
 		// a quiet window, not a settle: this is the one place the test must prove that nothing happened, so no
@@ -1583,8 +1627,8 @@ test.describe('lane-c · Reports › Actual & expected hours: figures, grouping,
 			.getByRole('button', { name: PERIOD.PREVIOUS, exact: true })
 			.click();
 		const shiftedBounds = {
-			fromKey: dayKeyOf(new Date(Number(yearText), monthIndex, 10 - length, 12)),
-			toKey: dayKeyOf(new Date(Number(yearText), monthIndex, 14 - length, 12)),
+			fromKey: dayKeyOf(new Date(year, monthIndex, 10 - length, 12)),
+			toKey: dayKeyOf(new Date(year, monthIndex, 14 - length, 12)),
 			fromClock: '00:00:00',
 			toClock: '23:59:59'
 		};
@@ -1595,8 +1639,9 @@ test.describe('lane-c · Reports › Actual & expected hours: figures, grouping,
 
 		await periodTrigger(page).click();
 		await presetList(page).getByRole('button', { name: C.LAST_MONTH }).click();
-		const monthFrom = new Date(Number(yearText), monthIndex - 1, 1, 12);
-		const monthTo = new Date(Number(yearText), monthIndex, 0, 12);
+		const today = localDay(0);
+		const monthFrom = new Date(today.getFullYear(), today.getMonth() - 1, 1, 12);
+		const monthTo = new Date(today.getFullYear(), today.getMonth(), 0, 12);
 		const monthBounds = {
 			fromKey: dayKeyOf(monthFrom),
 			toKey: dayKeyOf(monthTo),
@@ -1874,6 +1919,59 @@ test.describe('lane-c · Reports › Actual & expected hours: figures, grouping,
 		expect(consoleFindings(shield), 'the export test logged a console error').toEqual([]);
 	});
 
+	test('filtering by member exports only that member’s planned and tracked hours', async ({ page, fixture }) => {
+		const manager = fixture.ids.employee;
+		const teammate = fixture.ids.teammateEmployee;
+		const date = dayKey(begunDayOffset());
+		const calls = await serveWeeklyReport(page, {
+			honourIds: true,
+			rows: [
+				{ employeeId: manager, fullName: 'Served Manager', dates: { [date]: 9 * HOUR } },
+				{ employeeId: teammate, fullName: 'Served Teammate', dates: { [date]: 5 * HOUR } }
+			]
+		});
+		await serveDailyPlans(page, [
+			{ date, employeeId: manager, workTimePlanned: 8, status: 'ready' },
+			{ date, employeeId: teammate, workTimePlanned: 4, status: 'ready' }
+		]);
+		await signInAndVisit(page, fixture, PAGE_PATH);
+		const managerRow = bulletRows(page).filter({ hasText: fixture.names.user });
+		const teammateRow = bulletRows(page).filter({ hasText: fixture.names.teammate });
+		await expect(managerRow).toContainText('9h 0m / 8h');
+		await expect(teammateRow).toContainText('5h 0m / 4h');
+
+		await filterButton(page).click();
+		await page.getByRole('menuitem', { name: C.MEMBERS, exact: true }).click();
+		await page.getByRole('menuitemcheckbox').filter({ hasText: fixture.names.teammate }).click();
+		await page.keyboard.press('Escape');
+		await page.keyboard.press('Escape');
+		await settled(() => employeeIdsOf(lastOf(calls)), [teammate]);
+		await expect(managerRow).toHaveCount(0);
+		await expect(bulletRows(page).filter({ hasText: memberCount(1) })).toContainText('5h 0m / 4h');
+		await expect(teammateRow).toBeVisible();
+
+		await exportButton(page).click();
+		const csvEvent = page.waitForEvent('download');
+		await page.getByRole('menuitem', { name: EXPORT.CSV, exact: true }).click();
+		const csv = await csvEvent;
+		const csvPath = await csv.path();
+		if (!csvPath) throw new Error('The filtered report download has no local path');
+		const dataRows = readFileSync(csvPath, 'utf8').split('\r\n').slice(1);
+		expect(dataRows).toEqual([
+			[
+				fixture.names.teammate,
+				date,
+				A.SOURCE_PLANNED,
+				clockHours(4 * HOUR),
+				C.NO,
+				'',
+				clockHours(5 * HOUR),
+				signedClockHours(HOUR),
+				percent(5 * HOUR, 4 * HOUR)
+			].join(',')
+		]);
+	});
+
 	// --------------------------------- 12. a refused read: the notice and its retry
 
 	test('12 · the weekly read answers 500: the notice, what disappears, and the retry', async ({
@@ -2073,5 +2171,86 @@ test.describe('lane-c · Reports › Actual & expected hours: figures, grouping,
 		expect(aheadRows.map((row) => row[3])).toEqual([MISSING_FIGURE, MISSING_FIGURE]);
 		expect(aheadRows.map((row) => row[4])).toEqual([MISSING_FIGURE, MISSING_FIGURE]);
 		expect(consoleFindings(shield), 'the days-ahead page logged a console error').toEqual([]);
+	});
+
+	test('a folded day in last month’s report exports its member hours before it is opened', async ({
+		page,
+		fixture
+	}) => {
+		const today = localDay(0);
+		const priorMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0, 12);
+		const firstOffset = 1 - priorMonthEnd.getDate() - today.getDate();
+		const offsets = Array.from({ length: 8 }, (_, index) => firstOffset + index);
+		const managerDays = offsets.slice(0, 7).map((offset) => dayKey(offset));
+		const lastOffset = firstOffset + 7;
+		const lastDay = dayKey(lastOffset);
+
+		const calls = await serveWeeklyReport(page, {
+			rows: [
+				{
+					employeeId: fixture.ids.employee,
+					fullName: 'Served Manager',
+					dates: Object.fromEntries(managerDays.map((date) => [date, 3 * HOUR]))
+				},
+				{
+					employeeId: fixture.ids.teammateEmployee,
+					fullName: 'Served Teammate',
+					dates: { [lastDay]: 5 * HOUR }
+				}
+			]
+		});
+		await serveDailyPlans(page, [
+			...managerDays.map((date) => ({
+				date,
+				employeeId: fixture.ids.employee,
+				workTimePlanned: 3,
+				status: 'ready'
+			})),
+			{ date: lastDay, employeeId: fixture.ids.teammateEmployee, workTimePlanned: 4, status: 'ready' }
+		]);
+		await signInAndVisit(page, fixture, PAGE_PATH);
+		await periodTrigger(page).click();
+		await presetList(page).getByRole('button', { name: C.LAST_MONTH }).click();
+		await settled(() => localBoundsOf(lastOf(calls)), {
+			fromKey: dayKey(firstOffset),
+			toKey: dayKeyOf(priorMonthEnd),
+			fromClock: '00:00:00',
+			toClock: '23:59:59'
+		});
+		await groupingTab(page, A.GROUPING_DAY).click();
+		const expectedToggles = offsets.map((offset) => `${offset !== lastOffset} :: ${groupDayLabelOf(offset)}`);
+		await settled(async () => (await togglesOf(page)).slice(0, 8), expectedToggles);
+		const teammateRow = bulletRows(page).filter({ hasText: fixture.names.teammate });
+		await expect(teammateRow).toHaveCount(0);
+
+		await exportButton(page).click();
+		const download = page.waitForEvent('download');
+		await page.getByRole('menuitem', { name: EXPORT.CSV, exact: true }).click();
+		const csvPath = await (await download).path();
+		if (!csvPath) throw new Error('The report download has no local path');
+		const csvRow = (member: string, date: string, planned: number, tracked: number) =>
+			[
+				member,
+				date,
+				A.SOURCE_PLANNED,
+				clockHours(planned),
+				C.NO,
+				'',
+				clockHours(tracked),
+				signedClockHours(tracked - planned),
+				percent(tracked, planned)
+			].join(',');
+		const rows = readFileSync(csvPath, 'utf8').trimEnd().split(/\r?\n/).slice(1);
+		expect(rows).toEqual([
+			...managerDays.map((date) => csvRow(fixture.names.user, date, 3 * HOUR, 3 * HOUR)),
+			csvRow(fixture.names.teammate, lastDay, 4 * HOUR, 5 * HOUR)
+		]);
+
+		const lastDayToggle = groupToggles(page).filter({ hasText: groupDayLabelOf(lastOffset) });
+		await expect(lastDayToggle).toHaveAttribute('aria-expanded', 'false');
+		await lastDayToggle.click();
+		await expect(lastDayToggle).toHaveAttribute('aria-expanded', 'true');
+		await expect(teammateRow).toHaveCount(1);
+		await expect(teammateRow).toContainText('5h 0m / 4h');
 	});
 });

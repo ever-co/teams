@@ -441,11 +441,10 @@ type ServedProjectRates = {
 	members: Array<{ employeeId: string; billRateValue: number | null }>;
 };
 
-/** One billable time log. `dayIndex` counts days from the start of the **first** billable-time read this stub saw
- *  (`anchor` + `logStartMs` above, at 09:00 of that day), so the served days follow the period the screen really
- *  opened on instead of a date pinned here — and a day that is outside a read's own `startDate`/`endDate` is not
- *  answered by that read (test 14 shows the case: the first read there is the wider one, so its day 0 is the day
- *  before the period). A log is left out of a `notInvoiced` read when `invoiceItemId` names a live invoice's line
+/** One billable time log. For invoice terms marked with `@logDay`, `dayIndex` counts from the beginning of the
+ *  previous calendar month in the browser's zone. Other scenarios use the first billable-time read as their origin.
+ *  Test 14 opens a saved invoice with its own period and a wider initial read. Each read filters the resulting logs
+ *  by its own bounds. A log is left out of a `notInvoiced` read when `invoiceItemId` names a live invoice's line
  *  (`billableTimeLogSchema`, `core/types/schemas/organization/invoice.schema.ts:60-83`). `keptRates` are the rates
  *  the log stored (`ratesStored` + `clientRates`). */
 type ServedLogSpec = {
@@ -592,12 +591,14 @@ async function serveNewInvoice(page: Page, script: ServeScript): Promise<Invoice
 	const calls: ServedCall[] = [];
 	let logs = [...(script.logs ?? [])];
 	let nextLogs: ServedLogSpec[] | null = null;
-	/** The bounds of the first billable-time read: every served log is anchored to them, so the wider reads the
-	 *  overlap check makes (`recordingReadDaysOf`, `invoice-billed-time.ts:198-213`) still find them. */
+	// A list of earlier invoices can arrive before the first time request. Its marked terms and
+	// the matching logs both refer to the opening billing period in the browser's time zone.
+	const hasLogDayTerms = script.invoices?.some((invoice) => invoice.terms?.startsWith('@logDay:'));
+	const markedPeriodStart = hasLogDayTerms ? Date.parse((await browserPeriod(page)).startDate) : undefined;
 	let anchor: { startDate: string; endDate: string } | null = null;
 
 	const logStartMs = (spec: ServedLogSpec) => {
-		const base = anchor ? Date.parse(anchor.startDate) : Date.now() - 30 * DAY_MS;
+		const base = markedPeriodStart ?? (anchor ? Date.parse(anchor.startDate) : Date.now() - 30 * DAY_MS);
 		return base + spec.dayIndex * DAY_MS + 9 * 3_600_000;
 	};
 	const termsOf = (invoice: ServedInvoice) => {
@@ -1123,7 +1124,7 @@ const dayText = (key: string) => {
 };
 /** The sheet Discount row is `formatOwed` of a negative (`invoice-sheet.tsx:249-252` over `takenOffOf:249-256`), so
  *  its minus glyph is the one Intl prints; both sides are compared without it and the raw pair is reported. */
-const stripMinus = (value: string) => value.replace(/^[−-]/, '');
+const normalizeMinus = (value: string) => value.replace(/^−/, '-');
 
 const SHELL_STORE_NOISE = 'The result of getSnapshot should be cached to avoid an infinite loop';
 /** `core/components/common/mutation-error-toaster.tsx:41-49` prints this for every failed mutation in dev mode. */
@@ -1677,12 +1678,12 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 			messageOf(NEW.adjustments.TAX_ROW, { percent: percentText(TAX_PERCENT), base: money(TAX_BASE) }),
 			NEW.TOTAL
 		]);
-		await expect(pairsAdjusted.map((pair) => stripMinus(valueOfPair(pair)))).toEqual([
+		await expect(pairsAdjusted.map((pair) => normalizeMinus(valueOfPair(pair)))).toEqual([
 			dayText(issueKey),
 			dayText(dueDayKey),
 			periodText,
 			money(SUBTOTAL),
-			money(DISCOUNT_AMOUNT),
+			money(-DISCOUNT_AMOUNT),
 			money(TAX_AMOUNT),
 			money(TOTAL)
 		]);
@@ -1701,7 +1702,7 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 			messageOf(NEW.adjustments.TAX_ROW, { percent: percentText(0), base: money(SUBTOTAL) }),
 			NEW.TOTAL
 		]);
-		await expect(pairsZero.map((pair) => stripMinus(valueOfPair(pair)))).toEqual([
+		await expect(pairsZero.map((pair) => normalizeMinus(valueOfPair(pair)))).toEqual([
 			dayText(issueKey),
 			dayText(dueDayKey),
 			periodText,
@@ -1724,7 +1725,7 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 			messageOf(NEW.adjustments.TAX_ROW, { percent: percentText(12.5), base: money(SUBTOTAL) }),
 			NEW.TOTAL
 		]);
-		await expect(pairsFraction.map((pair) => stripMinus(valueOfPair(pair)))).toEqual([
+		await expect(pairsFraction.map((pair) => normalizeMinus(valueOfPair(pair)))).toEqual([
 			dayText(issueKey),
 			dayText(dueDayKey),
 			periodText,
@@ -1842,6 +1843,75 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 
 	// ------------------------------------------------ 7 · saving a draft: the write, the landing, the list
 
+	test('switching clients in an open invoice saves only the new client’s billable time', async ({
+		page,
+		fixture,
+		shield
+	}) => {
+		const store = await serveNewInvoice(page, { ...baseScript(), logs: [...logsOf(), GAMMA_LOG] });
+		await signInAndVisit(page, fixture, `${NEW_PATH}?client=${CLIENT_A}`, { scenario: FULL_SET });
+		await saveButton(page).click();
+		const confirmation = dialog(page);
+		await expect(fieldInput(page, T.send.RECIPIENT)).toHaveValue(CLIENT_A_EMAIL);
+		await expect(
+			confirmation.getByText(
+				messageOf(NEW.confirm.LINES, {
+					count: 3,
+					hours: hoursText(HOURS_TOTAL),
+					total: money(SUBTOTAL)
+				}),
+				{ exact: true }
+			)
+		).toBeVisible();
+		await confirmation.getByRole('button', { name: EN.common.CANCEL, exact: true }).click();
+		await expect(confirmation).toHaveCount(0);
+
+		await pickClient(page, CLIENT_C_NAME);
+		await expect(sheetSection(page)).toContainText('Gamma Project');
+		await expect(sheetSection(page)).not.toContainText(PROJECT_A_NAME);
+		const issueDay = await issueDayKeyOf(page);
+		const dueDay = await dayAfterInBrowser(page, issueDay, DEFAULT_TERM_DAYS);
+		const total = 2 * RATE_GAMMA;
+		await saveButton(page).click();
+		await expect(
+			confirmation.getByText(
+				messageOf(NEW.confirm.LINES, {
+					count: 1,
+					hours: hoursText(2),
+					total: money(total)
+				}),
+				{ exact: true }
+			)
+		).toBeVisible();
+		await expect(
+			confirmation.getByText(
+				messageOf(NEW.confirm.DATES, {
+					issueDate: dayText(issueDay),
+					dueDate: dayText(dueDay)
+				}),
+				{ exact: true }
+			)
+		).toBeVisible();
+		await expect(fieldInput(page, T.send.RECIPIENT)).toHaveCount(0);
+		await confirmation.getByRole('button', { name: NEW.SAVE, exact: true }).click();
+
+		await expect(page).toHaveURL(new URL(INVOICES_PATH, APP_ORIGIN).href, { timeout: 30_000 });
+		const invoice = page.getByRole('listitem').filter({ hasText: filled(T.NUMBER, { number: NUMBER }) });
+		await expect(invoice).toContainText(CLIENT_C_NAME);
+		await expect(invoice).toContainText(money(total));
+		expect(store.writesOf().map(({ method, path }) => [method, path])).toEqual([['POST', '/invoices']]);
+		expect(store.created()).toMatchObject([
+			{
+				status: 'DRAFT',
+				toContactId: CLIENT_C,
+				organizationContactId: CLIENT_C,
+				totalValue: total,
+				invoiceItems: [{ projectId: PROJECT_C, timeLogIds: [GAMMA_LOG.id], quantity: 2, price: RATE_GAMMA }]
+			}
+		]);
+		expect(consoleFindings(shield)).toEqual([]);
+	});
+
 	test('7 · saving a draft: one write carrying its lines and their time, then the list shows the invoice', async ({
 		page,
 		fixture,
@@ -1860,7 +1930,13 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 
 		await saveButton(page).click({ timeout: 15_000 });
 		await expect(dialog(page)).toHaveCount(1, { timeout: 15_000 });
-		await primaryButton(page, NEW.SAVE).click({ timeout: 15_000 });
+		// The dialog shows the success toast before it navigates to the list.
+		const savedToast = page.getByText(filled(NEW.SAVED, { number: NUMBER }), { exact: true });
+		await expect(savedToast).toHaveCount(0);
+		await Promise.all([
+			expect(savedToast).toBeVisible({ timeout: 15_000 }),
+			primaryButton(page, NEW.SAVE).click({ timeout: 15_000 })
+		]);
 		await expect.poll(async () => store.created().length, { timeout: 30_000 }).toBe(1);
 
 		const body = store.created()[0] as Record<string, unknown>;
@@ -1920,12 +1996,8 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 		await expect(items.map((item) => item.timeLogIds)).toEqual([[LOG_ONE, LOG_TWO], [LOG_KEPT], [LOG_THREE]]);
 		expect(store.writesOf().map((call) => `${call.method} ${call.path}`)).toEqual(['POST /invoices']);
 
-		// the screen goes to the list, the toast names the invoice, and the list reads it back (probe 4 `R3`)
+		// The list reads the newly created invoice back (probe 4 `R3`).
 		await expect(page).toHaveURL(new URL(INVOICES_PATH, APP_ORIGIN).href, { timeout: 30_000 });
-		await page.mouse.move(2, 2);
-		const toast = await toastText(page);
-		report('7 toast', { toast, url: page.url() });
-		await expect(page.getByText(filled(NEW.SAVED, { number: NUMBER }))).toBeVisible({ timeout: 15_000 });
 		// the list is a month region holding one `li` per invoice (`invoice-list-rows.tsx`): the client, a link
 		// `No. <number>` to the invoice page, then issued / period / due / status / total in one line
 		const createdId = String(body.id);
@@ -1971,14 +2043,8 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 		await primaryButton(page, NEW.sending.SAVE_AND_SEND).click({ timeout: 15_000 });
 		await expect.poll(async () => store.writesOf().length, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
 
-		const writes = store.writesOf().map((call) => `${call.method} ${call.path}`);
 		const body = store.created()[0] as Record<string, unknown>;
-		report('8 writes', { writes, status: body.status, emailPath: store.writesOf()[1]?.path });
-		await expect(writes[0]).toBe('POST /invoices');
-		await expect(writes[1]).toBe(`PUT /invoices/email/${encodeURIComponent(RECIPIENT_TEXT)}`);
 		await expect(body.status).toBe('DRAFT');
-		// the refused send never marks it Sent
-		await expect(store.only('PUT', `/invoices/${String(body.id)}/action`)).toHaveLength(0);
 		await expect(page).toHaveURL(new URL(`${NEW_PATH}?client=${CLIENT_A}`, APP_ORIGIN).href);
 
 		await page.mouse.move(2, 2);
@@ -1988,6 +2054,11 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 			timeout: 15_000
 		});
 		await expect(page.getByText(NEW.sending.SEND_FROM_LIST)).toBeVisible();
+		const writes = store.writesOf().map((call) => `${call.method} ${call.path}`);
+		const saved = store.invoice(String(body.id));
+		expect(writes).toEqual(['POST /invoices', `PUT /invoices/email/${encodeURIComponent(RECIPIENT_TEXT)}`]);
+		expect(saved).toMatchObject({ id: body.id, status: 'DRAFT' });
+		report('8 writes', { writes, status: saved?.status });
 		expect(
 			consoleFindings(shield, [
 				armedHttpError('PUT', `/invoices/email/${encodeURIComponent(RECIPIENT_TEXT)}`, 500)
@@ -2467,6 +2538,189 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 
 	// ------------------------------------------------ 14 · replacing a void invoice, and taking its time again
 
+	test.describe(() => {
+		test.use({ timezoneId: 'Europe/Madrid' });
+
+		test('a new invoice uses the organization day when its month is ahead of the browser', async ({
+			page,
+			fixture
+		}) => {
+			const zone = 'Pacific/Kiritimati';
+			const organizationUrl = MOCK_API_ORIGIN + '/api/organization/' + ORG_ID;
+			await page.route(
+				(url) => url.origin + url.pathname === organizationUrl,
+				async (route) => {
+					if (route.request().method() !== 'GET') return route.fallback();
+					const response = await route.fetch();
+					const organization = await response.json();
+					return route.fulfill({ response, json: { ...organization, timeZone: zone } });
+				}
+			);
+			const script = baseScript();
+			script.logs = [{ ...logsOf()[0], dayIndex: 5 }];
+			const store = await serveNewInvoice(page, script);
+			await signInAndVisit(page, fixture, INVOICES_PATH, { scenario: FULL_SET });
+			const newInvoice = page.getByRole('link', { name: T.NEW_INVOICE, exact: true });
+			await expect(newInvoice).toBeVisible();
+			await page.clock.setFixedTime(new Date('2026-11-30T10:05:00Z'));
+			expect(await page.evaluate(() => [new Date().getMonth() + 1, new Date().getDate()])).toEqual([11, 30]);
+			await newInvoice.click();
+			await pickClient(page, CLIENT_A_NAME);
+			await expect(saveButton(page)).toBeVisible();
+			await dateFieldValue(page, NEW.details.ISSUE_DATE, '2026-12-01');
+			await dateFieldValue(page, NEW.details.DUE_DATE, '2026-12-15');
+			await expect(contentRegion(page).getByText(messageOf(NEW.terms.CLIENT, { days: 14 }))).toBeVisible();
+			await saveButton(page).click();
+			const dates = messageOf(NEW.confirm.DATES, { issueDate: 'Dec 1', dueDate: 'Dec 15' });
+			await expect(dialog(page).getByText(dates, { exact: true })).toBeVisible();
+			await primaryButton(page, NEW.SAVE).click();
+			await expect(page).toHaveURL(APP_ORIGIN + INVOICES_PATH);
+			const draft = {
+				invoiceNumber: NUMBER,
+				status: 'DRAFT',
+				toContactId: CLIENT_A,
+				organizationId: ORG_ID,
+				tenantId: TENANT_ID,
+				invoiceDate: '2026-11-30T10:00:00.000Z',
+				dueDate: '2026-12-15T09:59:59.999Z'
+			};
+			expect(store.created()).toEqual([
+				expect.objectContaining({
+					...draft,
+					terms: expect.stringContaining('2026-10-01 to 2026-10-31'),
+					invoiceItems: [expect.objectContaining({ timeLogIds: [LOG_ONE] })]
+				})
+			]);
+			const id = String((store.created()[0] as Record<string, unknown>).id);
+			const ledgerRead = page
+				.waitForEvent('framenavigated', (frame) => frame === page.mainFrame())
+				.then(() =>
+					page.waitForRequest((request) => {
+						const url = new URL(request.url());
+						return (
+							request.frame() === page.mainFrame() &&
+							request.method() === 'GET' &&
+							url.origin === MOCK_API_ORIGIN &&
+							url.pathname === '/api/invoices/pagination'
+						);
+					})
+				);
+			await page.reload({ waitUntil: 'domcontentloaded' });
+			const response = await (await ledgerRead).response();
+			expect(response?.ok()).toBe(true);
+			expect((await response!.json()).items).toEqual(
+				expect.arrayContaining([expect.objectContaining({ ...draft, id })])
+			);
+			const link = page.getByRole('link', { name: filled(T.NUMBER, { number: NUMBER }), exact: true });
+			await expect(link).toHaveAttribute('href', INVOICES_PATH + '/' + id);
+			const row = page.getByRole('listitem').filter({ has: link });
+			await expect(row).toContainText(T.status.DRAFT);
+			await expect(row).toContainText(filled(T.ISSUED_ON, { date: 'Dec 1' }));
+			await expect(row).toContainText(filled(T.DUE_ON, { date: 'Dec 15' }));
+			expect(store.writesOf().map(({ method, path }) => [method, path])).toEqual([['POST', '/invoices']]);
+		});
+	});
+
+	test('saving a replacement draft keeps the void invoice and assigns the copied lines to the new invoice', async ({
+		page,
+		fixture
+	}) => {
+		const note = 'Revised project hours';
+		const terms = `Billable time from ${LOG_DAYS[0]} to ${LOG_DAYS[3]}\n\n${note}`;
+		const lines = [
+			{
+				id: VOID_LINE_ID,
+				employeeId: MEMBER_ONE,
+				description: MEMBER_ONE_NAME,
+				price: 80,
+				quantity: 3,
+				totalValue: 240
+			},
+			{
+				id: 'void-second-line',
+				employeeId: MEMBER_TWO,
+				description: MEMBER_TWO_NAME,
+				price: 60,
+				quantity: 2,
+				totalValue: 120
+			}
+		].map((line) => ({
+			...line,
+			projectId: PROJECT_A,
+			project: { id: PROJECT_A, name: PROJECT_A_NAME },
+			applyTax: false,
+			applyDiscount: false
+		}));
+		const original = servedInvoiceOf({
+			id: VOID_INVOICE_ID,
+			invoiceNumber: NUMBER - 1,
+			status: 'VOID',
+			terms,
+			totalValue: 360,
+			invoiceItems: lines
+		});
+		const store = await serveNewInvoice(page, { ...baseScript(), invoices: [structuredClone(original)], logs: [] });
+		await signInAndVisit(page, fixture, `${NEW_PATH}?replaces=${original.id}`, { scenario: FULL_SET });
+		await expect(
+			contentRegion(page).getByText(filled(T.replace.NOTICE_TITLE, { number: original.invoiceNumber }), {
+				exact: true
+			})
+		).toBeVisible();
+		await expect(fieldInput(page, NEW.terms.NOTE)).toHaveValue(note);
+		await saveButton(page).click();
+		await primaryButton(page, NEW.SAVE).click();
+		await expect(page).toHaveURL(new URL(INVOICES_PATH, APP_ORIGIN).href, { timeout: 30_000 });
+
+		const [created] = store.created() as Record<string, unknown>[];
+		expect(created).toMatchObject({
+			terms,
+			invoiceNumber: NUMBER,
+			status: 'DRAFT',
+			toContactId: CLIENT_A,
+			totalValue: 360,
+			organizationId: ORG_ID,
+			tenantId: TENANT_ID
+		});
+		const id = String(created.id);
+		expect(id).toMatch(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i);
+		expect(id).not.toBe(original.id);
+		const expectedItems = lines.map(({ employeeId, projectId, description, quantity, price, totalValue }) =>
+			expect.objectContaining({ invoiceId: id, employeeId, projectId, description, quantity, price, totalValue })
+		);
+		expect(created.invoiceItems).toHaveLength(lines.length);
+		expect(created.invoiceItems).toEqual(expect.arrayContaining(expectedItems));
+
+		const ledgerRead = page
+			.waitForEvent('framenavigated', (frame) => frame === page.mainFrame())
+			.then(() =>
+				page.waitForRequest((request) => {
+					const url = new URL(request.url());
+					return (
+						request.frame() === page.mainFrame() &&
+						request.method() === 'GET' &&
+						url.origin === MOCK_API_ORIGIN &&
+						url.pathname === '/api/invoices/pagination'
+					);
+				})
+			);
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		const response = await (await ledgerRead).response();
+		expect(response?.ok()).toBe(true);
+		const ledger = await response!.json();
+		expect(ledger.items).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({ id, invoiceNumber: NUMBER, status: 'DRAFT', totalValue: 360 }),
+				original
+			])
+		);
+		const link = page.getByRole('link', { name: filled(T.NUMBER, { number: NUMBER }), exact: true });
+		await expect(link).toHaveAttribute('href', INVOICES_PATH + '/' + id);
+		const row = page.getByRole('listitem').filter({ has: link });
+		await expect(row).toContainText(T.status.DRAFT);
+		await expect(row).toContainText(money(360));
+		expect(store.writesOf().map(({ method, path }) => [method, path])).toEqual([['POST', '/invoices']]);
+	});
+
 	test('14 · ?replaces=<void>: the saved lines, then the time as it is now, then back to the saved lines', async ({
 		page,
 		fixture,
@@ -2501,6 +2755,14 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 		const store = await serveNewInvoice(page, { ...baseScript(), invoices: [voidInvoice], logs: [] });
 		await signInAndVisit(page, fixture, `${NEW_PATH}?replaces=${VOID_INVOICE_ID}`, { scenario: FULL_SET });
 
+		const sheet = sheetSection(page);
+		const savedLine = `${hoursCell(10)} · ${money(10 * RATE_MEMBER)}`;
+		const savedLineCell = sheet.getByRole('cell', { name: savedLine, exact: true });
+		const savedRate = sheet
+			.getByRole('cell', { name: rateCell(RATE_MEMBER), exact: true })
+			.getByTitle(T.edit.RATE_SOURCE_SAVED, { exact: true });
+		await expect(savedLineCell).toBeVisible({ timeout: 30_000 });
+		await expect(savedRate).toBeVisible();
 		const savedCells = (await cellTexts(page)).filter((cell) => cell !== '');
 		const savedTitles = await cellTitles(page);
 		const savedPairs = await paperPairs(page);
@@ -2532,7 +2794,7 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 		// the lines as they were saved, priced at the rate the invoice saved, not at today's
 		await expect(savedCells).toEqual([
 			PROJECT_A_NAME,
-			`${hoursCell(10)} · ${money(10 * RATE_MEMBER)}`,
+			savedLine,
 			hoursCell(10),
 			rateCell(RATE_MEMBER),
 			money(10 * RATE_MEMBER)
@@ -2586,9 +2848,347 @@ test.describe('lane-b · making an invoice on /invoices/new', () => {
 		);
 
 		await primaryButton(page, T.edit.BACK_TO_SAVED).click({ timeout: 15_000 });
+		await expect(savedLineCell).toBeVisible();
+		await expect(savedRate).toBeVisible();
 		const backCells = (await cellTexts(page)).filter((cell) => cell !== '');
 		report('14 back to saved', { cells: backCells });
 		await expect(backCells).toEqual(savedCells);
 		expect(consoleFindings(shield)).toEqual([]);
+	});
+
+	test('15 · canceling invoice confirmation keeps the discount, resets the recipient and saves the revised total', async ({
+		page,
+		fixture,
+		shield
+	}) => {
+		const store = await serveNewInvoice(page, baseScript());
+		await signInAndVisit(page, fixture, `${NEW_PATH}?client=${CLIENT_A}`, { scenario: FULL_SET });
+		await expect(saveButton(page)).toBeVisible({ timeout: 30_000 });
+		const discount = fieldInput(page, NEW.adjustments.DISCOUNT);
+		await discount.fill(String(DISCOUNT_PERCENT));
+		await saveButton(page).click();
+
+		const recipient = dialog(page).getByLabel(T.send.RECIPIENT, { exact: true });
+		await expect(recipient).toHaveValue(CLIENT_A_EMAIL);
+		await recipient.fill(RECIPIENT_TEXT);
+		await expect(recipient).toHaveValue(RECIPIENT_TEXT);
+		await dialog(page).getByRole('button', { name: EN.common.CANCEL, exact: true }).click();
+		await expect(dialog(page)).toHaveCount(0);
+		await expect(discount).toHaveValue(String(DISCOUNT_PERCENT));
+		expect(store.writesOf()).toEqual([]);
+
+		await fieldInput(page, NEW.adjustments.TAX).fill(String(TAX_PERCENT));
+		await saveButton(page).click();
+		await expect(dialog(page)).toBeVisible();
+		await expect(recipient).toHaveValue(CLIENT_A_EMAIL);
+		const revisedLines = messageOf(NEW.confirm.LINES, {
+			count: 3,
+			hours: hoursText(HOURS_TOTAL),
+			total: money(TOTAL)
+		});
+		await expect(dialog(page).getByText(revisedLines, { exact: true })).toBeVisible();
+		await dialog(page).getByRole('button', { name: NEW.SAVE, exact: true }).click();
+		await expect(page).toHaveURL(new URL(INVOICES_PATH, APP_ORIGIN).href, { timeout: 30_000 });
+		const card = page.getByRole('listitem').filter({ hasText: filled(T.NUMBER, { number: NUMBER }) });
+		await expect(card).toContainText(money(TOTAL), { timeout: 30_000 });
+		expect(store.writesOf().map((call) => `${call.method} ${call.path}`)).toEqual(['POST /invoices']);
+		expect(store.created()).toEqual([
+			expect.objectContaining({
+				status: 'DRAFT',
+				discountValue: DISCOUNT_PERCENT,
+				tax: TAX_PERCENT,
+				totalValue: TOTAL
+			})
+		]);
+		expect(consoleFindings(shield)).toEqual([]);
+	});
+
+	test('an invoice rounds each time entry before pricing the project line', async ({ page, fixture }) => {
+		const ids = [LOG_ONE, LOG_TWO, LOG_THREE];
+		const seconds = [420, 480, 1320];
+		const script = baseScript();
+		script.logs = ids.map((id, index) => ({ ...logsOf()[0], id, dayIndex: index + 1, duration: seconds[index] }));
+		const organizationUrl = MOCK_API_ORIGIN + '/api/organization/' + ORG_ID;
+		await page.route(
+			(url) => url.origin + url.pathname === organizationUrl,
+			async (route) => {
+				if (route.request().method() !== 'GET') return route.fallback();
+				const response = await route.fetch();
+				const organization = await response.json();
+				return route.fulfill({
+					response,
+					json: { ...organization, durationRoundingInterval: 15, durationRoundingDirection: 'UP' }
+				});
+			}
+		);
+		const store = await serveNewInvoice(page, script);
+		await signInAndVisit(page, fixture, NEW_PATH, { scenario: FULL_SET });
+		await pickClient(page, CLIENT_A_NAME);
+		await expect(contentRegion(page).getByText('Each entry rounded up to 15 min', { exact: true })).toBeVisible();
+		const sheet = sheetSection(page);
+		await expect(sheet.getByRole('cell', { name: hoursCell(1), exact: true })).toBeVisible();
+		await expect(sheet.getByRole('cell', { name: rateCell(RATE_MEMBER), exact: true })).toBeVisible();
+		await expect(
+			sheet.getByRole('cell', { name: hoursCell(1) + ' · ' + money(RATE_MEMBER), exact: true })
+		).toBeVisible();
+		await saveButton(page).click();
+		const saved = page.waitForResponse(
+			(response) => response.request().method() === 'POST' && response.url() === MOCK_API_ORIGIN + '/api/invoices'
+		);
+		await primaryButton(page, NEW.SAVE).click();
+		const response = await saved;
+		expect(response.status()).toBe(201);
+		const draft = {
+			toContactId: CLIENT_A,
+			organizationId: ORG_ID,
+			tenantId: TENANT_ID,
+			status: 'DRAFT',
+			currency: ORG_CURRENCY,
+			totalValue: RATE_MEMBER
+		};
+		const line = {
+			projectId: PROJECT_A,
+			employeeId: MEMBER_ONE,
+			quantity: 1,
+			price: RATE_MEMBER,
+			totalValue: RATE_MEMBER,
+			timeLogIds: expect.arrayContaining(ids)
+		};
+		const body = response.request().postDataJSON();
+		expect(body).toMatchObject({ ...draft, invoiceItems: [line] });
+		expect(body.invoiceItems[0].timeLogIds).toHaveLength(ids.length);
+		const { id } = await response.json();
+		await expect(page).toHaveURL(APP_ORIGIN + INVOICES_PATH);
+		const loaded = page
+			.waitForEvent('framenavigated', (frame) => frame === page.mainFrame())
+			.then(() =>
+				page.waitForRequest((request) => {
+					const url = new URL(request.url());
+					return (
+						request.frame() === page.mainFrame() &&
+						request.method() === 'GET' &&
+						url.origin === MOCK_API_ORIGIN &&
+						url.pathname === '/api/invoices/pagination'
+					);
+				})
+			);
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		const read = await (await loaded).response();
+		expect(read?.ok()).toBe(true);
+		expect((await read!.json()).items).toContainEqual(
+			expect.objectContaining({ ...draft, id, invoiceItems: [expect.objectContaining(line)] })
+		);
+		const link = page.getByRole('link', { name: filled(T.NUMBER, { number: NUMBER }), exact: true });
+		await expect(link).toHaveAttribute('href', INVOICES_PATH + '/' + id);
+		await expect(page.getByRole('listitem').filter({ has: link })).toContainText(money(RATE_MEMBER));
+		expect(store.writesOf().map(({ method, path }) => [method, path])).toEqual([['POST', '/invoices']]);
+	});
+
+	test('retrying an invoice after another invoice billed one entry saves only the remaining time', async ({
+		page,
+		fixture
+	}) => {
+		const [one, two] = logsOf();
+		const script: ServeScript = {
+			...baseScript(),
+			logs: [one, two],
+			invoices: [servedInvoiceOf({ terms: '' })],
+			createRefusal: { status: 400, message: 'INVOICE_TIME_LOG_NOT_BILLABLE: this time is billed elsewhere' }
+		};
+		const store = await serveNewInvoice(page, script);
+		await signInAndVisit(page, fixture, NEW_PATH + '?client=' + CLIENT_A, { scenario: FULL_SET });
+		const sheet = sheetSection(page);
+		await expect(sheet.getByRole('cell', { name: hoursCell(1.5), exact: true })).toBeVisible();
+		const submit = async () => {
+			await expect(dialog(page)).toBeHidden();
+			await saveButton(page).click();
+			const saved = page.waitForResponse(
+				(resp) => resp.request().method() === 'POST' && resp.url() === MOCK_API_ORIGIN + '/api/invoices'
+			);
+			await dialog(page).getByRole('button', { name: NEW.SAVE, exact: true }).click();
+			return saved;
+		};
+		const refused = await submit();
+		expect(refused.status()).toBe(400);
+		expect(refused.request().postDataJSON()).toMatchObject({
+			toContactId: CLIENT_A,
+			totalValue: 150,
+			invoiceItems: [{ timeLogIds: [LOG_ONE, LOG_TWO], quantity: 1.5, price: RATE_MEMBER }]
+		});
+		await expect(dialog(page).getByText(T.billedTime.NEW_REFUSED)).toBeVisible();
+		store.serveLogsOnNextRead([{ ...one, invoiceItemId: OVERLAP_LINE_ID }, two]);
+		script.createRefusal = undefined;
+		const fresh = page.waitForRequest((req) => {
+			const url = new URL(req.url());
+			return (
+				req.method() === 'GET' &&
+				url.origin === MOCK_API_ORIGIN &&
+				url.pathname === '/api/timesheet/time-log' &&
+				url.searchParams.get('notInvoiced') === 'true' &&
+				url.searchParams.get('projectIds[0]') === PROJECT_A &&
+				url.searchParams.get('tenantId') === TENANT_ID &&
+				url.searchParams.get('organizationId') === ORG_ID
+			);
+		});
+		await dialog(page).getByRole('button', { name: EN.common.CANCEL, exact: true }).click();
+		const available = await (await fresh).response();
+		expect(available?.ok()).toBe(true);
+		expect(await available!.json()).toEqual([
+			expect.objectContaining({ id: LOG_TWO, projectId: PROJECT_A, duration: 1800 })
+		]);
+		await expect(sheet.getByRole('cell', { name: hoursCell(0.5), exact: true })).toBeVisible();
+		const saved = await submit();
+		expect(saved.status()).toBe(201);
+		const line = {
+			projectId: PROJECT_A,
+			employeeId: MEMBER_ONE,
+			timeLogIds: [LOG_TWO],
+			price: RATE_MEMBER,
+			quantity: 0.5,
+			totalValue: 50
+		};
+		const draft = {
+			toContactId: CLIENT_A,
+			tenantId: TENANT_ID,
+			organizationId: ORG_ID,
+			status: 'DRAFT',
+			totalValue: 50
+		};
+		expect(saved.request().postDataJSON()).toMatchObject({ ...draft, invoiceItems: [line] });
+		const { id, invoiceNumber } = await saved.json();
+		await expect(page).toHaveURL(APP_ORIGIN + INVOICES_PATH);
+		const loaded = page
+			.waitForEvent('framenavigated', (frame) => frame === page.mainFrame())
+			.then(() =>
+				page.waitForRequest(
+					(req) =>
+						req.frame() === page.mainFrame() &&
+						req.method() === 'GET' &&
+						req.url().split('?')[0] === MOCK_API_ORIGIN + '/api/invoices/pagination'
+				)
+			);
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		const read = await (await loaded).response();
+		expect(read?.ok()).toBe(true);
+		expect((await read!.json()).items).toContainEqual(
+			expect.objectContaining({ ...draft, id, invoiceItems: [expect.objectContaining(line)] })
+		);
+		const link = page.getByRole('link', { name: filled(T.NUMBER, { number: invoiceNumber }), exact: true });
+		await expect(link).toHaveAttribute('href', INVOICES_PATH + '/' + id);
+		await expect(page.getByRole('listitem').filter({ has: link })).toContainText(money(50));
+		expect(store.writesOf().map(({ method, path }) => [method, path])).toEqual([
+			['POST', '/invoices'],
+			['POST', '/invoices']
+		]);
+	});
+
+	test('setting a missing project rate from an invoice makes its time billable on return', async ({
+		page,
+		fixture
+	}) => {
+		const projectId = fixture.ids.project,
+			projectName = 'Fixture Project';
+		const logId = 'unpriced-planning-session';
+		const rates: ServedProjectRates = { id: projectId, billRateValue: null, currency: ORG_CURRENCY, members: [] };
+		const base = baseScript();
+		const store = await serveNewInvoice(page, {
+			...base,
+			projects: [...(base.projects ?? []), projectOf(projectId, projectName, CLIENT_A)],
+			projectRates: { ...base.projectRates, [projectId]: rates },
+			logs: [
+				{
+					id: logId,
+					dayIndex: 1,
+					projectId,
+					employeeId: MEMBER_NONE,
+					taskId: null,
+					taskTitle: null,
+					taskNumber: null,
+					duration: 5400,
+					invoiceItemId: null,
+					isBillable: true
+				}
+			]
+		});
+		const ratesUrl = MOCK_API_ORIGIN + '/api/organization-projects/' + projectId + '/rates';
+		const updateUrl = MOCK_API_ORIGIN + '/api/organization-projects/' + projectId + '/rate';
+		const rateWrites: unknown[] = [];
+		await page.route(
+			(url) => url.origin + url.pathname === updateUrl,
+			async (route) => {
+				if (route.request().method() !== 'PUT') return route.fallback();
+				const body = route.request().postDataJSON();
+				rateWrites.push(body);
+				rates.billRateValue = body.billRateValue;
+				return route.fulfill({ headers: CORS_HEADERS, json: { repricedTimeLogs: 0 } });
+			}
+		);
+		const newPath = NEW_PATH + '?client=' + CLIENT_A;
+		await signInAndVisit(page, fixture, newPath, { scenario: FULL_SET });
+		const unpriced = contentRegion(page).getByRole('listitem').filter({ hasText: projectName });
+		await expect(unpriced).toContainText(MEMBER_NONE_NAME);
+		await expect(unpriced).toContainText(hoursCell(1.5));
+		const setRate = unpriced.getByRole('link', {
+			name: filled(NEW.unpriced.SET_RATE_OF, { member: MEMBER_NONE_NAME, project: projectName }),
+			exact: true
+		});
+		await setRate.click();
+		await expect(page).toHaveURL(APP_ORIGIN + '/projects/' + projectId + '?tab=people');
+		await page.getByRole('button', { name: 'Client rate', exact: true }).click();
+		const form = page.getByRole('dialog');
+		await form.locator('input[inputmode="decimal"]').fill('80');
+		const write = page.waitForResponse((resp) => resp.url() === updateUrl && resp.request().method() === 'PUT');
+		await form.getByRole('button', { name: 'Save', exact: true }).click();
+		expect((await write).status()).toBe(200);
+		expect(rateWrites).toEqual([
+			{ billRateValue: 80, organizationId: fixture.ids.organizationA, tenantId: fixture.ids.tenantA }
+		]);
+		await expect(page.getByRole('button', { name: 'Client rate: ' + money(80), exact: true })).toBeVisible();
+		await page.goBack();
+		await expect(page).toHaveURL(APP_ORIGIN + newPath);
+		const pricedCell = sheetSection(page).getByRole('cell', {
+			name: hoursCell(1.5) + ' · ' + money(120),
+			exact: true
+		});
+		await expect(pricedCell).toBeVisible();
+		const fresh = page
+			.waitForEvent('framenavigated', (frame) => frame === page.mainFrame())
+			.then(() =>
+				page.waitForRequest(
+					(req) =>
+						req.frame() === page.mainFrame() &&
+						req.method() === 'GET' &&
+						req.url().split('?')[0] === ratesUrl
+				)
+			);
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		const read = await (await fresh).response();
+		expect(read?.status()).toBe(200);
+		expect(await read!.json()).toMatchObject({ id: projectId, billRateValue: 80, currency: ORG_CURRENCY });
+		await expect(pricedCell).toBeVisible();
+		await expect(contentRegion(page).getByText(NEW.unpriced.TITLE, { exact: true })).toHaveCount(0);
+		await saveButton(page).click();
+		const created = page.waitForResponse(
+			(resp) => resp.url() === MOCK_API_ORIGIN + '/api/invoices' && resp.request().method() === 'POST'
+		);
+		await primaryButton(page, NEW.SAVE).click();
+		const response = await created;
+		expect(response.status()).toBe(201);
+		expect(response.request().postDataJSON()).toMatchObject({
+			status: 'DRAFT',
+			currency: ORG_CURRENCY,
+			toContactId: CLIENT_A,
+			totalValue: 120,
+			invoiceItems: [
+				{ projectId, employeeId: MEMBER_NONE, quantity: 1.5, price: 80, totalValue: 120, timeLogIds: [logId] }
+			]
+		});
+		const { id } = await response.json();
+		await expect(page).toHaveURL(APP_ORIGIN + INVOICES_PATH);
+		const link = page.getByRole('link', { name: filled(T.NUMBER, { number: NUMBER }), exact: true });
+		await expect(link).toHaveAttribute('href', INVOICES_PATH + '/' + id);
+		await expect(page.getByRole('listitem').filter({ has: link })).toContainText(money(120));
+		expect(rateWrites).toHaveLength(1);
+		expect(store.writesOf().map(({ method, path }) => [method, path])).toEqual([['POST', '/invoices']]);
 	});
 });

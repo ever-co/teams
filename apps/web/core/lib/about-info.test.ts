@@ -10,13 +10,13 @@ const settings = {
 
 describe('About page links', () => {
 	it('lists the project pages on GitHub', () => {
-		expect(getRepositoryLinks('https://github.com/ever-co/ever-teams/')).toEqual([
-			{ key: 'REPOSITORY', href: 'https://github.com/ever-co/ever-teams' },
-			{ key: 'RELEASES', href: 'https://github.com/ever-co/ever-teams/releases' },
-			{ key: 'ISSUES', href: 'https://github.com/ever-co/ever-teams/issues' },
-			{ key: 'PULL_REQUESTS', href: 'https://github.com/ever-co/ever-teams/pulls' },
-			{ key: 'CONTRIBUTORS', href: 'https://github.com/ever-co/ever-teams/graphs/contributors' },
-			{ key: 'CONTRIBUTING', href: 'https://github.com/ever-co/ever-teams/blob/HEAD/.github/CONTRIBUTING.MD' }
+		expect(getRepositoryLinks('https://github.com/ever-co/teams/')).toEqual([
+			{ key: 'REPOSITORY', href: 'https://github.com/ever-co/teams' },
+			{ key: 'RELEASES', href: 'https://github.com/ever-co/teams/releases' },
+			{ key: 'ISSUES', href: 'https://github.com/ever-co/teams/issues' },
+			{ key: 'PULL_REQUESTS', href: 'https://github.com/ever-co/teams/pulls' },
+			{ key: 'CONTRIBUTORS', href: 'https://github.com/ever-co/teams/graphs/contributors' },
+			{ key: 'CONTRIBUTING', href: 'https://github.com/ever-co/teams/blob/HEAD/.github/CONTRIBUTING.MD' }
 		]);
 	});
 

@@ -6,10 +6,10 @@
     "homepage": "https://ever.team/",
     "repository": {
         "type": "git",
-        "url": "https://github.com/ever-co/ever-teams.git"
+        "url": "https://github.com/ever-co/teams.git"
     },
     "bugs": {
-        "url": "https://github.com/ever-co/ever-teams/issues"
+        "url": "https://github.com/ever-co/teams/issues"
     },
     "private": true,
     "author": {
@@ -207,7 +207,7 @@
             {
                 "provider": "github",
                 "owner": "ever-co",
-                "repo": "ever-teams-web-server",
+                "repo": "teams-web-server",
                 "releaseType": "release"
             }
         ],

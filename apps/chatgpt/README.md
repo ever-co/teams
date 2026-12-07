@@ -412,13 +412,13 @@ The app uses Pino for logging. Logs are written to:
 - [OpenAI Apps SDK](https://developers.openai.com/apps-sdk)
 - [Model Context Protocol](https://modelcontextprotocol.io)
 - [Ever Teams Platform](https://ever.team)
-- [MCP Server README](https://github.com/ever-co/ever-gauzy/blob/develop/apps/mcp/README.md)
-- [OAuth Server README](https://github.com/ever-co/ever-gauzy/blob/develop/apps/mcp-auth/README.md)
+- [MCP Server README](https://github.com/ever-co/gauzy/blob/develop/apps/mcp/README.md)
+- [OAuth Server README](https://github.com/ever-co/gauzy/blob/develop/apps/mcp-auth/README.md)
 
 ## 🐛 Support
 
 For issues and questions:
-- GitHub Issues: [https://github.com/teams-co/ever-teams/issues](https://github.com/ever-co/ever-teams/issues)
+- GitHub Issues: [https://github.com/ever-co/teams/issues](https://github.com/ever-co/teams/issues)
 - Email: support@ever.co
 
 ## 📄 License

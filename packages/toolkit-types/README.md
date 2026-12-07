@@ -4,5 +4,5 @@
 It has no runtime code of its own besides the enums.
 
 Most hosts install [`@ever-teams/atoms`](https://www.npmjs.com/package/@ever-teams/atoms) only, which brings this
-package: start with [its README](https://github.com/ever-co/ever-teams/tree/develop/packages/toolkit/atoms#readme).
+package: start with [its README](https://github.com/ever-co/teams/tree/develop/packages/toolkit/atoms#readme).
 MIT licensed.

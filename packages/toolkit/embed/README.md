@@ -64,7 +64,7 @@ listens to it. `TIMER_CHANGE_EVENT`, exported by the package, holds the name, an
 
 ## Examples
 
-The [`examples/`](https://github.com/ever-co/ever-teams/tree/develop/packages/toolkit/embed/examples) folder of the
+The [`examples/`](https://github.com/ever-co/teams/tree/develop/packages/toolkit/embed/examples) folder of the
 repository (the package itself ships `dist/` only) holds two pages that run as they are once the files of `dist/` sit
 next to them, a Svelte component and an Angular app:
 
@@ -185,7 +185,7 @@ one of their recovery codes, in the same form; a pasted token asks for no code.
 
 When your product has a server and already knows who is signed in, `token-url` names your own route that answers that
 person's embed token, the one the route handlers of the
-[`@ever-teams/api` README](https://github.com/ever-co/ever-teams/tree/develop/packages/api#sign-people-in-from-your-server)
+[`@ever-teams/api` README](https://github.com/ever-co/teams/tree/develop/packages/api#sign-people-in-from-your-server)
 write with `exchangeEmbedToken`. No password or token is typed in the page:
 
 ```html
@@ -219,14 +219,14 @@ typed in your page:
 
 An administrator of the organization turns it on: your site in the allowed sites of Settings > Workspace > Embeds of
 the web app, with its switch "People can sign in from this site" on, on an API with sign-in from sites
-([ever-co/ever-gauzy#12094](https://github.com/ever-co/ever-gauzy/issues/12094)). The timer token stays in memory;
+([ever-co/gauzy#12094](https://github.com/ever-co/gauzy/issues/12094)). The timer token stays in memory;
 the renewal token is kept in the browser's storage for the API address and organization it was issued for, so a
 reload stays signed in where the browser lets the page store it (not in a window that blocks storage). The element
 renews the timer token about a minute before it expires, one tab at a time under Web Locks; a browser without them
 gets a best-effort lock in `localStorage`, where a race can end the sign-in and ask the person to sign in again. The
 user menu signs out: the element forgets the sign-in and asks the API to end it, and when the API cannot be reached,
 an administrator removes the site or turns its sign-in off in Settings > Workspace > Embeds. When the sign-in ends
-that way, or the API revokes it, the element shows the button again at its next renewal. [Sign in with Ever Teams](https://github.com/ever-co/ever-teams/tree/develop/packages/toolkit/atoms#sign-in-with-ever-teams)
+that way, or the API revokes it, the element shows the button again at its next renewal. [Sign in with Ever Teams](https://github.com/ever-co/teams/tree/develop/packages/toolkit/atoms#sign-in-with-ever-teams)
 in the README of `@ever-teams/atoms` says what happens in each case.
 
 The sign-in is kept for the API address and organization, not for a user of your page. On a computer people share,

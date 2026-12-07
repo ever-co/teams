@@ -52,7 +52,7 @@ export default async function Layout(props: { children: React.ReactNode; params:
 						<li>
 							<a
 								className="border-none  hover:text-gray-900 dark:hover:text-gray-300"
-								href="https://github.com/ever-co/ever-teams/tree/develop/packages/toolkit/examples/next-boilerplate-ixartz"
+								href="https://github.com/ever-co/teams/tree/develop/packages/toolkit/examples/next-boilerplate-ixartz"
 								target="_blank"
 							>
 								GitHub
