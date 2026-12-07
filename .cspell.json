@@ -5,6 +5,9 @@
 	"$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
 	"words": [
 		"Greptile",
+		"helpdesk",
+		"recents",
+		"resumably",
 		"billables",
 		"VAPID",
 		"treeitem",
