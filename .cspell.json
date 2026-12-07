@@ -1237,7 +1237,10 @@
 		"المرور",
 		"رمزًا",
 		"كلمة",
-		"referers"
+		"referers",
+		"helpdesk",
+		"recents",
+		"resumably"
 	],
 	"ignoreRegExpList": ["/%(?:2F|3A|5B|5D)[A-Za-z]*/g", "/gze_[A-Za-z0-9_-]+/g"],
 	"useGitignore": true,
