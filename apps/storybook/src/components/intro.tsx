@@ -207,7 +207,7 @@ function App() {
 					</li>
 					<li>
 						<a
-							href="https://github.com/teams-co/ever-teams"
+							href="https://github.com/ever-co/teams"
 							target="_blank"
 							rel="noopener noreferrer"
 							className="text-amber-500 hover:underline"
