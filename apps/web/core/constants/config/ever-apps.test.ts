@@ -146,3 +146,63 @@ describe('the apps of the app switcher', () => {
 		expect(EVER_APPS.map(({ id }) => id)).toEqual(['platform', 'teams', 'demand']);
 	});
 });
+
+describe('the apps born in Ever Labs', () => {
+	const LABS_IDS = ['one', 'now', 'ops', 'pay', 'fire'];
+	const labsLinks = LABS_IDS.map((id) => `${id}=https://${id}.example.com`);
+
+	it('lists none of them while the deployment links none of them, as production does today', async () => {
+		const { EVER_APPS } = await loadWithLinks(
+			['platform', 'works', 'gauzy', 'rec', 'traduora', 'demand', 'tech']
+				.map((id) => `${id}=https://${id}.example.com`)
+				.join(',')
+		);
+
+		expect(EVER_APPS.map(({ id }) => id)).toEqual([
+			'platform',
+			'works',
+			'teams',
+			'gauzy',
+			'rec',
+			'traduora',
+			'demand',
+			'tech'
+		]);
+	});
+
+	it('lists each one the deployment links, after the eight, with its line and logo', async () => {
+		const { EVER_APPS, HAS_EVER_APP_SWITCHER } = await loadWithLinks(
+			['works=https://works.example.com', ...labsLinks].join(',')
+		);
+
+		expect(HAS_EVER_APP_SWITCHER).toBe(true);
+		expect(EVER_APPS.map(({ id, name, status }) => ({ id, name, status }))).toEqual([
+			{ id: 'works', name: 'Ever Works', status: 'available' },
+			{ id: 'teams', name: 'Ever Teams', status: 'available' },
+			{ id: 'demand', name: 'Ever Demand', status: 'soon' },
+			{ id: 'one', name: 'Ever One', status: 'available' },
+			{ id: 'now', name: 'Ever Now', status: 'available' },
+			{ id: 'ops', name: 'Ever Ops', status: 'available' },
+			{ id: 'pay', name: 'Ever Pay', status: 'available' },
+			{ id: 'fire', name: 'Ever Fire', status: 'available' }
+		]);
+		for (const id of LABS_IDS) {
+			const app = EVER_APPS.find((entry) => entry.id === id);
+			expect(app).toMatchObject({
+				url: `https://${id}.example.com/`,
+				domain: `${id}.example.com`,
+				lineKey: `switchers.APP_LINE_${id.toUpperCase()}`,
+				logo: `/assets/ever-apps/${id}.svg`
+			});
+		}
+	});
+
+	it('shows the launcher for one of them alone, and never lists Ever Zero', async () => {
+		const { EVER_APPS, HAS_EVER_APP_SWITCHER } = await loadWithLinks(
+			'pay=https://pay.example.com,zero=https://zero.example.com'
+		);
+
+		expect(HAS_EVER_APP_SWITCHER).toBe(true);
+		expect(EVER_APPS.map(({ id }) => id)).toEqual(['teams', 'demand', 'pay']);
+	});
+});
