@@ -120,7 +120,7 @@ describe('SessionsSection', () => {
 			sessions: [
 				{ ...THIS_DEVICE, appOrigin: 'localhost' },
 				{ ...LAPTOP, appName: 'Ever Gauzy', appOrigin: 'app.gauzy.co' },
-				{ ...LAPTOP, id: 'session-4', appOrigin: 'cloc.ever.co' },
+				{ ...LAPTOP, id: 'session-4', appOrigin: 'rec.ever.co' },
 				UNKNOWN
 			]
 		});
@@ -130,7 +130,7 @@ describe('SessionsSection', () => {
 		expect(screen.getByText(/settings\.sessions\.APP_ON_DEVICE .*"app":"Ever Teams".*Chrome 131/)).toBeTruthy();
 		expect(screen.getByText(/settings\.sessions\.APP_ON_DEVICE .*"app":"Ever Gauzy".*Firefox 133/)).toBeTruthy();
 		expect(
-			screen.getByText(/settings\.sessions\.APP_ON_DEVICE .*"app":"cloc\.ever\.co".*Firefox 133/)
+			screen.getByText(/settings\.sessions\.APP_ON_DEVICE .*"app":"rec\.ever\.co".*Firefox 133/)
 		).toBeTruthy();
 		expect(screen.getByText('settings.sessions.UNKNOWN_DEVICE')).toBeTruthy();
 	});
