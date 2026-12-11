@@ -1182,7 +1182,7 @@ jobs:
       # ("sdk-not-found") and signing is skipped. Provision it here rather than on the host,
       # so the requirement lives in Git and applies to every runner.
       - name: Install .NET SDK (required by Azure Trusted Signing)
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
 
@@ -1548,7 +1548,7 @@ jobs:
       # ("sdk-not-found") and signing is skipped. Provision it here rather than on the host,
       # so the requirement lives in Git and applies to every runner.
       - name: Install .NET SDK (required by Azure Trusted Signing)
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
 
