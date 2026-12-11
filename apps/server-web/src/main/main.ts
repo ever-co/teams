@@ -41,7 +41,7 @@ import WindowFactory from './windows/window-factory';
 import { setupTitlebar } from 'custom-electron-titlebar/main';
 import { config } from '../configs/config';
 import { LOOPBACK_HOST, ProxyConfig } from './helpers/services/server-proxy';
-import { isAppPage, isExternalLink, pickServerSettings } from './util';
+import { everPlatformServerEnv, isAppPage, isExternalLink, pickServerSettings } from './util';
 
 console.log = Log.log;
 Object.assign(console, Log.functions);
@@ -365,6 +365,10 @@ const runServer = async () => {
       { api: serverPath },
       {
         ...pickServerSettings(envVal),
+        // After the stored settings on purpose: this switch is the launch environment's or this app's, never a stored
+        // setting's (`pickServerSettings` leaves it out). The main process never writes to `process.env`, so it is the
+        // environment the app was launched with.
+        ...everPlatformServerEnv(process.env),
         IS_DESKTOP_APP: true,
         // Behind the HTTPS proxy, the web server itself answers on loopback only: on the configured host, its plain HTTP
         // port (DEFAULT_NEXT_PORT) let anyone on the network around the TLS the user turned on.
