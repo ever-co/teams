@@ -28,3 +28,18 @@ describe('the period picker, on a phone', () => {
 		expect(screen.getByTestId('period-popover').classList).toContain('max-w-[calc(100vw-1rem)]');
 	});
 });
+
+/**
+ * Presets plus calendar are taller than a 375 by 812 phone: the popup is capped to the room Base UI measures and
+ * scrolls inside, so no preset or calendar row ends up above or below the screen.
+ */
+describe('the period picker, on a short screen', () => {
+	it('is never taller than the room it has and scrolls inside', () => {
+		render(<PeriodPicker value={PERIOD} onChange={jest.fn()} />);
+
+		const { classList } = screen.getByTestId('period-popover');
+
+		expect(classList).toContain('max-h-(--available-height)');
+		expect(classList).toContain('overflow-y-auto');
+	});
+});

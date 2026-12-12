@@ -133,7 +133,7 @@ export function PeriodPicker({
 				<PopoverContent
 					align="start"
 					sideOffset={6}
-					className="flex w-auto max-w-[calc(100vw-1rem)] p-0 max-sm:flex-col"
+					className="flex max-h-(--available-height) w-auto max-w-[calc(100vw-1rem)] overflow-y-auto p-0 max-sm:flex-col"
 				>
 					<div className="flex w-60 flex-col gap-px p-1 sm:hairline-r sm:border-border max-sm:hairline-b">
 						{presetRows.map((row) => {
