@@ -10,6 +10,7 @@ import { useMemo, Suspense } from 'react';
 import { atom, useAtomValue } from 'jotai';
 import { MinTimerSkeleton } from '@/core/components/common/skeleton/min-timer-skeleton';
 import { pathCarriesItsOwnTimer } from './timer-paths';
+import { NARROW_BAR_GAP, SEARCH_NARROW_BAR, WHATS_NEW_NARROW_BAR } from './narrow-bar';
 import { useTranslations } from 'next-intl';
 import { KeyboardShortcuts } from '../../common/keyboard-shortcuts';
 import { ModalSkeleton } from '@/core/components/common/skeleton/modal-skeleton';
@@ -117,7 +118,7 @@ export function Navbar({
 	}
 
 	return (
-		<nav className={cn('flex items-center gap-2', className)}>
+		<nav className={cn('flex items-center gap-2', NARROW_BAR_GAP, className)}>
 			{isPublicTeam && (
 				<Button size="default" onClick={openModal}>
 					{t('common.JOIN_REQUEST')}
@@ -133,9 +134,9 @@ export function Navbar({
 			{keepsTimerSlot && <MinTimerSkeleton />}
 
 			{/* Phones only: the sidebar is a sheet there, so the palette keeps a trigger in the bar. */}
-			<CommandPaletteTrigger variant="icon" className="md:hidden" />
+			<CommandPaletteTrigger variant="icon" className={cn('md:hidden', SEARCH_NARROW_BAR)} />
 
-			{!isPublicTeam && <WhatsNewButton />}
+			{!isPublicTeam && <WhatsNewButton className={WHATS_NEW_NARROW_BAR} />}
 
 			{!isPublicTeam && <NotificationBell />}
 

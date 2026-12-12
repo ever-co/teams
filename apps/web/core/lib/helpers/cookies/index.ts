@@ -20,6 +20,12 @@ import { deleteCookie, getCookie, setCookie, deleteCookieCrossSite as _deleteCoo
 import { chunk, range } from '@/core/lib/helpers';
 import { tokenCookieChunkCount } from './token-chunks';
 import { ROUTING_LOCALE_COOKIE } from '@/core/lib/i18n/routing-locale-cookie';
+import {
+	TEXT_SIZE_COOKIE_MAX_AGE_SECONDS,
+	isTextSize,
+	textSizeCookieName,
+	type TextSize
+} from '@/core/lib/utils/text-size';
 
 // Re-export for use in other modules
 export const deleteCookieCrossSite = _deleteCookieCrossSite;
@@ -559,6 +565,29 @@ export function setActiveLanguageIdCookie(languageIds: string, ctx?: NextCtx) {
  */
 export function setRoutingLocaleCookie(code: string, ctx?: NextCtx) {
 	return setCookie(ROUTING_LOCALE_COOKIE, code, { ...ctx, path: '/', sameSite: 'lax' });
+}
+
+/** The text size an account chose in this browser, or null when it chose none. Not an auth cookie: a sign-out keeps it. */
+export function getTextSizeCookie(userId: string | null | undefined): TextSize | null {
+	const name = textSizeCookieName(userId);
+	if (!name) {
+		return null;
+	}
+	const stored = getCookie(name);
+	if (!isTextSize(stored)) {
+		return null;
+	}
+	return stored;
+}
+
+/** Whether the browser kept the choice: a browser that refuses cookies is read back as unchanged. */
+export function setTextSizeCookie(userId: string | null | undefined, size: TextSize): boolean {
+	const name = textSizeCookieName(userId);
+	if (!name) {
+		return false;
+	}
+	setCookie(name, size, { maxAge: TEXT_SIZE_COOKIE_MAX_AGE_SECONDS });
+	return getTextSizeCookie(userId) === size;
 }
 
 // Timezone
