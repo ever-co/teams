@@ -145,21 +145,13 @@ Text.Heading = forwardRef<HTMLHeadingElement, HeadingProps>(({ children, classNa
 
 Text.Heading.displayName = 'TextHeading';
 
-/**
- * <label /> by custom
- */
-Text.Label = forwardRef<HTMLLabelElement, Props & React.ComponentPropsWithRef<'label'>>(
-	({ children, className, ...rest }, ref) => {
-		return (
-			<label
-				ref={ref}
-				className={clsxm('ml-2 text-sm font-medium leading-none text-foreground', className)}
-				{...rest}
-			>
-				{children}
-			</label>
-		);
-	}
+/** Form label in the app's text style: small, medium weight, indented one step from its control. */
+const TextLabel = forwardRef<HTMLLabelElement, Props & React.ComponentPropsWithRef<'label'>>(
+	({ children, className, ...rest }, ref) => (
+		<label ref={ref} {...rest} className={clsxm('ml-2 text-sm font-medium leading-none text-foreground', className)}>
+			{children}
+		</label>
+	)
 );
-
-Text.Label.displayName = 'TextLabel';
+TextLabel.displayName = 'TextLabel';
+Text.Label = TextLabel;

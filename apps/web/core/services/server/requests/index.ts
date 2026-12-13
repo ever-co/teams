@@ -19,10 +19,8 @@ export * from './request-to-join-team';
 export * from './task-linked-issue';
 export * from './project';
 
-//personal setting request export
+// User profile updates and the tenant language list
 export * from './settings';
-
-//personal setting request export
 export * from './languages';
 export * from './taskStatus';
 export * from './task-priorities';

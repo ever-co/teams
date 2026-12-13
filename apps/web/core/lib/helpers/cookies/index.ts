@@ -544,14 +544,13 @@ export function getActiveUserTaskCookie(ctx?: NextCtx) {
 	return null;
 }
 
-// Active language id
-export function getActiveLanguageIdCookie(ctx?: NextCtx) {
-	return getCookie(ACTIVE_LANGUAGE_COOKIE_NAME, ctx) as string;
-}
+/** Code of the language the user picked (session cookie, read on the server too). */
+export const getActiveLanguageIdCookie = (ctx?: NextCtx): string =>
+	getCookie(ACTIVE_LANGUAGE_COOKIE_NAME, ctx) as string;
 
-export function setActiveLanguageIdCookie(languageIds: string, ctx?: NextCtx) {
-	return setCookie(ACTIVE_LANGUAGE_COOKIE_NAME, languageIds, sessionWrite(ctx));
-}
+/** Stores the picked language code for this session. */
+export const setActiveLanguageIdCookie = (languageCode: string, ctx?: NextCtx) =>
+	setCookie(ACTIVE_LANGUAGE_COOKIE_NAME, languageCode, sessionWrite(ctx));
 
 /**
  * The language the routing gives to a link that names none. Written when the person picks a language, so the next

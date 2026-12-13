@@ -25,7 +25,7 @@ export const TeamsDropDown = () => {
 							<div className="flex justify-between items-center w-full">
 								<div className="flex items-center justify-center gap-2">
 									<div className="flex size-6 items-center justify-center rounded-md bg-foreground/5 text-[10px] font-medium text-muted-foreground">
-										{activeTeam ? imgTitle(activeTeam.name) : ''}
+										{activeTeam?.name ? imgTitle(activeTeam.name) : null}
 									</div>
 									<span className="truncate text-sm text-foreground">{activeTeam?.name}</span>
 								</div>
@@ -114,7 +114,7 @@ function CreateNewTeam({ setEdit }: { setEdit: (value: React.SetStateAction<bool
 		e.preventDefault();
 		setError(null);
 		const form = new FormData(e.currentTarget);
-		const name = form.get('name') || '';
+		const name = String(form.get('name') ?? '');
 
 		createOrganizationTeam(name.toString())
 			.then(() => {
