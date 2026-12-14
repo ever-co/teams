@@ -3,8 +3,6 @@ import { customBaseUrlOf, presetBaseUrlOf } from './chat-endpoint';
 import { checkCustomBaseUrl } from './custom-base-url';
 import { createGuardedFetch } from './guarded-fetch';
 
-export const DEFAULT_CHAT_MODEL = 'gpt-4o-mini';
-
 type ChatProviderInput = {
 	apiKey: string;
 	provider?: string;

@@ -57,7 +57,7 @@ function completionStream(text: string) {
 			id: 'completion-1',
 			object: 'chat.completion.chunk',
 			created: 1760000000,
-			model: 'gpt-4o-mini',
+			model: 'gpt-6-luna',
 			choices: [{ index: 0, delta, finish_reason: finishReason }]
 		})}\n\n`;
 	return new Response(`${chunk({ role: 'assistant', content: text }, null)}${chunk({}, 'stop')}data: [DONE]\n\n`, {
@@ -254,13 +254,53 @@ describe('POST /api/chat', () => {
 		});
 
 		it('passes an image URL on to a chat model, which takes it as it is', async () => {
-			const response = await POST(withImageUrl('gpt-4o-mini'));
+			const response = await POST(withImageUrl('gpt-6-luna'));
 
 			expect(response.status).toBe(200);
 			// The stream runs the prompt preparation and the provider request: read it before checking the fetch
 			expect(await streamedText(response)).toBe('Hello');
 			expect(globalFetch).toHaveBeenCalledTimes(1);
 			expect(String(globalFetch.mock.calls[0][0])).toBe('https://api.openai.com/v1/chat/completions');
+		});
+	});
+
+	describe('the model the person set', () => {
+		async function sentTo(provider: jest.Mock, config: Record<string, unknown>) {
+			const response = await POST(chatRequest({ apiKey: 'sk-test', ...config }));
+			expect(await streamedText(response)).toBe('Hello');
+			const [, init] = provider.mock.calls[0] as [unknown, { body: string }];
+			return JSON.parse(init.body) as Record<string, unknown>;
+		}
+
+		it('asks OpenAI for gpt-6-luna when none is set, with the whole output limit left for the answer', async () => {
+			const body = await sentTo(globalFetch, { provider: 'openai' });
+
+			expect(body).toMatchObject({
+				model: 'gpt-6-luna',
+				reasoning_effort: 'none',
+				max_completion_tokens: 4000,
+				stream: true
+			});
+			expect(body).not.toHaveProperty('max_tokens');
+			expect(body).not.toHaveProperty('temperature');
+		});
+
+		it('keeps a model typed by hand, with its own reasoning', async () => {
+			const body = await sentTo(globalFetch, { provider: 'openai', model: 'gpt-6.1-terra' });
+
+			expect(body.model).toBe('gpt-6.1-terra');
+			expect(body).not.toHaveProperty('reasoning_effort');
+		});
+
+		it('adds no reasoning setting on an endpoint of their own, which may refuse it', async () => {
+			const body = await sentTo(mockGuardedFetch, {
+				provider: 'custom',
+				model: 'gpt-6-luna',
+				baseURL: 'https://llm.example.com/v1'
+			});
+
+			expect(body.model).toBe('gpt-6-luna');
+			expect(body).not.toHaveProperty('reasoning_effort');
 		});
 	});
 
