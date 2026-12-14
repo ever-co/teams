@@ -2,6 +2,7 @@
 import { generateText, Output } from 'ai';
 import { z } from 'zod';
 import { paidLanguageLinks } from './server-providers';
+import { transcribeDictation } from './transcription';
 
 const PROVIDER_VARIABLES = [
 	'AI_FREE_PROVIDERS',
@@ -74,5 +75,40 @@ describe('OpenRouter', () => {
 			response_format: { type: 'json_schema' }
 		});
 		expect(output).toEqual({ title: 'Fix it' });
+	});
+});
+
+describe('OpenAI speech to text', () => {
+	const recording = { bytes: new Uint8Array([1, 2, 3, 4]), mediaType: 'audio/webm' };
+
+	function dictate() {
+		return transcribeDictation(recording, new AbortController().signal);
+	}
+
+	beforeEach(() => {
+		process.env.OPENAI_API_KEY = 'sk-test';
+		// What OpenAI documents for this model: the text, and every language it heard.
+		answersWith({ text: 'Bonjour, call me back', languages: [{ code: 'fr' }, { code: 'en' }] });
+	});
+
+	it('uploads the recording to gpt-transcribe, with no field that model does not take', async () => {
+		const result = await dictate();
+
+		const { url, body } = sentRequest();
+		const form = body as FormData;
+		expect(url).toBe('https://api.openai.com/v1/audio/transcriptions');
+		expect(form.get('model')).toBe('gpt-transcribe');
+		expect((form.get('file') as File).name).toBe('audio.webm');
+		expect([...form.keys()].sort()).toEqual(['file', 'model']);
+		expect(result).toEqual({ text: 'Bonjour, call me back', isSilent: false });
+	});
+
+	it('still uses the model the deployment set', async () => {
+		process.env.OPENAI_TRANSCRIPTION_MODEL = 'gpt-4o-transcribe';
+
+		await dictate();
+
+		const form = sentRequest().body as FormData;
+		expect(form.get('model')).toBe('gpt-4o-transcribe');
 	});
 });
