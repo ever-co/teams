@@ -11,6 +11,7 @@ import {
 } from '@/core/components/common/dialog';
 import { Input } from '@/core/components/common/input';
 import { Button } from '@/core/components/duplicated-components/_button';
+import { DEFAULT_CHAT_MODEL } from '@/core/lib/chat/chat-models';
 import { cn } from '@/core/lib/helpers';
 import { useTranslations } from 'next-intl';
 
@@ -29,7 +30,7 @@ interface ChatConfigDialogProps {
 }
 
 const PROVIDERS = [
-	{ value: 'openai' as const, label: 'OpenAI', defaultModel: 'gpt-4o-mini' },
+	{ value: 'openai' as const, label: 'OpenAI', defaultModel: DEFAULT_CHAT_MODEL },
 	{ value: 'groq' as const, label: 'Groq', defaultModel: 'llama-3.3-70b-versatile' },
 	{ value: 'together' as const, label: 'Together AI', defaultModel: 'meta-llama/Llama-3.3-70B-Instruct-Turbo' },
 	{ value: 'custom' as const, label: 'Custom (OpenAI-compatible)', defaultModel: '' }
@@ -39,7 +40,7 @@ const PROVIDERS_INDEX = new Map(PROVIDERS.map((provider) => [provider.value, pro
 const DEFAULT_PROVIDER: ChatConfig['provider'] = 'openai';
 
 function defaultModelOf(provider: ChatConfig['provider']) {
-	return PROVIDERS_INDEX.get(provider)?.defaultModel || 'gpt-4o-mini';
+	return PROVIDERS_INDEX.get(provider)?.defaultModel || DEFAULT_CHAT_MODEL;
 }
 
 function initialModelOf(config: ChatConfig | null) {
