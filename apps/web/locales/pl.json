@@ -3587,7 +3587,7 @@
 		"API_KEY_PLACEHOLDER": "sk-...",
 		"API_KEY_HINT": "Twój klucz jest przechowywany lokalnie i wysyłany do API czatu tylko wtedy, gdy korzystasz z Ever SI.",
 		"MODEL_LABEL": "Model",
-		"MODEL_PLACEHOLDER": "gpt-4o-mini",
+		"MODEL_PLACEHOLDER": "gpt-6-luna",
 		"BASE_URL_LABEL": "Bazowy URL",
 		"BASE_URL_PLACEHOLDER": "https://api.example.com/v1",
 		"CANCEL": "Anuluj",
