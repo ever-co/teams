@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import type { ChatConfig } from '@/core/components/features/chat-panel/components/chat-config-dialog';
+import { chatModelOf } from '@/core/lib/chat/chat-models';
 
 const CHAT_CONFIG_KEY = 'ever-teams-chat-config';
 
@@ -17,12 +18,21 @@ function readRawConfig() {
 	}
 }
 
+/** The model shown is the one that answers, even when the saved one has stopped. */
+function withAnsweringModel(config: ChatConfig | null): ChatConfig | null {
+	if (!config?.model) {
+		return config;
+	}
+	return { ...config, model: chatModelOf(config) };
+}
+
 function parseConfig(raw: string | null): ChatConfig | null {
 	if (!raw) {
 		return null;
 	}
 	try {
-		return JSON.parse(raw) as ChatConfig;
+		const saved = JSON.parse(raw) as ChatConfig | null;
+		return withAnsweringModel(saved);
 	} catch {
 		return null;
 	}
@@ -72,7 +82,7 @@ function subscribeToConfig(listener: () => void) {
 }
 
 function storeConfig(config: ChatConfig) {
-	configSnapshot = config;
+	configSnapshot = withAnsweringModel(config);
 	notifyConfigListeners();
 	try {
 		const serialized = JSON.stringify(config);
