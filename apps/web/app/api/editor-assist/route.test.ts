@@ -56,6 +56,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	global.fetch = originalFetch;
+	jest.restoreAllMocks();
 });
 
 describe('POST /api/editor-assist with the person’s own settings', () => {
@@ -63,6 +64,14 @@ describe('POST /api/editor-assist with the person’s own settings', () => {
 		const body = await sentToOpenAi({ provider: 'openai' });
 
 		expect(body).toMatchObject({ model: 'gpt-6-luna', reasoning_effort: 'none', max_completion_tokens: 3000 });
+	});
+
+	it('writes with gpt-6-luna once OpenAI has stopped the saved gpt-4o-mini', async () => {
+		jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2027-01-14T00:00:00Z'));
+
+		const body = await sentToOpenAi({ provider: 'openai', model: 'gpt-4o-mini' });
+
+		expect(body).toMatchObject({ model: 'gpt-6-luna', reasoning_effort: 'none' });
 	});
 
 	it('keeps a model typed by hand, with its own reasoning', async () => {

@@ -104,6 +104,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	global.fetch = originalFetch;
+	jest.restoreAllMocks();
 });
 
 describe('POST /api/chat', () => {
@@ -283,6 +284,23 @@ describe('POST /api/chat', () => {
 			});
 			expect(body).not.toHaveProperty('max_tokens');
 			expect(body).not.toHaveProperty('temperature');
+		});
+
+		it('keeps a saved gpt-4o-mini while OpenAI serves it', async () => {
+			jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2027-01-13T23:59:59Z'));
+
+			const body = await sentTo(globalFetch, { provider: 'openai', model: 'gpt-4o-mini' });
+
+			expect(body.model).toBe('gpt-4o-mini');
+			expect(body).not.toHaveProperty('reasoning_effort');
+		});
+
+		it('answers with gpt-6-luna once OpenAI has stopped the saved gpt-4o-mini', async () => {
+			jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2027-01-14T00:00:00Z'));
+
+			const body = await sentTo(globalFetch, { provider: 'openai', model: 'gpt-4o-mini' });
+
+			expect(body).toMatchObject({ model: 'gpt-6-luna', reasoning_effort: 'none' });
 		});
 
 		it('keeps a model typed by hand, with its own reasoning', async () => {
