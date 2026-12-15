@@ -50,6 +50,17 @@ function initialModelOf(config: ChatConfig | null) {
 	return defaultModelOf(config?.provider ?? DEFAULT_PROVIDER);
 }
 
+/** The same saved settings shown with another model, as on the day the saved model stops. */
+function differsOnlyByModel(previous: ChatConfig | null, next: ChatConfig | null) {
+	if (!previous || !next) {
+		return false;
+	}
+	const isSameApiKey = previous.apiKey === next.apiKey;
+	const isSameProvider = previous.provider === next.provider;
+	const isSameBaseURL = previous.baseURL === next.baseURL;
+	return isSameApiKey && isSameProvider && isSameBaseURL;
+}
+
 interface ChatConfigFormProps {
 	config: ChatConfig | null;
 	onSave: (config: ChatConfig) => void;
@@ -70,11 +81,18 @@ export function ChatConfigForm({ config, onSave, onCancel }: Readonly<ChatConfig
 	const t = useTranslations();
 
 	if (syncedConfig !== config) {
+		// Only the shown model changing must not wipe what the person is typing.
+		const keepsEdits = differsOnlyByModel(syncedConfig, config);
+		const isModelUntouched = model === initialModelOf(syncedConfig);
 		setSyncedConfig(config);
-		setApiKey(config?.apiKey ?? '');
-		setProvider(config?.provider ?? DEFAULT_PROVIDER);
-		setModel(initialModelOf(config));
-		setBaseURL(config?.baseURL ?? '');
+		if (!keepsEdits) {
+			setApiKey(config?.apiKey ?? '');
+			setProvider(config?.provider ?? DEFAULT_PROVIDER);
+			setBaseURL(config?.baseURL ?? '');
+		}
+		if (!keepsEdits || isModelUntouched) {
+			setModel(initialModelOf(config));
+		}
 	}
 
 	const handleProviderChange = (newProvider: ChatConfig['provider']) => {
