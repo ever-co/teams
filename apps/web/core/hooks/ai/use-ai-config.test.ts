@@ -55,6 +55,22 @@ describe('a saved gpt-4o-mini', () => {
 		expect(result.current.config?.model).toBe('gpt-6-luna');
 	});
 
+	it('is shown as gpt-6-luna in a tab left open over that day, without a reload', () => {
+		onDate('2027-01-13T23:59:59Z');
+		const { result, rerender } = renderHook(() => useAiConfig());
+		act(() => {
+			localStorage.setItem(CONFIG_KEY, JSON.stringify(SAVED));
+			window.dispatchEvent(new StorageEvent('storage', { key: CONFIG_KEY }));
+		});
+		expect(result.current.config?.model).toBe('gpt-4o-mini');
+
+		onDate('2027-01-14T00:00:01Z');
+		rerender();
+
+		expect(result.current.config?.model).toBe('gpt-6-luna');
+		expect(savedInBrowser()).toEqual(SAVED);
+	});
+
 	it('stays on an endpoint of their own', () => {
 		onDate('2027-01-14T00:00:00Z');
 		const ownEndpoint: ChatConfig = { ...SAVED, provider: 'custom', baseURL: 'https://llm.example.com/v1' };

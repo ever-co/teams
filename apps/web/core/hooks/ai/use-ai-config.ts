@@ -8,7 +8,11 @@ const CHAT_CONFIG_KEY = 'ever-teams-chat-config';
 
 const configListeners = new Set<() => void>();
 
-let configSnapshot: ChatConfig | null | undefined;
+/** The settings as this browser holds them. */
+let savedConfig: ChatConfig | null | undefined;
+/** The same settings as the screens show them, and the saved ones they were made from. */
+let shownConfig: ChatConfig | null = null;
+let shownFrom: ChatConfig | null | undefined;
 
 function readRawConfig() {
 	try {
@@ -18,21 +22,12 @@ function readRawConfig() {
 	}
 }
 
-/** The model shown is the one that answers, even when the saved one has stopped. */
-function withAnsweringModel(config: ChatConfig | null): ChatConfig | null {
-	if (!config?.model) {
-		return config;
-	}
-	return { ...config, model: chatModelOf(config) };
-}
-
 function parseConfig(raw: string | null): ChatConfig | null {
 	if (!raw) {
 		return null;
 	}
 	try {
-		const saved = JSON.parse(raw) as ChatConfig | null;
-		return withAnsweringModel(saved);
+		return JSON.parse(raw) as ChatConfig;
 	} catch {
 		return null;
 	}
@@ -40,14 +35,38 @@ function parseConfig(raw: string | null): ChatConfig | null {
 
 function loadConfigFromStorage() {
 	const raw = readRawConfig();
-	configSnapshot = parseConfig(raw);
+	savedConfig = parseConfig(raw);
 }
 
+/** The model shown is the one that answers, even when the saved one has stopped. */
+function shownConfigOf(saved: ChatConfig | null): ChatConfig | null {
+	if (!saved?.model) {
+		return saved;
+	}
+	const model = chatModelOf(saved);
+	if (model === saved.model) {
+		return saved;
+	}
+	return { ...saved, model };
+}
+
+/**
+ * Worked out again on each read: a tab left open over the day the saved model stops shows the model that answers
+ * from its next render on, without a reload. The same object comes back while nothing changed.
+ */
 function readConfigSnapshot() {
-	if (configSnapshot === undefined) {
+	if (savedConfig === undefined) {
 		loadConfigFromStorage();
 	}
-	return configSnapshot ?? null;
+	const saved = savedConfig ?? null;
+	const shown = shownConfigOf(saved);
+	const isSameSaved = shownFrom === saved;
+	const isSameModel = shownConfig?.model === shown?.model;
+	if (!isSameSaved || !isSameModel) {
+		shownConfig = shown;
+		shownFrom = saved;
+	}
+	return shownConfig;
 }
 
 function readServerConfigSnapshot(): ChatConfig | null {
@@ -82,7 +101,7 @@ function subscribeToConfig(listener: () => void) {
 }
 
 function storeConfig(config: ChatConfig) {
-	configSnapshot = withAnsweringModel(config);
+	savedConfig = config;
 	notifyConfigListeners();
 	try {
 		const serialized = JSON.stringify(config);
