@@ -16,6 +16,7 @@ export enum ETimeLogSource {
 	HUBSTAFF = 'HUBSTAFF',
 	UPWORK = 'UPWORK',
 	TEAMS = 'TEAMS',
+	// Gauzy's stored source value for time logged by Ever Teams' former timer app: kept as stored (shown as "Teams (legacy)")
 	CLOC = 'CLOC',
 }
 

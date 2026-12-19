@@ -948,7 +948,10 @@ describe('useDocsAutosave, restoring a version', () => {
 		});
 		expect(view.result.current.state).toBe('error');
 		if (!restoreFailsFirst) act(() => release(false));
-		await waitFor(() => expect(contentsSaved().slice(before)).toEqual(['<p>newer</p>']), { timeout: 5_000 });
+		// The resumed autosave waits for its 2-s delay, a real timer. On a loaded CI pod the test process can stall
+		// past it, and waitFor's timeout then fires before its next check sees the save (the stage gate of develop
+		// 46d2fcb48 failed so), so the wait leaves room well past the delay. A passing run still takes about 2 s.
+		await waitFor(() => expect(contentsSaved().slice(before)).toEqual(['<p>newer</p>']), { timeout: 15_000 });
 		view.unmount();
 	});
 });

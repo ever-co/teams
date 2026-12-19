@@ -711,7 +711,10 @@
 				"APPS": "Apps e sites",
 				"NO_APPS": "Nenhuma app nem site registado nestes dez minutos.",
 				"OPEN_FULL": "Abrir a captura em tamanho real",
-				"SHOT_OF": "Captura {index} de {count}"
+				"SHOT_OF": "Captura {index} de {count}",
+				"DOWNLOAD_SHOT": "Descarregar a captura",
+				"DOWNLOAD_OPENED": "Não foi possível descarregar a captura, foi aberta numa nova aba",
+				"DOWNLOAD_FAILED": "Não foi possível descarregar a captura. Permita pop-ups para este site para abrir a captura numa nova aba."
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, one {Editar # entrada} other {Editar # entradas}}",
@@ -3591,6 +3594,10 @@
 		"SAVE": "Salvar"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "Company SI via Gauzy",
+		"COMPANY_SCOPE": "Apenas a pergunta é enviada ao Gauzy. A resposta desaparece após um minuto e não fica no histórico do navegador.",
+		"COMPANY_UNAVAILABLE": "O Company SI não está disponível para esta organização.",
+		"COMPANY_EMPTY": "Nenhuma fonte autorizada encontrada.",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "Excluir conversa",
 		"CONFIGURATION": "Configuração",
@@ -3872,6 +3879,11 @@
 		"APP_LINE_TRADUORA": "Gestão de traduções para equipes",
 		"APP_LINE_DEMAND": "Comércio e marketplaces sob demanda",
 		"APP_LINE_TECH": "Engenheiros e agentes operados para contratar",
+		"APP_LINE_ONE": "A plataforma aberta por trás dos apps Ever",
+		"APP_LINE_NOW": "O mercado aberto do tempo",
+		"APP_LINE_OPS": "Centro de controle para agentes de IA e equipes",
+		"APP_LINE_PAY": "Pagamentos que fluem por segundo",
+		"APP_LINE_FIRE": "IA local, ajustada à sua máquina",
 		"ADD_APP": "Adicionar",
 		"ADD_APPS_IN_PLATFORM": "Adicione seus próprios apps no Ever Platform",
 		"OTHER_ORGANIZATIONS_LOADING": "Carregando suas outras organizações",
@@ -6692,6 +6704,8 @@
 			"STEP": "Etapa {step} de {total}",
 			"TEAM": "Com minha equipe",
 			"TEAM_TEXT": "Dê um nome à sua equipe agora. Você vai gerenciá-la.",
+			"TERMS_NOTICE": "Ao criar uma conta, você concorda com os <terms>Termos de serviço</terms> e toma ciência da <privacy>Política de privacidade</privacy>.",
+			"TERMS_ONLY_NOTICE": "Ao criar uma conta, você concorda com os <terms>Termos de serviço</terms>.",
 			"TITLE": "Crie sua conta",
 			"USE_ANOTHER_EMAIL": "Usar outro e-mail"
 		},

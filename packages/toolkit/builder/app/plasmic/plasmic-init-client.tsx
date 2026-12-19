@@ -4,7 +4,7 @@ import '../globals.css'; // Path to your global CSS file
 import { PlasmicRootProvider } from '@plasmicapp/loader-nextjs';
 import { PREVIEW_PLASMIC } from './plasmic-init';
 import {
-	TeamsModernCloc,
+	TeamsModernTimer,
 	TeamsSmallTimer,
 	TeamsBasicProgress,
 	BasicCalendar,
@@ -50,7 +50,7 @@ PREVIEW_PLASMIC.registerComponent(ThemeSelect, {
 	props: {}
 });
 
-PREVIEW_PLASMIC.registerComponent(TeamsModernCloc, {
+PREVIEW_PLASMIC.registerComponent(TeamsModernTimer, {
 	name: 'Teams Modern',
 	props: {
 		showProgress: {
