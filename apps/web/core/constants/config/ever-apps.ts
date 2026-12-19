@@ -2,7 +2,20 @@
 import type { DottedLanguageObjectStringPaths } from 'next-intl';
 import { readRuntimeEnv } from '@/env-config';
 
-type EverAppId = 'gauzy' | 'teams' | 'works' | 'platform' | 'demand' | 'rec' | 'traduora' | 'tech';
+type EverAppId =
+	| 'gauzy'
+	| 'teams'
+	| 'works'
+	| 'platform'
+	| 'demand'
+	| 'rec'
+	| 'traduora'
+	| 'tech'
+	| 'one'
+	| 'now'
+	| 'ops'
+	| 'pay'
+	| 'fire';
 
 /** As Ever Platform's catalog (`GET /v1/products`): `soon` is listed with its chip, even without a link. */
 export type EverAppStatus = 'available' | 'beta' | 'soon';
@@ -45,7 +58,15 @@ const EVER_APP_ENTRIES: ReadonlyArray<EverAppEntry> = [
 	entry('traduora', 'Ever Traduora', 'traduora.png'),
 	// Coming soon: listed with its chip while the deployment gives it no link, a plain row once it does.
 	entry('demand', 'Ever Demand', 'demand.svg', 'soon'),
-	entry('tech', 'Ever Tech', 'tech.svg')
+	entry('tech', 'Ever Tech', 'tech.svg'),
+	// The apps born in Ever Labs, after the eight. Like every app but this one, each is listed only when the
+	// deployment links it: the develop and stage deployments name them, production does not yet. Ever Zero is a
+	// framework inside Ever One, not an app: it is never listed.
+	entry('one', 'Ever One', 'one.svg'),
+	entry('now', 'Ever Now', 'now.svg'),
+	entry('ops', 'Ever Ops', 'ops.svg'),
+	entry('pay', 'Ever Pay', 'pay.svg'),
+	entry('fire', 'Ever Fire', 'fire.svg')
 ];
 
 /** Where "+ Add" leads in Ever Platform: the page that adds an app, for whichever organization the person picks. */

@@ -711,7 +711,10 @@
 				"APPS": "应用和网站",
 				"NO_APPS": "这十分钟内没有记录任何应用或网站。",
 				"OPEN_FULL": "打开原尺寸截图",
-				"SHOT_OF": "第 {index} 张截图，共 {count} 张"
+				"SHOT_OF": "第 {index} 张截图，共 {count} 张",
+				"DOWNLOAD_SHOT": "下载截图",
+				"DOWNLOAD_OPENED": "无法下载截图，已在新标签页中打开",
+				"DOWNLOAD_FAILED": "无法下载截图。请允许此网站的弹出窗口，以便在新标签页中打开。"
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, other {编辑 # 条记录}}",
@@ -3591,6 +3594,10 @@
 		"SAVE": "保存"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "通过 Gauzy 使用 Company SI",
+		"COMPANY_SCOPE": "只有你的问题会发送至 Gauzy。回答将在一分钟后清除，也不会保存到浏览器历史记录。",
+		"COMPANY_UNAVAILABLE": "此组织暂时无法使用 Company SI。",
+		"COMPANY_EMPTY": "未找到获准使用的依据。",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "删除对话",
 		"CONFIGURATION": "配置",
@@ -3872,6 +3879,11 @@
 		"APP_LINE_TRADUORA": "面向团队的翻译管理",
 		"APP_LINE_DEMAND": "电商与按需交易市场",
 		"APP_LINE_TECH": "可聘用的工程师与托管智能体",
+		"APP_LINE_ONE": "Ever 应用背后的开放平台",
+		"APP_LINE_NOW": "开放的时间市场",
+		"APP_LINE_OPS": "AI 智能体与团队的任务控制中心",
+		"APP_LINE_PAY": "按秒流动的支付",
+		"APP_LINE_FIRE": "本地 AI，为你的机器调优",
 		"ADD_APP": "添加",
 		"ADD_APPS_IN_PLATFORM": "在 Ever Platform 中添加你自己的应用",
 		"OTHER_ORGANIZATIONS_LOADING": "正在加载你的其他组织",
@@ -6692,6 +6704,8 @@
 			"STEP": "第 {step} 步，共 {total} 步",
 			"TEAM": "和我的团队一起",
 			"TEAM_TEXT": "现在为团队命名。你将担任团队经理。",
+			"TERMS_NOTICE": "创建账户即表示你同意<terms>服务条款</terms>并知悉<privacy>隐私政策</privacy>。",
+			"TERMS_ONLY_NOTICE": "创建账户即表示你同意<terms>服务条款</terms>。",
 			"TITLE": "创建你的账户",
 			"USE_ANOTHER_EMAIL": "使用其他邮箱"
 		},

@@ -711,7 +711,10 @@
 				"APPS": "Apps and sites",
 				"NO_APPS": "No app or site recorded in these ten minutes.",
 				"OPEN_FULL": "Open the full-size screenshot",
-				"SHOT_OF": "Screenshot {index} of {count}"
+				"SHOT_OF": "Screenshot {index} of {count}",
+				"DOWNLOAD_SHOT": "Download the screenshot",
+				"DOWNLOAD_OPENED": "Could not download the screenshot, it opened in a new tab",
+				"DOWNLOAD_FAILED": "Could not download the screenshot. Allow pop-ups for this site to open it in a new tab."
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, one {Edit # entry} other {Edit # entries}}",
@@ -3591,6 +3594,10 @@
 		"SAVE": "Save"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "Company SI via Gauzy",
+		"COMPANY_SCOPE": "Only your question goes to Gauzy. The answer clears after one minute and stays out of browser history.",
+		"COMPANY_UNAVAILABLE": "Company SI is unavailable for this organization.",
+		"COMPANY_EMPTY": "No approved evidence found.",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "Delete conversation",
 		"CONFIGURATION": "Configuration",
@@ -3872,6 +3879,11 @@
 		"APP_LINE_TRADUORA": "Translation management for teams",
 		"APP_LINE_DEMAND": "Commerce and on-demand marketplaces",
 		"APP_LINE_TECH": "Engineers and operated agents for hire",
+		"APP_LINE_ONE": "The open platform under Ever apps",
+		"APP_LINE_NOW": "The open market for time",
+		"APP_LINE_OPS": "Mission control for AI agents and teams",
+		"APP_LINE_PAY": "Payments that stream by the second",
+		"APP_LINE_FIRE": "Local AI, tuned to your machine",
 		"ADD_APP": "Add",
 		"ADD_APPS_IN_PLATFORM": "Add your own apps in Ever Platform",
 		"OTHER_ORGANIZATIONS_LOADING": "Loading your other organizations",
@@ -6692,6 +6704,8 @@
 			"STEP": "Step {step} of {total}",
 			"TEAM": "With my team",
 			"TEAM_TEXT": "Name your team now. You will be its manager.",
+			"TERMS_NOTICE": "By creating an account you agree to the <terms>Terms of service</terms> and acknowledge the <privacy>Privacy policy</privacy>.",
+			"TERMS_ONLY_NOTICE": "By creating an account you agree to the <terms>Terms of service</terms>.",
 			"TITLE": "Create your account",
 			"USE_ANOTHER_EMAIL": "Use another e-mail"
 		},

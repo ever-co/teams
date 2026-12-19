@@ -711,7 +711,10 @@
 				"APPS": "אפליקציות ואתרים",
 				"NO_APPS": "לא נרשמו אפליקציה או אתר בעשר הדקות האלה.",
 				"OPEN_FULL": "פתיחת צילום המסך בגודל מלא",
-				"SHOT_OF": "צילום מסך {index} מתוך {count}"
+				"SHOT_OF": "צילום מסך {index} מתוך {count}",
+				"DOWNLOAD_SHOT": "הורדת צילום המסך",
+				"DOWNLOAD_OPENED": "לא ניתן להוריד את צילום המסך, הוא נפתח בכרטיסייה חדשה",
+				"DOWNLOAD_FAILED": "לא ניתן להוריד את צילום המסך. אפשרו חלונות קופצים לאתר הזה כדי לפתוח אותו בכרטיסייה חדשה."
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, one {עריכת רישום אחד} two {עריכת שני רישומים} other {עריכת # רישומים}}",
@@ -3591,6 +3594,10 @@
 		"SAVE": "שמירה"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "Company SI דרך Gauzy",
+		"COMPANY_SCOPE": "רק השאלה נשלחת אל Gauzy. התשובה נמחקת כעבור דקה ואינה נשמרת בהיסטוריית הדפדפן.",
+		"COMPANY_UNAVAILABLE": "שירות Company SI אינו זמין לארגון הזה.",
+		"COMPANY_EMPTY": "לא נמצאו מקורות מאושרים.",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "מחק שיחה",
 		"CONFIGURATION": "הגדרות",
@@ -3872,6 +3879,11 @@
 		"APP_LINE_TRADUORA": "ניהול תרגומים לצוותים",
 		"APP_LINE_DEMAND": "מסחר ושווקים לפי דרישה",
 		"APP_LINE_TECH": "מהנדסים וסוכנים מנוהלים להעסקה",
+		"APP_LINE_ONE": "הפלטפורמה הפתוחה שמתחת לאפליקציות של Ever",
+		"APP_LINE_NOW": "השוק הפתוח לזמן",
+		"APP_LINE_OPS": "מרכז בקרה לסוכני AI ולצוותים",
+		"APP_LINE_PAY": "תשלומים שזורמים בכל שנייה",
+		"APP_LINE_FIRE": "בינה מלאכותית מקומית, מכוונת למכונה שלך",
 		"ADD_APP": "הוספה",
 		"ADD_APPS_IN_PLATFORM": "הוסף אפליקציות משלך ב-Ever Platform",
 		"OTHER_ORGANIZATIONS_LOADING": "טוען את הארגונים האחרים שלך",
@@ -6692,6 +6704,8 @@
 			"STEP": "שלב {step} מתוך {total}",
 			"TEAM": "עם הצוות שלי",
 			"TEAM_TEXT": "תנו שם לצוות עכשיו. הניהול שלו יהיה בידיכם.",
+			"TERMS_NOTICE": "ביצירת חשבון אתם מסכימים ל<terms>תנאי השימוש</terms> ולוקחים לידיעתכם את <privacy>מדיניות הפרטיות</privacy>.",
+			"TERMS_ONLY_NOTICE": "ביצירת חשבון אתם מסכימים ל<terms>תנאי השימוש</terms>.",
 			"TITLE": "צרו את החשבון שלכם",
 			"USE_ANOTHER_EMAIL": "שימוש בדוא״ל אחר"
 		},
