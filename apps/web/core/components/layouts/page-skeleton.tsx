@@ -64,7 +64,7 @@ export function ToolbarBandSkeleton({
 	const hasTitle = Boolean(title);
 	const hasSecondRow = controlWidths.length > 0 || trailingWidths.length > 0;
 	return (
-		<div className="px-4" aria-hidden="true">
+		<div className="@container/band px-4" aria-hidden="true">
 			<div className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-2.5">
 				<div className="flex min-w-0 items-baseline gap-2">
 					{hasTitle && <h1 className="truncate text-lg font-semibold text-foreground">{title}</h1>}
@@ -77,7 +77,7 @@ export function ToolbarBandSkeleton({
 			</div>
 			{hasSecondRow && (
 				<div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-					<div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+					<div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 @max-[21.4rem]/band:basis-full">
 						<ToolbarPills widths={controlWidths} />
 					</div>
 					<div className="flex items-center gap-2">
