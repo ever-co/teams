@@ -24,7 +24,7 @@ export function startNotesOf(
  * waited (a daily plan dialog filled in first), the notes wait with it: the continuation that handed them takes them
  * back once it is given up, so they never ride on a later, unrelated start of the same task.
  */
-export function notesForStartOf(pending: TTimerStartNotes | null, taskId: string): string | undefined {
+export function notesForStartOf(pending: TTimerStartNotes | null, taskId: string | undefined): string | undefined {
 	if (!pending) {
 		return undefined;
 	}

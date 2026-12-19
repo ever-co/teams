@@ -1,4 +1,9 @@
-import { taskOnStartProject, teamDefaultProjectId, timerStartProjectId } from './team-default-project';
+import {
+	billableSubjectOf,
+	taskOnStartProject,
+	teamDefaultProjectId,
+	timerStartProjectId
+} from './team-default-project';
 
 describe('teamDefaultProjectId', () => {
 	it('takes the default project the team names, wherever it sits among its projects', () => {
@@ -53,5 +58,25 @@ describe('taskOnStartProject', () => {
 			projectId: 'project-task'
 		});
 		expect(taskOnStartProject(null, team)).toBeNull();
+	});
+});
+
+describe('billableSubjectOf', () => {
+	const team = { defaultProjectId: 'project-team', projects: [{ id: 'project-team' }] };
+
+	it('reads a task on its start project, whatever the organization allows', () => {
+		const task = { id: 'task-a', projectId: null };
+
+		expect(billableSubjectOf(task, team, false)).toEqual({ id: 'task-a', projectId: 'project-team' });
+		expect(billableSubjectOf(task, team, true)).toEqual({ id: 'task-a', projectId: 'project-team' });
+	});
+
+	it("reads a start with no task from the team's default project when the organization allows it", () => {
+		expect(billableSubjectOf(null, team, true)).toEqual({ projectId: 'project-team' });
+		expect(billableSubjectOf(undefined, { projects: [] }, true)).toEqual({ projectId: null });
+	});
+
+	it('reads nothing for a start with no task when the organization requires one', () => {
+		expect(billableSubjectOf(null, team, false)).toBeNull();
 	});
 });

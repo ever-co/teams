@@ -1,6 +1,7 @@
 import { STALE_TIMER_THRESHOLD } from '@/core/constants/config/constants';
 import { ETimeLogSource } from '@/core/types/generics/enums/timer';
 import { ITimeLog } from '@/core/types/interfaces/timer/time-log/time-log';
+import type { ITimerStatus } from '@/core/types/interfaces/timer/timer-status';
 import type { TDailyPlan } from '@/core/types/schemas/task/daily-plan.schema';
 
 // ==================== TYPES ====================
@@ -13,11 +14,29 @@ interface TimerEligibilityState {
 	/** Whether the timer shows the run: the team-filtered status reads it as running */
 	isRunShown: boolean;
 	timerSource: ETimeLogSource | undefined;
+	/** The organization lets a start go without a task, see `allowsStartWithoutTask`. Left out, a task is required. */
+	allowsNoTask?: boolean;
+}
+
+/**
+ * Gauzy leaves the require-task switch to its clients, so this is the only place it holds a start. Only an
+ * organization read with the switch off lets a start go without a task: one not read yet, or an API without the
+ * switch, reads as requiring it.
+ */
+export function allowsStartWithoutTask(organization: { requireTask?: boolean | null } | null | undefined): boolean {
+	return organization?.requireTask === false;
+}
+
+function canStartWithoutTask(state: TimerEligibilityState): boolean {
+	if (state.hasActiveTask) return false;
+	if (state.isTimerRunning) return false;
+	return state.allowsNoTask === true;
 }
 
 export function canRunTimerForState(state: TimerEligibilityState): boolean {
 	if (!state.isEmailVerified) return false;
 	if (state.hasActiveTask && !state.isActiveTaskClosed) return true;
+	if (canStartWithoutTask(state)) return true;
 	// A run the timer shows can be stopped without an active task, which a reload leaves empty when the run's task is
 	// in another project of the team (#5122)
 	if (state.isRunShown) return true;
@@ -43,6 +62,24 @@ export function canTrackTask(
 		return true;
 	}
 	return isTaskInPlan(plan, taskId);
+}
+
+export function isRunWithoutTask(status: ITimerStatus | null | undefined): boolean {
+	if (!status?.running) {
+		return false;
+	}
+	if (!status.lastLog) {
+		return false;
+	}
+	return !status.lastLog.taskId;
+}
+
+/** A run without a task shows none, whatever a task picked before the run still names. */
+export function taskShownDuringRun<T>(task: T | null, status: ITimerStatus | null | undefined): T | null {
+	if (isRunWithoutTask(status)) {
+		return null;
+	}
+	return task;
 }
 
 export function isRunningTeamsLog(lastLog: ITimeLog | null | undefined): lastLog is ITimeLog {
@@ -118,6 +155,11 @@ export interface TimerPolicyState {
 	hasPlan: boolean;
 	/** Whether the currently active task is in today's plan */
 	isActiveTaskPlanned: boolean;
+	/**
+	 * Whether a task is active. False means a start without a task, which has none to add to the plan. Left out, a
+	 * task is taken as active.
+	 */
+	hasActiveTask?: boolean;
 	/** Whether ALL tasks in the plan have estimates > 0 */
 	areAllTasksEstimated: boolean;
 	/** Whether the plan has work time planned > 0 */
@@ -147,7 +189,7 @@ export interface TimerPolicyState {
  * 1. Guards: fetching → NOOP, a run the timer does not show → WARN_ALREADY_TRACKING, can't run → NOOP
  * 2. Running → STOP_TIMER
  * 3. Team does not require a plan → START_TIMER
- * 4. Task not in today's plan → ENFORCE_PLAN (hard block)
+ * 4. Active task not in today's plan → ENFORCE_PLAN (hard block), unless the start has no task
  * 5. All modals seen today → startOrEstimate check
  * 6. Suggestion modal not seen → suggest plan or check estimation
  * 7. Estimate hours modal not seen → check estimation
@@ -179,7 +221,7 @@ export function getTimerAction(state: TimerPolicyState): TimerAction {
 	}
 
 	// 4. Hard enforce: task NOT in today's plan
-	if (state.hasPlan && !state.isActiveTaskPlanned) {
+	if (isActiveTaskOutsidePlan(state)) {
 		return { type: 'SHOW_MODAL', modal: 'ENFORCE_PLAN' };
 	}
 
@@ -210,6 +252,16 @@ export function getTimerAction(state: TimerPolicyState): TimerAction {
 }
 
 // ==================== INTERNAL HELPERS ====================
+
+/**
+ * Whether the start is for a task that today's plan leaves out. A start with no task asks for no such task: the
+ * prompt that adds the active task to the plan needs one, and Gauzy accepts it once the plan holds tasks.
+ */
+function isActiveTaskOutsidePlan(state: TimerPolicyState): boolean {
+	if (!state.hasPlan) return false;
+	if (state.hasActiveTask === false) return false;
+	return !state.isActiveTaskPlanned;
+}
 
 /**
  * Handles the "missing estimation hours" sub-flow: once a day, today's plan opens before the timer starts. The plan

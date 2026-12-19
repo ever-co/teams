@@ -41,6 +41,14 @@ const projectFieldOf = (projectId?: string | null): { projectId?: string } => {
 	return { projectId };
 };
 
+// The start route takes the task cookie's task for a body that names none: a start without a task says so with a null
+const proxyTaskFieldOf = (taskId?: string): { taskId: string | null } => {
+	if (taskId === undefined) {
+		return { taskId: null };
+	}
+	return { taskId };
+};
+
 // A start or a stop without notes sends none, as before notes existed. A stop sends empty notes when they were removed.
 const notesFieldOf = (description?: string): { description?: string } => {
 	if (description === undefined) {
@@ -107,7 +115,7 @@ class TimerService extends APIService {
 		description,
 		labelIds = []
 	}: {
-		taskId: string;
+		taskId?: string;
 		projectId?: string | null;
 		// The starting tab's own team: the team cookie is shared by every tab and may name another tab's team (#5120)
 		organizationTeamId?: string | null;
@@ -143,7 +151,7 @@ class TimerService extends APIService {
 		return this.resetTimeSlotSync(
 			startedAt,
 			await api.post<ITimerStatus>(`/timer/start?${getTodayRangeQuery()}`, {
-				taskId,
+				...proxyTaskFieldOf(taskId),
 				...projectField,
 				// Without it, the route takes the team cookie
 				...(organizationTeamId ? { organizationTeamId } : {}),

@@ -10,6 +10,7 @@ import { Provider, createStore } from 'jotai';
 import type { ReactNode } from 'react';
 
 import { activeTeamIdState, activeTeamTaskState, teamTasksState, timerStatusState } from '@/core/stores';
+import { currentOrganizationState } from '@/core/stores/user/user-organizations';
 import { ETimeLogSource } from '@/core/types/generics/enums/timer';
 import type { ITimerStatus } from '@/core/types/interfaces/timer/timer-status';
 import type { TTask } from '@/core/types/schemas/task/task.schema';
@@ -56,5 +57,31 @@ describe('useTimerPlanStatus canRunTimer with no active task after a reload', ()
 
 	it("keeps another team's run out of reach", () => {
 		expect(canRunTimerAfterReloadWith(teamsRunFor('team-b'))).toBe(false);
+	});
+});
+
+/** `canRunTimer` with a stopped timer and no active task, for an organization with the given require-task switch. */
+function canRunTimerWithNoTaskFor(organization: { requireTask?: boolean | null } | null) {
+	const store = createStore();
+	store.set(activeTeamIdState, TEAM_ID);
+	store.set(teamTasksState, [listedTask]);
+	store.set(activeTeamTaskState, null);
+	store.set(timerStatusState, { running: false, lastLog: null } as unknown as ITimerStatus);
+	store.set(currentOrganizationState, organization as never);
+	const wrapper = ({ children }: { children: ReactNode }) => <Provider store={store}>{children}</Provider>;
+	return renderHook(() => useTimerPlanStatus(), { wrapper }).result.current.canRunTimer;
+}
+
+describe('useTimerPlanStatus canRunTimer with a stopped timer and no active task', () => {
+	it('lets the timer start when the organization does not require a task', () => {
+		expect(canRunTimerWithNoTaskFor({ requireTask: false })).toBe(true);
+	});
+
+	it.each([
+		['requires a task', { requireTask: true }],
+		['has no such switch', {}],
+		['is not read yet', null]
+	])('keeps Start out of reach when the organization %s', (_case, organization) => {
+		expect(canRunTimerWithNoTaskFor(organization)).toBe(false);
 	});
 });
