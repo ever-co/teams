@@ -711,7 +711,10 @@
 				"APPS": "Aplikacje i strony",
 				"NO_APPS": "W tych dziesięciu minutach nie zapisano żadnej aplikacji ani strony.",
 				"OPEN_FULL": "Otwórz zrzut w pełnym rozmiarze",
-				"SHOT_OF": "Zrzut {index} z {count}"
+				"SHOT_OF": "Zrzut {index} z {count}",
+				"DOWNLOAD_SHOT": "Pobierz zrzut",
+				"DOWNLOAD_OPENED": "Nie udało się pobrać zrzutu, został otwarty w nowej karcie",
+				"DOWNLOAD_FAILED": "Nie udało się pobrać zrzutu. Zezwól na wyskakujące okna dla tej strony, aby otworzyć go w nowej karcie."
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, one {Edytuj # wpis} few {Edytuj # wpisy} many {Edytuj # wpisów} other {Edytuj # wpisu}}",
@@ -3591,6 +3594,10 @@
 		"SAVE": "Zapisz"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "Company SI przez Gauzy",
+		"COMPANY_SCOPE": "Do Gauzy trafia tylko pytanie. Odpowiedź znika po minucie i nie jest zapisywana w historii przeglądarki.",
+		"COMPANY_UNAVAILABLE": "Company SI jest niedostępne dla tej organizacji.",
+		"COMPANY_EMPTY": "Nie znaleziono zatwierdzonych źródeł.",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "Usuń rozmowę",
 		"CONFIGURATION": "Konfiguracja",
@@ -3872,6 +3879,11 @@
 		"APP_LINE_TRADUORA": "Zarządzanie tłumaczeniami dla zespołów",
 		"APP_LINE_DEMAND": "Handel i marketplace'y na żądanie",
 		"APP_LINE_TECH": "Inżynierowie i obsługiwani agenci do wynajęcia",
+		"APP_LINE_ONE": "Otwarta platforma pod aplikacjami Ever",
+		"APP_LINE_NOW": "Otwarty rynek czasu",
+		"APP_LINE_OPS": "Centrum sterowania agentami AI i zespołami",
+		"APP_LINE_PAY": "Płatności płynące co sekundę",
+		"APP_LINE_FIRE": "Lokalna AI dostrojona do Twojej maszyny",
 		"ADD_APP": "Dodaj",
 		"ADD_APPS_IN_PLATFORM": "Dodaj własne aplikacje w Ever Platform",
 		"OTHER_ORGANIZATIONS_LOADING": "Wczytywanie Twoich innych organizacji",
@@ -6692,6 +6704,8 @@
 			"STEP": "Krok {step} z {total}",
 			"TEAM": "Z moim zespołem",
 			"TEAM_TEXT": "Nazwij teraz swój zespół. Będziesz nim zarządzać.",
+			"TERMS_NOTICE": "Tworząc konto, akceptujesz <terms>Regulamin</terms> i przyjmujesz do wiadomości <privacy>Politykę prywatności</privacy>.",
+			"TERMS_ONLY_NOTICE": "Tworząc konto, akceptujesz <terms>Regulamin</terms>.",
 			"TITLE": "Utwórz konto",
 			"USE_ANOTHER_EMAIL": "Użyj innego e-maila"
 		},

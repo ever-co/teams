@@ -1198,6 +1198,13 @@ jobs:
         env:
           # The version create-release picked (empty if it failed: the script then picks the newest tag)
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
+          # Windows signing config must be visible to the BUMP step: this script writes build.win.azureSignOptions into package.json, which electron-builder reads later.
+          # The script is ever-co/gauzy master's (checked out above): its applyWindowsSigning() writes the
+          # block into apps/server-api/src/package.json when WINDOWS_PUBLISHER_NAME and AZURE_CERT_PROFILE_NAME are set.
+          WINDOWS_PUBLISHER_NAME: ${{ secrets.WINDOWS_PUBLISHER_NAME }}
+          AZURE_CERT_PROFILE_NAME: ${{ secrets.AZURE_CERT_PROFILE_NAME }}
+          AZURE_CODE_SIGNING_ACCOUNT: ${{ vars.AZURE_CODE_SIGNING_ACCOUNT || 'ever' }}
+          AZURE_CODE_SIGNING_ENDPOINT: ${{ vars.AZURE_CODE_SIGNING_ENDPOINT || 'https://eus.codesigning.azure.net/' }}
           PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_API_SERVER_APP_NAME: "ever-teams-api-server"
           DESKTOP_API_SERVER_REPO_NAME: "teams-api-server"
@@ -1274,6 +1281,15 @@ jobs:
             }
           '
 
+      # Azure Trusted Signing runs Invoke-TrustedSigning, which installs the `sign` dotnet
+      # global tool. The self-hosted Windows runners have no .NET SDK, so that install fails
+      # ("sdk-not-found") and signing is skipped. Provision it here rather than on the host,
+      # so the requirement lives in Git and applies to every runner.
+      - name: Install .NET SDK (required by Azure Trusted Signing)
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+
       - name: Build API Server App
         shell: cmd
         run: 'yarn build:gauzy-api-server:windows:release:gh:x64'
@@ -1281,6 +1297,20 @@ jobs:
           USE_HARD_LINKS: false
           ELECTRON_BUILDER_CACHE: ${{ github.workspace }}\.cache\electron-builder
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          # Windows Authenticode signing: electron-builder signs automatically when WIN_CSC_LINK is set.
+          # Empty secret => signing is skipped (no error). Trusted-cert verification engages only when
+          # WINDOWS_PUBLISHER_NAME is also set (see .scripts/bump-version-electron.js).
+          WIN_CSC_LINK: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+          WINDOWS_PUBLISHER_NAME: ${{ secrets.WINDOWS_PUBLISHER_NAME }}
+          # Azure Artifact Signing (preferred once a certificate profile exists). Engaged only when
+          # AZURE_CERT_PROFILE_NAME is set; otherwise the PFX path above is used.
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_CERT_PROFILE_NAME: ${{ secrets.AZURE_CERT_PROFILE_NAME }}
+          AZURE_CODE_SIGNING_ACCOUNT: ${{ vars.AZURE_CODE_SIGNING_ACCOUNT || 'ever' }}
+          AZURE_CODE_SIGNING_ENDPOINT: ${{ vars.AZURE_CODE_SIGNING_ENDPOINT || 'https://eus.codesigning.azure.net/' }}
           EP_GH_IGNORE_TIME: true
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           SENTRY_TRACES_SAMPLE_RATE: "${{ secrets.SENTRY_TRACES_SAMPLE_RATE }}"
@@ -1555,6 +1585,12 @@ jobs:
         env:
           # The version create-release picked (empty if it failed: the script then picks the newest tag)
           GAUZY_RELEASE_TAG: ${{ needs.create-release.outputs.tag }}
+          # Windows signing is deliberately NOT configured for ARM64. Azure Trusted Signing
+          # ships no ARM64 tooling (Microsoft.Trusted.Signing.Client 1.0.95 contains only
+          # bin/x64 and bin/x86), so Invoke-TrustedSigning loads the x64 dlib and fails with
+          # "SignTool failed with exit code 3", taking the whole build down. Without
+          # WINDOWS_PUBLISHER_NAME the bump script emits no signer, so ARM64 builds
+          # unsigned and succeeds; electron-updater verification stays off for it. x64 signs.
           PROJECT_REPO: "https://github.com/ever-co/teams.git"
           DESKTOP_API_SERVER_APP_NAME: "ever-teams-api-server"
           DESKTOP_API_SERVER_REPO_NAME: "teams-api-server"
@@ -1627,6 +1663,15 @@ jobs:
             }
           '
 
+      # Azure Trusted Signing runs Invoke-TrustedSigning, which installs the `sign` dotnet
+      # global tool. The self-hosted Windows runners have no .NET SDK, so that install fails
+      # ("sdk-not-found") and signing is skipped. Provision it here rather than on the host,
+      # so the requirement lives in Git and applies to every runner.
+      - name: Install .NET SDK (required by Azure Trusted Signing)
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+
       - name: Build API Server App
         shell: cmd
         run: yarn build:gauzy-api-server:windows:release:gh:arm64
@@ -1634,6 +1679,20 @@ jobs:
           USE_HARD_LINKS: false
           ELECTRON_BUILDER_CACHE: ${{ github.workspace }}\.cache\electron-builder
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          # Empty secret => signing is skipped (no error). Trusted-cert verification engages only when
+          # WINDOWS_PUBLISHER_NAME is also set (see .scripts/bump-version-electron.js).
+          # WIN_CSC_LINK is deliberately NOT passed on ARM64. electron-builder auto-signs
+          # whenever it is set, independently of azureSignOptions, and then spawns a signtool
+          # that does not exist for ARM64 in its bundled winCodeSign package:
+          #   spawn ...\winCodeSign-2.6.0\windows-10\arm64\signtool.exe ENOENT
+          # ARM64 therefore ships unsigned (see the Bump step). x64 still signs via Azure.
+          WINDOWS_PUBLISHER_NAME: ${{ secrets.WINDOWS_PUBLISHER_NAME }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_CERT_PROFILE_NAME: ${{ secrets.AZURE_CERT_PROFILE_NAME }}
+          AZURE_CODE_SIGNING_ACCOUNT: ${{ vars.AZURE_CODE_SIGNING_ACCOUNT || 'ever' }}
+          AZURE_CODE_SIGNING_ENDPOINT: ${{ vars.AZURE_CODE_SIGNING_ENDPOINT || 'https://eus.codesigning.azure.net/' }}
           EP_GH_IGNORE_TIME: true
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           SENTRY_TRACES_SAMPLE_RATE: "${{ secrets.SENTRY_TRACES_SAMPLE_RATE }}"

@@ -711,7 +711,10 @@
 				"APPS": "App e siti",
 				"NO_APPS": "Nessuna app né sito registrato in questi dieci minuti.",
 				"OPEN_FULL": "Apri lo screenshot a grandezza piena",
-				"SHOT_OF": "Screenshot {index} di {count}"
+				"SHOT_OF": "Screenshot {index} di {count}",
+				"DOWNLOAD_SHOT": "Scarica lo screenshot",
+				"DOWNLOAD_OPENED": "Impossibile scaricare lo screenshot, si è aperto in una nuova scheda",
+				"DOWNLOAD_FAILED": "Impossibile scaricare lo screenshot. Consenti i pop-up per questo sito per aprirlo in una nuova scheda."
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, one {Modifica # voce} other {Modifica # voci}}",
@@ -3591,6 +3594,10 @@
 		"SAVE": "Salva"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "Company SI tramite Gauzy",
+		"COMPANY_SCOPE": "Solo la domanda viene inviata a Gauzy. La risposta scompare dopo un minuto e non viene salvata nella cronologia del browser.",
+		"COMPANY_UNAVAILABLE": "Company SI non è disponibile per questa organizzazione.",
+		"COMPANY_EMPTY": "Nessuna fonte autorizzata trovata.",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "Elimina conversazione",
 		"CONFIGURATION": "Configurazione",
@@ -3872,6 +3879,11 @@
 		"APP_LINE_TRADUORA": "Gestione delle traduzioni per i team",
 		"APP_LINE_DEMAND": "Commercio e marketplace on demand",
 		"APP_LINE_TECH": "Ingegneri e agenti gestiti da ingaggiare",
+		"APP_LINE_ONE": "La piattaforma aperta alla base delle app Ever",
+		"APP_LINE_NOW": "Il mercato aperto del tempo",
+		"APP_LINE_OPS": "Centro di controllo per agenti IA e team",
+		"APP_LINE_PAY": "Pagamenti che scorrono al secondo",
+		"APP_LINE_FIRE": "IA locale, ottimizzata per la tua macchina",
 		"ADD_APP": "Aggiungi",
 		"ADD_APPS_IN_PLATFORM": "Aggiungi le tue app in Ever Platform",
 		"OTHER_ORGANIZATIONS_LOADING": "Caricamento delle tue altre organizzazioni",
@@ -6692,6 +6704,8 @@
 			"STEP": "Passaggio {step} di {total}",
 			"TEAM": "Con il mio team",
 			"TEAM_TEXT": "Dai subito un nome al tuo team. Ne sarai il manager.",
+			"TERMS_NOTICE": "Creando un account accetti i <terms>Termini di servizio</terms> e prendi atto dell''<privacy>Informativa sulla privacy</privacy>.",
+			"TERMS_ONLY_NOTICE": "Creando un account accetti i <terms>Termini di servizio</terms>.",
 			"TITLE": "Crea il tuo account",
 			"USE_ANOTHER_EMAIL": "Usa un'altra email"
 		},

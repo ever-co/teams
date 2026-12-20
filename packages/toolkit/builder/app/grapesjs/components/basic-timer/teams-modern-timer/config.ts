@@ -75,7 +75,7 @@ export const modernTimerConfig: ComponentConfig = {
 		componentName: 'TeamsModernTimer',
 		category: 'TIMER',
 		inputs: {
-			name: 'InputModernCloc',
+			name: 'InputTeamsModernTimer',
 			importPath: '@ever-teams/atoms'
 		}
 	}
