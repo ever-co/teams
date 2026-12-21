@@ -6,7 +6,7 @@ export const DEFAULT_CHAT_MODEL = 'gpt-6-luna';
 const FORMER_DEFAULT_CHAT_MODEL = 'gpt-4o-mini';
 const FORMER_DEFAULT_STOPS_AT = Date.UTC(2027, 0, 14);
 
-export interface ChatModelChoice {
+interface ChatModelChoice {
 	provider?: string;
 	model?: string;
 	baseURL?: string;
