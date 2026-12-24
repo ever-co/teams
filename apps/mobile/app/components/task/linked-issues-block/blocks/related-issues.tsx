@@ -1,7 +1,8 @@
 /* eslint-disable react-native/no-color-literals */
 /* eslint-disable react-native/no-inline-styles */
 import { StyleSheet, TouchableWithoutFeedback, View } from "react-native"
-import React, { useCallback, useMemo, useState } from "react"
+import React, { useMemo, useState } from "react"
+import { observer } from "mobx-react-lite"
 import Accordion from "../../../accordion"
 import { MoreHorizontal, Plus } from "../../../../../src/components/icons"
 import { useStores } from "../../../../models"
@@ -16,7 +17,8 @@ import CreateLinkedIssueModal from "../components/create-linked-issue-modal"
 import { useTaskLinkedIssues } from "../../../../services/hooks/features/use-task-linked-issue"
 import { translate } from "../../../../i18n"
 
-const RelatedIssues = () => {
+// an observer: the page loads its task after mounting, and the issues listed and linked are that task's
+const RelatedIssues = observer(() => {
 	const {
 		TaskStore: { detailedTask: task },
 	} = useStores()
@@ -44,14 +46,14 @@ const RelatedIssues = () => {
 		return issues || []
 	}, [task, tasks])
 
-	const onTaskSelect = useCallback(async (childTask: ITeamTask | undefined) => {
+	const onTaskSelect = async (childTask: ITeamTask | undefined) => {
 		await createTaskLinkedIssue({
 			action: TaskRelatedIssuesRelationEnum.RELATES_TO,
 			organizationId: task?.organizationId,
 			taskFromId: childTask?.id,
 			taskToId: task?.id,
 		}).finally(() => setModalOpen(false))
-	}, [])
+	}
 
 	const isTaskEpic = task?.issueType === "Epic"
 	const isTaskStory = task?.issueType === "Story"
@@ -107,7 +109,7 @@ const RelatedIssues = () => {
 			))}
 		</Accordion>
 	)
-}
+})
 
 export default RelatedIssues
 

@@ -3,6 +3,7 @@
 /* eslint-disable react-native/no-color-literals */
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React, { useCallback, useEffect, useState } from 'react';
+import { observer } from 'mobx-react-lite';
 import Accordion from '../../accordion';
 import { useStores } from '../../../models';
 import { useOrganizationTeam } from '../../../services/hooks/use-organization';
@@ -24,7 +25,8 @@ export interface ITime {
 	minutes: number;
 }
 
-const TimeBlock = () => {
+// an observer: the page loads its task after mounting, and the times follow it
+const TimeBlock = observer(() => {
 	const {
 		TaskStore: { detailedTask: task }
 	} = useStores();
@@ -191,7 +193,7 @@ const TimeBlock = () => {
 			</View>
 		</Accordion>
 	);
-};
+});
 
 export default TimeBlock;
 
