@@ -88,7 +88,7 @@ function validDateOf(value: Date | string | null | undefined): Date | null {
 }
 
 /** Gauzy fills `recordedAt`; older rows only carry the date and time columns, written in UTC. */
-function startOfEntry(entry: TActivityEntry): Date | null {
+export function startOfEntry(entry: TActivityEntry): Date | null {
 	const recorded = validDateOf(entry.recordedAt);
 	if (recorded) {
 		return recorded;
