@@ -44,3 +44,22 @@ export function taskOnStartProject<T extends { projectId?: string | null }>(
 	const projectId = timerStartProjectId(task, team);
 	return { ...task, projectId };
 }
+
+/**
+ * What a start's billable value is read from: the task on its start project, or, for a start with no task that the
+ * organization allows, the team's default project alone, so time filed under a billable project is not recorded as
+ * non-billable. Nothing for a start that cannot go ahead without a task.
+ */
+export function billableSubjectOf<T extends { projectId?: string | null }>(
+	task: T | null | undefined,
+	team: TeamWithProjects | null | undefined,
+	allowsNoTask: boolean
+): T | { projectId: string | null } | null {
+	if (task) {
+		return taskOnStartProject(task, team);
+	}
+	if (!allowsNoTask) {
+		return null;
+	}
+	return { projectId: teamDefaultProjectId(team) };
+}

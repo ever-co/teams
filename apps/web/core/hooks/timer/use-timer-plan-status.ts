@@ -16,6 +16,7 @@ import { canRunTimerForState } from '@/core/lib/helpers/timer-policy';
 import { useAuthenticateUser } from '../auth/use-authenticate-user';
 import { useIsEmailVerificationSatisfied } from '../auth/use-email-verification-status';
 import { useMyDailyPlans } from '../daily-plans/use-my-daily-plans';
+import { useAllowsStartWithoutTask } from './use-allows-start-without-task';
 
 // ==================== TYPES ====================
 
@@ -60,6 +61,7 @@ export function useTimerPlanStatus(): UseTimerPlanStatusReturn {
 
 	const { user } = useAuthenticateUser();
 	const meetsEmailVerification = useIsEmailVerificationSatisfied(user);
+	const allowsNoTask = useAllowsStartWithoutTask();
 	const { myDailyPlans } = useMyDailyPlans();
 
 	// ==================== DERIVED STATE ====================
@@ -91,14 +93,16 @@ export function useTimerPlanStatus(): UseTimerPlanStatusReturn {
 				isActiveTaskClosed: activeTeamTask?.status === ETaskStatusName.CLOSED,
 				isTimerRunning: !!timerStatus?.running,
 				isRunShown: !!shownTimerStatus?.running,
-				timerSource: timerStatus?.lastLog?.source
+				timerSource: timerStatus?.lastLog?.source,
+				allowsNoTask
 			}),
 		[
 			meetsEmailVerification,
 			activeTeamTask,
 			timerStatus?.running,
 			shownTimerStatus?.running,
-			timerStatus?.lastLog?.source
+			timerStatus?.lastLog?.source,
+			allowsNoTask
 		]
 	);
 

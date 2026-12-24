@@ -4,6 +4,7 @@ import { useAtomValue } from 'jotai';
 import { activeTeamIdState, timerSecondsState } from '@/core/stores';
 import { useFirstLoad } from '../common/use-first-load';
 import { useTaskStatistics } from '../tasks/use-task-statistics';
+import { useReadStartWithoutTaskRule } from '../timer/use-read-start-without-task-rule';
 import { useTimerApi } from '../timer/use-timer-api';
 import { useTimerStorage } from '../timer/use-timer-storage';
 import { useTimerUi } from '../timer/use-timer-ui';
@@ -99,6 +100,8 @@ export function useTimerView() {
 		activeTeamTask,
 		syncTimerLoading
 	} = useTimer();
+
+	useReadStartWithoutTaskRule();
 
 	return {
 		canRunTimer,

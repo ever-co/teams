@@ -80,6 +80,7 @@ export function useStartStopTimerHandler({ startTimer, stopTimer }: UseStartStop
 	// The status the timers show, filtered to the active team: a run it leaves out reads as stopped there
 	const shownTimerStatus = useAtomValue(teamTimerStatusState);
 	const actionDisabled = timerStatusFetching || !canRunTimer;
+	const hasActiveTask = !!activeTeamTask?.id;
 
 	const requirePlan = useMemo(() => !!activeTeam?.requirePlanToTrack, [activeTeam?.requirePlanToTrack]);
 
@@ -104,6 +105,7 @@ export function useStartStopTimerHandler({ startTimer, stopTimer }: UseStartStop
 			hasHiddenRun: isTimerRunning && !shownTimerStatus?.running,
 			requirePlan,
 			...getPlanPolicyInputs(hasPlan, activeTeamTask?.id),
+			hasActiveTask,
 			hasSeenSuggestionModalToday: hasSeenModalToday(DAILY_PLAN_SUGGESTION_MODAL_DATE, currentDate),
 			hasSeenEstimateHoursModalToday: hasSeenModalToday(TASKS_ESTIMATE_HOURS_MODAL_DATE, currentDate),
 			hasSeenPlanEstimateHoursModalToday: hasSeenModalToday(DAILY_PLAN_ESTIMATE_HOURS_MODAL_DATE, currentDate)
@@ -131,6 +133,7 @@ export function useStartStopTimerHandler({ startTimer, stopTimer }: UseStartStop
 	}, [
 		activeTeamTask?.id,
 		canRunTimer,
+		hasActiveTask,
 		hasPlan,
 		modalDispatch,
 		requirePlan,

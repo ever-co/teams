@@ -47,4 +47,8 @@ describe('notesForStartOf', () => {
 	it('gives nothing when no notes wait', () => {
 		expect(notesForStartOf(null, 'task-1')).toBeUndefined();
 	});
+
+	it('gives nothing to a start without a task, which no entry handed its notes to', () => {
+		expect(notesForStartOf(pending, undefined)).toBeUndefined();
+	});
 });

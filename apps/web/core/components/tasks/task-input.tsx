@@ -12,6 +12,8 @@ import {
 import { useTaskLabelsQuery } from '@/core/hooks/tasks/use-task-labels-query';
 import { useIssueTypesQuery } from '@/core/hooks/tasks/use-issue-types-query';
 import { activeTeamState, activeTeamTaskId, timerStatusState } from '@/core/stores';
+import { teamTimerStatusState } from '@/core/stores/timer/team-timer-status';
+import { isRunWithoutTask } from '@/core/lib/helpers/timer-policy';
 import { clsxm } from '@/core/lib/utils';
 import { Combobox, Popover, PopoverPanel, Transition } from '@headlessui/react';
 import {
@@ -152,6 +154,12 @@ export function TaskInput(props: Props) {
 	const timerRunningStatus = useMemo(() => {
 		return Boolean(timerStatus?.running);
 	}, [timerStatus]);
+	const shownTimerStatus = useAtomValue(teamTimerStatusState);
+	const showsRunWithoutTask = isRunWithoutTask(shownTimerStatus) && !props.placeholder;
+	let inputPlaceholder = props.placeholder || t('form.TASK_INPUT_PLACEHOLDER');
+	if (showsRunWithoutTask) {
+		inputPlaceholder = t('dashboard.team.recent.WITHOUT_TASK');
+	}
 
 	const onTaskCreated = useCallback(
 		(task: TTask | undefined) => $onTaskCreated.current && $onTaskCreated.current(task as any),
@@ -406,7 +414,7 @@ export function TaskInput(props: Props) {
 			ignoreElementRefForTitle={ignoreElementRef as unknown as RefObject<HTMLDivElement>}
 			autoFocus={props.autoFocus}
 			wrapperClassName={CALM_FIELD}
-			placeholder={props.placeholder || t('form.TASK_INPUT_PLACEHOLDER')}
+			placeholder={inputPlaceholder}
 			onFocus={(e) => {
 				setEditMode(true);
 				props.autoInputSelectText && setTimeout(() => e?.target?.select(), 10);

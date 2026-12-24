@@ -1,6 +1,8 @@
 import { type ReactNode, useCallback } from 'react';
 import { activeTeamState, isTrackingEnabledState } from '@/core/stores';
 import { activeTeamDetailLoadingState } from '@/core/stores/teams/organization-team';
+import { teamTimerStatusState } from '@/core/stores/timer/team-timer-status';
+import { taskShownDuringRun } from '@/core/lib/helpers/timer-policy';
 import { clsxm } from '@/core/lib/utils';
 import { useAtomValue } from 'jotai';
 import { TaskEstimate } from '../tasks/task-estimate';
@@ -29,14 +31,16 @@ const TASK_CHIPS_CLASS_NAME = 'hidden flex-wrap gap-2 md:flex md:items-center';
 
 export function AuthUserTaskInput({ className }: IClassName) {
 	const t = useTranslations();
-	const { activeTask: activeTeamTask, isLoading: isActiveTaskLoading } = useActiveTeamTask();
+	const { activeTask, isLoading: isActiveTaskLoading } = useActiveTeamTask();
+	const timerStatus = useAtomValue(teamTimerStatusState);
+	const activeTeamTask = taskShownDuringRun(activeTask, timerStatus);
 	const isTrackingEnabled = useAtomValue(isTrackingEnabledState);
 	const activeTeam = useAtomValue(activeTeamState);
 	const isTeamUnknown = !activeTeam;
 	// The first team response lists the members without their active task; the detail brings it.
 	const isTeamDetailPending = useAtomValue(activeTeamDetailLoadingState);
 	const isResolving = isActiveTaskLoading || isTeamUnknown || isTeamDetailPending;
-	const isActiveTaskPending = !activeTeamTask && isResolving;
+	const isActiveTaskPending = !activeTask && isResolving;
 
 	const timerStart = useTimerTaskStart();
 	const startTimerOn = timerStart.startOn;
@@ -78,7 +82,7 @@ export function AuthUserTaskInput({ className }: IClassName) {
 			<div className={ESTIMATE_ROW_CLASS_NAME}>
 				<div className="items-center mb-4 xl:flex lg:mb-0">
 					<span className="pr-2 font-normal text-muted-foreground">{t('common.ESTIMATE')}:</span>
-					<TaskEstimate _task={activeTeamTask} />
+					<TaskEstimate _task={activeTeamTask} useActiveTeamTaskByDefault={false} />
 				</div>
 
 				<div data-task-chips="" className={TASK_CHIPS_CLASS_NAME}>
