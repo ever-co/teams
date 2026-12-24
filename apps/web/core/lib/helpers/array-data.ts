@@ -1,5 +1,6 @@
 import { pad } from './number';
 import { TActivity, TDailyActivity, TTimeSlot } from '@/core/types/schemas';
+import { startOfEntry } from '@/core/lib/utils/dashboards/app-activity';
 export function groupDataByHour(data: TTimeSlot[]) {
 	const groupedData: { startedAt: string; stoppedAt: string; items: TTimeSlot[] }[] = [];
 
@@ -58,7 +59,9 @@ export function groupByTime(data: TActivity[]) {
 	const groupedData: { date: string; items: TActivity[] }[] = [];
 
 	data.forEach((item) => {
-		const date = new Date(item.date).toDateString();
+		// `date` alone is a UTC day: `new Date()` reads it as UTC midnight, which is the day before west of UTC
+		const start = startOfEntry(item) ?? new Date(item.date);
+		const date = start.toDateString();
 
 		const dateDataIndex = groupedData.findIndex((el) => el.date == date);
 
