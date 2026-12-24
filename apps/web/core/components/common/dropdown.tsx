@@ -133,7 +133,7 @@ export function Dropdown<T extends DropdownItem>({
 							<section className="max-h-96 min-w-[100px]">
 								{orderedItems.map((Item, index) => (
 									<div
-										key={Item.key ? Item.key : index}
+										key={Item.key || index}
 										className={cn(
 											'relative flex cursor-pointer items-center rounded-md py-1 transition-colors hover:bg-foreground/5',
 											Value?.key === Item.key && 'bg-foreground/5 text-foreground',
