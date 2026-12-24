@@ -79,7 +79,8 @@ export const activitySchema = basePerTenantAndOrganizationEntitySchema
 		type: z.string().optional(),
 		source: z.string().optional(),
 		activityTimestamp: z.string().optional(),
-		recordedAt: z.coerce.date().optional()
+		// null on rows older than the column; without nullish, coerce reads null as 1970
+		recordedAt: z.coerce.date().nullish()
 	});
 
 // Grouped row of GET /timesheet/activity/daily (per date, time, title and employee), with no id or description.
