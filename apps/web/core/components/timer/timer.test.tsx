@@ -252,4 +252,29 @@ describe('the clock of a timer (#5702)', () => {
 		expect(clockAndGlyph.classList).toContain('shrink-0');
 		expect(clockAndGlyph.classList).not.toContain('min-w-0');
 	});
+
+	it.each([
+		['home', () => <Timer />],
+		['profile', () => <Timer compact />]
+	])('lets the %s clock wrap under the toggles rather than run under the play button', (_name, timer) => {
+		renderTimerWith(timer(), desktopRunElsewhere);
+
+		const clock = screen.getByRole('heading', { level: 3 });
+		const clockAndGlyph = (clock.parentElement as HTMLElement).parentElement as HTMLElement;
+		const leftGroup = clockAndGlyph.parentElement as HTMLElement;
+
+		expect(leftGroup.classList).toContain('flex-wrap');
+	});
+});
+
+describe('the clock of the top bar timer, in a bar too narrow for the phone controls', () => {
+	it('keeps its box while the bar has room and lets it fit its digits when the bar does not', () => {
+		renderTimerWith(<MinTimerFrame />, desktopRunElsewhere);
+
+		const surface = document.querySelector('[data-timer-surface]') as HTMLElement;
+		const clock = surface.querySelector('.tabular-nums') as HTMLElement;
+
+		expect(clock.classList).toContain('w-[5.5rem]');
+		expect(clock.classList).toContain('@max-[21.43rem]/bar:w-auto');
+	});
 });

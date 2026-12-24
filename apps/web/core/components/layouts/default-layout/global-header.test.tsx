@@ -65,3 +65,11 @@ describe('GlobalHeader, in a bar the open sidebar narrows', () => {
 		expect(screen.getByText('Kanban').parentElement?.className).toContain('overflow-hidden');
 	});
 });
+
+describe('GlobalHeader, in a bar too narrow for the phone controls', () => {
+	it("drops the breadcrumb where only a clipped fragment of it would show, as What's new steps aside", () => {
+		render(<GlobalHeader breadcrumb={<span>Kanban</span>} mainHeaderSlot={null} />);
+
+		expect(screen.getByText('Kanban').parentElement?.className).toContain('@max-[18.6rem]/bar:hidden');
+	});
+});
