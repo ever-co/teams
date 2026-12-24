@@ -25,14 +25,14 @@ export const startCommand: Command = {
 		'A timer already running stops first, as in the apps.',
 	options: { project: { type: 'string' }, task: { type: 'string' }, note: { type: 'string' } },
 	optionHelp: [
-		['--project <name or id>', 'One of your projects (ever-teams projects lists them)'],
+		['--project <name or id>', 'One of your projects (teams projects lists them)'],
 		['--task <number or id>', 'One of your tasks: 12, #12, its number as the app shows it, or its id'],
 		['--note <text>', 'What you work on']
 	],
 	examples: [
-		'ever-teams start',
-		'ever-teams start --project Website --task 12',
-		'ever-teams start --project Website --note "Call with the client"'
+		'teams start',
+		'teams start --project Website --task 12',
+		'teams start --project Website --note "Call with the client"'
 	],
 	run: start
 };

@@ -12,7 +12,7 @@ import { newHome, runCli } from './support/cli.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.join(here, '..', 'dist', 'index.js');
-const { version } = JSON.parse(fs.readFileSync(path.join(here, '..', 'package.json'), 'utf8'));
+const { version, bin } = JSON.parse(fs.readFileSync(path.join(here, '..', 'package.json'), 'utf8'));
 
 test('--version answers the version of the package', async () => {
 	const plain = await runCli(['--version']);
@@ -23,13 +23,23 @@ test('--version answers the version of the package', async () => {
 	assert.deepEqual(JSON.parse(json.stdout), { version });
 });
 
+test('every command name starts this program, and the help names the long one', async () => {
+	const { stdout } = await runCli(['--help']);
+
+	assert.deepEqual(Object.keys(bin).sort(), ['ever-teams', 'ever-teams-cli', 'teams']);
+	for (const file of Object.values(bin)) {
+		assert.equal(path.join(here, '..', file), BIN);
+	}
+	assert.match(stdout, /ever-teams <command> does the same\./);
+});
+
 test('--help lists every command with the exit codes and the environment variables', async () => {
 	for (const argv of [['--help'], ['-h'], ['help']]) {
 		const { code, stdout, stderr } = await runCli(argv);
 
 		assert.equal(code, 0);
 		assert.equal(stderr, '');
-		assert.match(stdout, /^Usage: ever-teams <command> \[options\]/);
+		assert.match(stdout, /^Usage: teams <command> \[options\]/);
 		for (const command of COMMANDS) {
 			assert.match(stdout, new RegExp(`\\n  ${command.name} +${command.summary}`));
 		}
@@ -45,7 +55,7 @@ test('--help with --json answers the same text in JSON', async () => {
 		const plain = await runCli(argv);
 		const asJson = await runCli([...argv, '--json']);
 
-		assert.match(plain.stdout, /^Usage: ever-teams /);
+		assert.match(plain.stdout, /^Usage: teams /);
 		assert.equal(asJson.code, 0, argv.join(' '));
 		assert.equal(asJson.stderr, '');
 		assert.deepEqual(JSON.parse(asJson.stdout), { help: plain.stdout });
@@ -65,7 +75,7 @@ test('a missing or unknown command, or an option before it, is a usage error (2)
 		assert.equal(code, 2, argv.join(' '));
 		assert.equal(stdout, '');
 		assert.match(stderr, says);
-		assert.match(stderr, /Run ever-teams --help to see the commands\./);
+		assert.match(stderr, /Run teams --help to see the commands\./);
 	}
 });
 
@@ -75,7 +85,7 @@ test('a usage error with --json is a JSON error on the error output', async () =
 	assert.equal(code, 2);
 	assert.equal(stdout, '');
 	assert.deepEqual(JSON.parse(stderr), {
-		error: { code: 'USAGE', message: 'There is no command dance. Run ever-teams --help to see the commands.' }
+		error: { code: 'USAGE', message: 'There is no command dance. Run teams --help to see the commands.' }
 	});
 });
 

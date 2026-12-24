@@ -157,7 +157,7 @@ test('times that do not make an entry are usage errors, and nothing is sent', as
 		const result = await runLog(args, api);
 
 		assert.equal(result.code, 2, args.join(' '));
-		assert.equal(result.stderr, `${says} Run ever-teams log --help to see how to use it.\n`);
+		assert.equal(result.stderr, `${says} Run teams log --help to see how to use it.\n`);
 		assert.equal(api.requests.length, 0);
 	}
 });
@@ -173,7 +173,7 @@ test('an organization that does not allow manual time is named, with what to do 
 			code: 'MANUAL_TIME_REFUSED',
 			message:
 				'Your organization does not allow adding time by hand, or your role may not: ask an administrator of ' +
-				'your organization to allow manual time, or use ever-teams start and stop.',
+				'your organization to allow manual time, or use teams start and stop.',
 			status: 403
 		}
 	});
@@ -193,7 +193,7 @@ test('an entry over the running timer says to stop it first', async () => {
 	assert.equal(result.code, 1);
 	assert.equal(
 		result.stderr,
-		'Your timer is running over this time: stop it with ever-teams stop, or pick another time.\n'
+		'Your timer is running over this time: stop it with teams stop, or pick another time.\n'
 	);
 });
 
@@ -228,7 +228,7 @@ test('--billable with --not-billable is a usage error, and nothing is sent', asy
 	assert.equal(result.code, 2);
 	assert.equal(
 		result.stderr,
-		'Give --billable or --not-billable, not both. Run ever-teams log --help to see how to use it.\n'
+		'Give --billable or --not-billable, not both. Run teams log --help to see how to use it.\n'
 	);
 	assert.equal(api.requests.length, 0);
 });

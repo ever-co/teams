@@ -78,9 +78,9 @@ export const loginCommand: Command = {
 	options: { 'token-stdin': { type: 'boolean' } },
 	optionHelp: [['--token-stdin', 'Read the token from the standard input instead of asking for it']],
 	examples: [
-		'ever-teams login',
-		'ever-teams login --api-url https://teams.example.com/api',
-		'ever-teams login --token-stdin < token.txt'
+		'teams login',
+		'teams login --api-url https://teams.example.com/api',
+		'teams login --token-stdin < token.txt'
 	],
 	run: login
 };

@@ -39,6 +39,6 @@ export const statusCommand: Command = {
 	description: 'Shows whether your timer runs, since when and on what, and the time you tracked today.',
 	options: {},
 	optionHelp: [],
-	examples: ['ever-teams status', 'ever-teams status --json'],
+	examples: ['teams status', 'teams status --json'],
 	run: status
 };
