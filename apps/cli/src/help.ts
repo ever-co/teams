@@ -23,9 +23,10 @@ const textOf = (lines: string[]) => `${lines.join('\n')}\n`;
 export function generalHelp(commands: Command[]): string {
 	const commandRows = commands.map((command): HelpRow => [command.name, command.summary]);
 	return textOf([
-		'Usage: ever-teams <command> [options]',
+		'Usage: teams <command> [options]',
 		'',
 		'Track your own time in Ever Teams from a terminal or a script.',
+		'ever-teams <command> and ever teams <command> do the same.',
 		'',
 		'Commands:',
 		...columns(commandRows),
@@ -37,7 +38,7 @@ export function generalHelp(commands: Command[]): string {
 		...columns(ENVIRONMENT_HELP),
 		'',
 		'Exit codes: 0 done, 1 refused or failed, 2 usage error.',
-		'Run ever-teams <command> --help for the options of a command, ever-teams --version for the version.'
+		'Run teams <command> --help for the options of a command, teams --version for the version.'
 	]);
 }
 
@@ -51,7 +52,7 @@ function examplesOf(command: Command): string[] {
 
 export function commandHelp(command: Command): string {
 	return textOf([
-		`Usage: ever-teams ${command.usage}`,
+		`Usage: teams ${command.usage}`,
 		'',
 		command.description,
 		'',

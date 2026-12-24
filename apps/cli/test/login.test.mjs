@@ -217,7 +217,7 @@ test('a refused token is not stored, and the failure says to create a new one', 
 	assert.equal(result.code, 1);
 	assert.equal(
 		result.stderr,
-		'This token was refused: create a new one in Settings > API tokens, then run ever-teams login.\n'
+		'This token was refused: create a new one in Settings > API tokens, then run teams login.\n'
 	);
 	assert.equal(readLogin(placeOf(result.home)), null);
 	assertNoToken(result, api);
@@ -312,7 +312,7 @@ test('logout removes the stored token, and says so when there was none', async (
 	assert.deepEqual(JSON.parse(second.stdout), { signedOut: false });
 });
 
-test('a token typed as an argument, as with ever-teams login "$EVER_TEAMS_TOKEN", is never printed', async () => {
+test('a token typed as an argument, as with teams login "$EVER_TEAMS_TOKEN", is never printed', async () => {
 	const env = { EVER_TEAMS_TOKEN: `${PERSONAL_TOKEN}\n` };
 
 	const plain = await runCli(['login', PERSONAL_TOKEN], { env });
@@ -321,12 +321,12 @@ test('a token typed as an argument, as with ever-teams login "$EVER_TEAMS_TOKEN"
 	assert.equal(plain.code, 2);
 	assert.equal(
 		plain.stderr,
-		'login takes options only, and [hidden] is not one. Run ever-teams login --help to see how to use it.\n'
+		'login takes options only, and [hidden] is not one. Run teams login --help to see how to use it.\n'
 	);
 	assert.equal(asJson.code, 2);
 	assert.equal(
 		JSON.parse(asJson.stderr).error.message,
-		'login takes options only, and [hidden] is not one. Run ever-teams login --help to see how to use it.'
+		'login takes options only, and [hidden] is not one. Run teams login --help to see how to use it.'
 	);
 	for (const result of [plain, asJson]) {
 		assert.doesNotMatch(`${result.stdout}${result.stderr}`, new RegExp(PERSONAL_TOKEN));

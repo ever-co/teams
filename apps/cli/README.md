@@ -1,4 +1,4 @@
-# @ever-teams/cli
+# ever-teams-cli
 
 The Ever Teams command line: start and stop your timer, see your day, add time you worked without the timer, and
 export your time entries as CSV or JSON, from a terminal or a script. It works with your own time, signs in once with
@@ -11,23 +11,39 @@ a personal API token, and runs on Node 26 or later. It talks to the API only thr
 2. Install the command line, sign in, and start your timer:
 
 ```sh
-npm install --global @ever-teams/cli
-ever-teams login
-ever-teams start
+npm install --global ever-teams-cli
+teams login
+teams start
 ```
 
-`ever-teams login` asks for the token and hides it while you paste it. It checks the token once with the server, then
+The package installs two commands, `teams` and `ever-teams`, for the same program. With the
+[Ever CLI](https://github.com/ever-co/cli) installed, `ever teams start` does the same too. This page
+writes the short form, `teams`.
+
+`teams login` asks for the token and hides it while you paste it. It checks the token once with the server, then
 keeps it for the next commands. It signs in to the hosted service (`https://api.ever.team/api`); for your own server,
 give its API address, which ends with `/api`:
 
 ```sh
-ever-teams login --api-url https://teams.example.com/api
+teams login --api-url https://teams.example.com/api
 ```
 
-Then `ever-teams status` shows the running timer and `ever-teams stop` stops it.
+Then `teams status` shows the running timer and `teams stop` stops it.
 
 The server must accept personal API tokens: its administrator turns them on with `GAUZY_USER_API_TOKENS_ENABLED`.
 When it does not, `login` says so.
+
+### Coming from `@ever-teams/cli`
+
+This package was named `@ever-teams/cli` before. Both install a command named `ever-teams`, so remove the old one
+first:
+
+```sh
+npm uninstall --global @ever-teams/cli
+npm install --global ever-teams-cli
+```
+
+Your login stays, and `ever-teams` works as before.
 
 ### From this repository
 
@@ -44,15 +60,15 @@ node apps/cli/dist/index.js login --api-url http://localhost:3000/api
 
 ## Commands
 
-Every command takes `--json`, `--api-url <url>` and `--help`. `ever-teams --help` lists the commands,
-`ever-teams <command> --help` shows the options of one, and `ever-teams --version` the version.
+Every command takes `--json`, `--api-url <url>` and `--help`. `teams --help` lists the commands,
+`teams <command> --help` shows the options of one, and `teams --version` the version.
 
 ### login
 
 ```sh
-ever-teams login
-ever-teams login --api-url https://teams.example.com/api
-ever-teams login --token-stdin < token.txt
+teams login
+teams login --api-url https://teams.example.com/api
+teams login --token-stdin < token.txt
 ```
 
 Asks for a personal API token, checks it once, then keeps it with the address. With `--token-stdin` it reads the token
@@ -63,7 +79,7 @@ one, it warns that the token travels unencrypted.
 ### logout
 
 ```sh
-ever-teams logout
+teams logout
 ```
 
 Removes the stored token. The token keeps working until you revoke it in **Settings > API tokens**.
@@ -71,7 +87,7 @@ Removes the stored token. The token keeps working until you revoke it in **Setti
 ### status
 
 ```sh
-ever-teams status
+teams status
 ```
 
 ```text
@@ -82,8 +98,8 @@ Today: 3h 20m tracked.
 ### start
 
 ```sh
-ever-teams start
-ever-teams start --project Website --task 12 --note "Review the pull request"
+teams start
+teams start --project Website --task 12 --note "Review the pull request"
 ```
 
 `--project` takes a project's name (in any case) or its id, `--task` a task's number (`12`, `#12`, or `WEB-12` as the
@@ -94,7 +110,7 @@ to give instead.
 ### stop
 
 ```sh
-ever-teams stop
+teams stop
 ```
 
 ```text
@@ -106,7 +122,7 @@ With no timer running, it says so and succeeds.
 ### today
 
 ```sh
-ever-teams today
+teams today
 ```
 
 ```text
@@ -121,9 +137,9 @@ Your entries started today, in the time zone of this computer. A running entry c
 ### log
 
 ```sh
-ever-teams log --from 09:00 --to 10:30 --project Website --note "Call with the client"
-ever-teams log --date 2026-11-17 --from 14:00 --to 16:15 --task 12
-ever-teams log --duration 45m --note "Code review"
+teams log --from 09:00 --to 10:30 --project Website --note "Call with the client"
+teams log --date 2026-11-17 --from 14:00 --to 16:15 --task 12
+teams log --duration 45m --note "Code review"
 ```
 
 Adds time you worked without the timer: `--from` and `--to` on `--date` (today by default), or `--duration` (`1h30m`,
@@ -135,8 +151,8 @@ The entry is billable as its project is set, as in the web app; `--billable` or 
 ### export
 
 ```sh
-ever-teams export --from 2026-11-01 --to 2026-11-30 --format csv --output november.csv
-ever-teams export --from 2026-11-18 --to 2026-11-18 --format json
+teams export --from 2026-11-01 --to 2026-11-30 --format csv --output november.csv
+teams export --from 2026-11-18 --to 2026-11-18 --format json
 ```
 
 Writes your entries started from the first day to the last, both included, to the standard output, or to a file with
@@ -153,7 +169,7 @@ note never runs in the sheet that imports the export.
 ### projects
 
 ```sh
-ever-teams projects
+teams projects
 ```
 
 ```text
@@ -172,7 +188,7 @@ output:
 {
 	"error": {
 		"code": "TOKEN_REFUSED",
-		"message": "Your token was refused: create a new one in Settings > API tokens, then run ever-teams login.",
+		"message": "Your token was refused: create a new one in Settings > API tokens, then run teams login.",
 		"status": 401
 	}
 }
@@ -194,7 +210,7 @@ A nightly job on Linux that writes yesterday's entries of the whole team, with t
 export EVER_TEAMS_API_URL=https://teams.example.com/api
 export EVER_TEAMS_TOKEN="$TEAMS_TOKEN"
 day=$(date -d yesterday +%F)
-ever-teams export --from "$day" --to "$day" --format csv --all --output "entries-$day.csv"
+teams export --from "$day" --to "$day" --format csv --all --output "entries-$day.csv"
 ```
 
 ## Environment variables
@@ -217,7 +233,7 @@ ever-teams export --from "$day" --to "$day" --format csv --all --output "entries
 
 On Linux and macOS the file has the mode `600`: only your account may read or write it. The stored token is sent only
 to the address it was stored with: with another `--api-url` or `EVER_TEAMS_API_URL`, a command refuses and says to run
-`ever-teams login` for that address, or to set `EVER_TEAMS_TOKEN`.
+`teams login` for that address, or to set `EVER_TEAMS_TOKEN`.
 
 The command line never prints a token: not in a result, not in an error, not with `--json`, not when an answer of the
 server repeats it.
@@ -228,10 +244,10 @@ Each failure is one sentence that says what to do next. The most common, by thei
 
 | Code                    | What happened                                                             | What to do                                                       |
 | ----------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `NOT_SIGNED_IN`         | No stored token and no `EVER_TEAMS_TOKEN`                                 | Run `ever-teams login`                                           |
+| `NOT_SIGNED_IN`         | No stored token and no `EVER_TEAMS_TOKEN`                                 | Run `teams login`                                                |
 | `TOKEN_REFUSED`         | The token expired or was revoked                                          | Create a new one in **Settings > API tokens**, then log in again |
 | `PERSONAL_TOKENS_OFF`   | The server does not accept personal API tokens                            | Its administrator sets `GAUZY_USER_API_TOKENS_ENABLED`           |
-| `OTHER_API`             | The stored token belongs to another address                               | Run `ever-teams login --api-url <url>`                           |
+| `OTHER_API`             | The stored token belongs to another address                               | Run `teams login --api-url <url>`                                |
 | `MANUAL_TIME_REFUSED`   | Your organization does not allow manual time, or your role may not add it | Ask an administrator, or use `start` and `stop`                  |
 | `RUNNING_TIMER_OVERLAP` | The entry overlaps your running timer                                     | Stop it, or pick another time                                    |
 | `NO_ANSWER`             | No answer from the address                                                | Check the network and the address                                |

@@ -128,7 +128,7 @@ test('a missing or malformed period or format is a usage error, and nothing is s
 		const result = await runCli(['export', ...args], { home: signedInHome(), fetch: api.fetch });
 
 		assert.equal(result.code, 2, args.join(' '));
-		assert.equal(result.stderr, `${says} Run ever-teams export --help to see how to use it.\n`);
+		assert.equal(result.stderr, `${says} Run teams export --help to see how to use it.\n`);
 		assert.equal(api.requests.length, 0);
 	}
 });

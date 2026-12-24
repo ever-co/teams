@@ -1,10 +1,11 @@
 {
-	"name": "@ever-teams/cli",
+	"name": "ever-teams-cli",
 	"version": "0.1.0",
 	"description": "The Ever Teams command line: start and stop your timer, add past time, export your time entries.",
 	"license": "MIT",
 	"type": "module",
 	"bin": {
+		"teams": "dist/index.js",
 		"ever-teams": "dist/index.js"
 	},
 	"files": [

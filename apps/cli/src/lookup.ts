@@ -56,10 +56,10 @@ export async function findProject(client: EverTeamsClient, query: string): Promi
 	}
 	if (named.length > 1) {
 		const count = named.length;
-		const message = `${count} of your projects are named ${query}: give the id of one, from ever-teams projects.`;
+		const message = `${count} of your projects are named ${query}: give the id of one, from teams projects.`;
 		throw new Refusal('AMBIGUOUS_PROJECT', message);
 	}
-	const message = `None of your projects is named ${query}: run ever-teams projects to see their names and ids.`;
+	const message = `None of your projects is named ${query}: run teams projects to see their names and ids.`;
 	throw new Refusal('NO_SUCH_PROJECT', message);
 }
 
