@@ -3587,7 +3587,7 @@
 		"API_KEY_PLACEHOLDER": "sk-...",
 		"API_KEY_HINT": "המפתח שלך מאוחסן מקומית ונשלח ל-API של הצ'אט רק כאשר אתה משתמש ב-Ever SI.",
 		"MODEL_LABEL": "מודל",
-		"MODEL_PLACEHOLDER": "gpt-4o-mini",
+		"MODEL_PLACEHOLDER": "gpt-6-luna",
 		"BASE_URL_LABEL": "כתובת URL בסיסית",
 		"BASE_URL_PLACEHOLDER": "https://api.example.com/v1",
 		"CANCEL": "ביטול",

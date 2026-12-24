@@ -10,7 +10,8 @@ import {
 import { NextResponse } from 'next/server';
 import { APP_NAME } from '@/core/constants/config/constants';
 import { connectedAssistantEnabled } from '@/core/lib/ai/connected-assistant';
-import { createChatProvider, DEFAULT_CHAT_MODEL } from '@/core/lib/chat/chat-provider';
+import { chatCallSettingsOf, chatModelOf, type ChatCallSettings } from '@/core/lib/chat/chat-models';
+import { createChatProvider } from '@/core/lib/chat/chat-provider';
 import { createGuardedDownload, refuseImageUrls, resolveFileUrls } from '@/core/lib/chat/resolve-file-urls';
 import { streamFirstAnswer, TEXT_CHAIN_BUDGET, type StreamLink } from '@/core/lib/ai/provider-chain';
 import { rateLimitedResponse, takeAiCall, type AiRateLimit } from '@/core/lib/ai/rate-limit';
@@ -125,16 +126,15 @@ async function modelMessagesOf(messages: UIMessage[]): Promise<ModelMessage[] | 
 
 /**
  * In the chain, moving to the next provider is the retry, so the SDK retries nothing, and reasoning models think
- * briefly; the user's own provider keeps the SDK defaults, as before.
+ * briefly; the user's own provider keeps the SDK defaults, apart from what the default model needs.
  */
 const CHAIN_CALL = { maxRetries: 0, reasoning: 'low' } as const;
-const OWN_PROVIDER_CALL = {} as const;
 
 function streamFrom(
 	model: LanguageModel,
 	prompt: ModelMessage[],
 	signal: AbortSignal,
-	callSettings: typeof CHAIN_CALL | typeof OWN_PROVIDER_CALL
+	callSettings: typeof CHAIN_CALL | ChatCallSettings
 ) {
 	let failure: unknown = null;
 	const result = streamText({
@@ -188,7 +188,7 @@ async function ownProviderResponse(config: ChatRequestConfig, prompt: ModelMessa
 	});
 	if (!chatProvider.ok) return NextResponse.json({ error: chatProvider.error }, { status: 400 });
 
-	const modelId = config.model || DEFAULT_CHAT_MODEL;
+	const modelId = chatModelOf(config);
 	const images = refuseImageUrls(prompt, modelId);
 	if (images && !images.ok) return NextResponse.json({ error: images.error }, { status: images.status });
 
@@ -198,7 +198,7 @@ async function ownProviderResponse(config: ChatRequestConfig, prompt: ModelMessa
 	if (!files.ok) return NextResponse.json({ error: files.error }, { status: files.status });
 
 	const model = chatProvider.openai.chat(modelId);
-	const { stream } = streamFrom(model, files.messages, req.signal, OWN_PROVIDER_CALL);
+	const { stream } = streamFrom(model, files.messages, req.signal, chatCallSettingsOf(config));
 	return createUIMessageStreamResponse({ stream });
 }
 

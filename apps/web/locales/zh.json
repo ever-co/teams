@@ -3587,7 +3587,7 @@
 		"API_KEY_PLACEHOLDER": "sk-...",
 		"API_KEY_HINT": "您的密钥存储在本地，仅在您使用 Ever SI 时发送到聊天 API。",
 		"MODEL_LABEL": "模型",
-		"MODEL_PLACEHOLDER": "gpt-4o-mini",
+		"MODEL_PLACEHOLDER": "gpt-6-luna",
 		"BASE_URL_LABEL": "基础 URL",
 		"BASE_URL_PLACEHOLDER": "https://api.example.com/v1",
 		"CANCEL": "取消",

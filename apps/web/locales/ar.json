@@ -3587,7 +3587,7 @@
 		"API_KEY_PLACEHOLDER": "sk-...",
 		"API_KEY_HINT": "يتم تخزين مفتاحك محليًا ويُرسل إلى واجهة برمجة الدردشة فقط عند استخدام Ever SI.",
 		"MODEL_LABEL": "النموذج",
-		"MODEL_PLACEHOLDER": "gpt-4o-mini",
+		"MODEL_PLACEHOLDER": "gpt-6-luna",
 		"BASE_URL_LABEL": "عنوان URL الأساسي",
 		"BASE_URL_PLACEHOLDER": "https://api.example.com/v1",
 		"CANCEL": "إلغاء",

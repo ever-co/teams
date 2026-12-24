@@ -1,7 +1,8 @@
 import { APICallError, generateText, RetryError, type LanguageModel } from 'ai';
 import { NextResponse } from 'next/server';
 import { APP_NAME } from '@/core/constants/config/constants';
-import { createChatProvider, DEFAULT_CHAT_MODEL } from '@/core/lib/chat/chat-provider';
+import { chatCallSettingsOf, chatModelOf, type ChatCallSettings } from '@/core/lib/chat/chat-models';
+import { createChatProvider } from '@/core/lib/chat/chat-provider';
 import {
 	editorAssistSystemPrompt,
 	editorAssistUserPrompt,
@@ -71,8 +72,14 @@ function providerFailure(error: unknown) {
 	return errorResponse('provider_unavailable', 502);
 }
 
-async function proposeWith(model: LanguageModel, request: TEditorAssistRequest, signal: AbortSignal) {
+async function proposeWith(
+	model: LanguageModel,
+	request: TEditorAssistRequest,
+	signal: AbortSignal,
+	callSettings: ChatCallSettings
+) {
 	const { text } = await generateText({
+		...callSettings,
 		model,
 		system: editorAssistSystemPrompt(APP_NAME),
 		prompt: editorAssistUserPrompt(request),
@@ -123,9 +130,8 @@ async function proposeWithUserConfig(request: TEditorAssistRequest, signal: Abor
 	if (!chatProvider.ok) {
 		return 'invalid_base_url' as const;
 	}
-	const modelId = config.model || DEFAULT_CHAT_MODEL;
-	const model = chatProvider.openai.chat(modelId);
-	return proposeWith(model, request, signal);
+	const model = chatProvider.openai.chat(chatModelOf(config));
+	return proposeWith(model, request, signal, chatCallSettingsOf(config));
 }
 
 /** Tells the editor whether the deployment has its own AI key, so it asks for the user's only when it does not. */
