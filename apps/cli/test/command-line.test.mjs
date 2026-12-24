@@ -23,14 +23,14 @@ test('--version answers the version of the package', async () => {
 	assert.deepEqual(JSON.parse(json.stdout), { version });
 });
 
-test('teams and ever-teams are two names of this program, and the help says so', async () => {
+test('every command name starts this program, and the help names the long one', async () => {
 	const { stdout } = await runCli(['--help']);
 
-	assert.deepEqual(Object.keys(bin).sort(), ['ever-teams', 'teams']);
+	assert.deepEqual(Object.keys(bin).sort(), ['ever-teams', 'ever-teams-cli', 'teams']);
 	for (const file of Object.values(bin)) {
 		assert.equal(path.join(here, '..', file), BIN);
 	}
-	assert.match(stdout, /ever-teams <command> does the same, and so does ever teams <command>/);
+	assert.match(stdout, /ever-teams <command> does the same\./);
 });
 
 test('--help lists every command with the exit codes and the environment variables', async () => {

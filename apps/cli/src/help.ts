@@ -26,7 +26,7 @@ export function generalHelp(commands: Command[]): string {
 		'Usage: teams <command> [options]',
 		'',
 		'Track your own time in Ever Teams from a terminal or a script.',
-		'ever-teams <command> does the same, and so does ever teams <command> with the Ever CLI installed.',
+		'ever-teams <command> does the same.',
 		'',
 		'Commands:',
 		...columns(commandRows),
