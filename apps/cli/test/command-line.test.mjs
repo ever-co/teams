@@ -30,7 +30,7 @@ test('teams and ever-teams are two names of this program, and the help says so',
 	for (const file of Object.values(bin)) {
 		assert.equal(path.join(here, '..', file), BIN);
 	}
-	assert.match(stdout, /ever-teams <command> and ever teams <command> do the same\./);
+	assert.match(stdout, /ever-teams <command> does the same, and so does ever teams <command>/);
 });
 
 test('--help lists every command with the exit codes and the environment variables', async () => {

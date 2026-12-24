@@ -16,9 +16,9 @@ teams login
 teams start
 ```
 
-The package installs two commands, `teams` and `ever-teams`, for the same program. With the
-[Ever CLI](https://github.com/ever-co/cli) installed, `ever teams start` does the same too. This page
-writes the short form, `teams`.
+The package installs two commands, `teams` and `ever-teams`, for the same program. This page writes the short form,
+`teams`. `ever teams start` does the same too, with an [Ever CLI](https://github.com/ever-co/cli) that forwards to
+product command lines: `ever-cli` 0.0.13 on npm does not yet.
 
 `teams login` asks for the token and hides it while you paste it. It checks the token once with the server, then
 keeps it for the next commands. It signs in to the hosted service (`https://api.ever.team/api`); for your own server,
