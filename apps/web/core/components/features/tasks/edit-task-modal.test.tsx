@@ -103,7 +103,14 @@ jest.mock('@/core/components/teams/manage-member-component', () => ({
 	getNestedValue: () => '',
 	ManageOrMemberComponent: () => null
 }));
-jest.mock('../../pages/timesheet/timesheet-filter-date', () => ({ DatePickerFilter: () => null }));
+// The calendar has its own tests: here a button picks 12 November
+jest.mock('../../pages/timesheet/timesheet-filter-date', () => ({
+	DatePickerFilter: ({ setDate }: { setDate: (date: Date) => void }) => (
+		<button type="button" onClick={() => setDate(new Date(2026, 10, 12))}>
+			pick 12 November
+		</button>
+	)
+}));
 jest.mock('../../timesheet/timesheet-action', () => ({ statusTable: [] }));
 jest.mock('../../common/multiple-select', () => ({ CustomSelect: () => null }));
 jest.mock('../../tasks/task-displays', () => ({ TaskNameInfoDisplay: () => null }));
@@ -199,5 +206,83 @@ describe('EditTaskModal and the labels of the entry (#5368)', () => {
 		submitEditDialog();
 
 		expect(mockUpdateTimeLog).toHaveBeenCalledWith(expect.objectContaining({ tags: ['support'] }));
+	});
+});
+
+describe('EditTaskModal and the seconds of the recorded times', () => {
+	beforeEach(() => {
+		mockUpdateTimeLog.mockReset();
+		mockUpdateTimeLog.mockResolvedValue(undefined);
+	});
+
+	const at = (hours: number, minutes: number, seconds: number, day = 10) =>
+		new Date(2026, 10, day, hours, minutes, seconds);
+	const renderLog = (start: Date, stop: Date) =>
+		render(
+			<EditTaskModal
+				isOpen
+				closeModal={closeModal}
+				timeLogData={{ ...editedLog, startedAt: start, stoppedAt: stop } as unknown as ITimeLog}
+			/>
+		);
+	const startField = () => screen.getByLabelText('manualTime.START_TIME') as HTMLInputElement;
+	const endField = () => screen.getByLabelText('manualTime.END_TIME') as HTMLInputElement;
+
+	it.each([
+		['an hour with seconds', at(9, 0, 50), at(10, 0, 10)],
+		['less than a minute', at(9, 0, 5), at(9, 0, 50)],
+		['across midnight', at(23, 50, 20), at(0, 20, 40, 11)]
+	])('sends the times as recorded when only the notes change: %s', (_name, start, stop) => {
+		renderLog(start, stop);
+
+		fireEvent.change(screen.getByLabelText('modals.timeLog.notesPlaceholder'), { target: { value: 'New notes' } });
+		submitEditDialog();
+
+		expect(mockUpdateTimeLog).toHaveBeenCalledWith(
+			expect.objectContaining({ description: 'New notes', startedAt: start, stoppedAt: stop })
+		);
+	});
+
+	it('keeps the seconds of the start when only the end changes', () => {
+		renderLog(at(9, 0, 50), at(10, 0, 10));
+
+		fireEvent.change(endField(), { target: { value: '10:30' } });
+		submitEditDialog();
+
+		expect(mockUpdateTimeLog).toHaveBeenCalledWith(
+			expect.objectContaining({ startedAt: at(9, 0, 50), stoppedAt: at(10, 30, 0) })
+		);
+	});
+
+	it('keeps the seconds of the end when only the start changes', () => {
+		renderLog(at(9, 0, 50), at(10, 0, 10));
+
+		fireEvent.change(startField(), { target: { value: '08:30' } });
+		submitEditDialog();
+
+		expect(mockUpdateTimeLog).toHaveBeenCalledWith(
+			expect.objectContaining({ startedAt: at(8, 30, 0), stoppedAt: at(10, 0, 10) })
+		);
+	});
+
+	it('keeps the seconds of both when the entry moves to another day', () => {
+		renderLog(at(9, 0, 50), at(10, 0, 10));
+
+		fireEvent.click(screen.getByRole('button', { name: 'pick 12 November' }));
+		submitEditDialog();
+
+		expect(mockUpdateTimeLog).toHaveBeenCalledWith(
+			expect.objectContaining({ startedAt: at(9, 0, 50, 12), stoppedAt: at(10, 0, 10, 12) })
+		);
+	});
+
+	it('asks for five minutes only once the times of a shorter entry are changed', () => {
+		renderLog(at(9, 0, 0), at(9, 3, 0));
+
+		expect(endField().min).toBe('');
+
+		fireEvent.change(endField(), { target: { value: '09:04' } });
+
+		expect(endField().min).toBe('09:05');
 	});
 });

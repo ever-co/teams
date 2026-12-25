@@ -7,7 +7,7 @@ import { Item, ManageOrMemberComponent, getNestedValue } from '@/core/components
 import { statusTable } from '../../timesheet/timesheet-action';
 import { ITimeLog } from '@/core/types/interfaces/timer/time-log/time-log';
 import { differenceBetweenHours, formatTimeFromDate, secondsToTime, toDate } from '@/core/lib/helpers/index';
-import { addMinutes, format, parseISO } from 'date-fns';
+import { addMinutes, format, isSameDay, parseISO, set } from 'date-fns';
 import { Clock, Spinner } from '@/core/components/icons';
 import { controlRecipe } from '@/core/components/common/input';
 import { TimeField } from '@/core/components/common/time-field';
@@ -35,6 +35,21 @@ interface IEditTaskModalProps {
 	isOpen: boolean;
 	closeModal: () => void;
 	timeLogData: ITimeLog;
+}
+
+/**
+ * The fields hold whole minutes, the entry holds seconds. A time left alone goes back as it was recorded, or keeps its
+ * seconds when the day or the other time changed.
+ */
+function timeToSend(
+	entered: Date,
+	recorded: Date | string | null | undefined,
+	untouched: { time: boolean; entry: boolean }
+): Date {
+	if (!recorded || !untouched.time) return entered;
+	const recordedTime = toDate(recorded);
+	if (untouched.entry) return recordedTime;
+	return set(entered, { seconds: recordedTime.getSeconds(), milliseconds: recordedTime.getMilliseconds() });
 }
 
 export function EditTaskModal({ isOpen, closeModal, timeLogData }: IEditTaskModalProps) {
@@ -74,6 +89,15 @@ export function EditTaskModal({ isOpen, closeModal, timeLogData }: IEditTaskModa
 		toDate(timeLogData.startedAt).toDateString() !== toDate(timeLogData.stoppedAt).toDateString();
 
 	const [timeRange, setTimeRange] = useState<{ startTime: string; endTime: string }>(initialTimeRange);
+	const isStartUntouched = timeRange.startTime === initialTimeRange.startTime;
+	const isEndUntouched = timeRange.endTime === initialTimeRange.endTime;
+	const areTimesUntouched =
+		isStartUntouched &&
+		isEndUntouched &&
+		!!timeLogData.startedAt &&
+		!!timeLogData.stoppedAt &&
+		!!dateRange.date &&
+		isSameDay(dateRange.date, toDate(timeLogData.startedAt));
 
 	/**
 	 * Updates the start or end time in the state based on the provided key and value.
@@ -161,7 +185,7 @@ export function EditTaskModal({ isOpen, closeModal, timeLogData }: IEditTaskModa
 
 			const baseDate = dateRange.date ?? new Date();
 			// The inputs show local times, so they are read back in local time, not as UTC.
-			const startedAt = new Date(
+			const enteredStart = new Date(
 				baseDate.getFullYear(),
 				baseDate.getMonth(),
 				baseDate.getDate(),
@@ -171,12 +195,20 @@ export function EditTaskModal({ isOpen, closeModal, timeLogData }: IEditTaskModa
 			// Chosen from the HH:MM values and built on that day directly: building it on the start day first and then
 			// moving it would carry a daylight-saving shift of the start day into the end time.
 			const endDayOffset = timeRange.endTime <= timeRange.startTime ? 1 : 0;
-			const stoppedAt = new Date(
+			const enteredEnd = new Date(
 				baseDate.getFullYear(),
 				baseDate.getMonth(),
 				baseDate.getDate() + endDayOffset,
 				...timeRange.endTime.split(':').map(Number)
 			);
+			const startedAt = timeToSend(enteredStart, timeLogData.startedAt, {
+				time: isStartUntouched,
+				entry: areTimesUntouched
+			});
+			const stoppedAt = timeToSend(enteredEnd, timeLogData.stoppedAt, {
+				time: isEndUntouched,
+				entry: areTimesUntouched
+			});
 			// A time inside a daylight-saving gap (e.g. 02:30 on the spring-forward day) is moved an hour by Date,
 			// which can still put the end at or before the start: refuse it rather than save a reversed log
 			if (stoppedAt.getTime() <= startedAt.getTime()) {
@@ -231,6 +263,11 @@ export function EditTaskModal({ isOpen, closeModal, timeLogData }: IEditTaskModa
 			timeRange.startTime,
 			timeRange.endTime,
 			dateRange.date,
+			isStartUntouched,
+			isEndUntouched,
+			areTimesUntouched,
+			timeLogData.startedAt,
+			timeLogData.stoppedAt,
 			timeLogData.id,
 			timeLogData.logType,
 			timeLogData.source,
@@ -359,7 +396,7 @@ export function EditTaskModal({ isOpen, closeModal, timeLogData }: IEditTaskModa
 								value={timeRange.endTime}
 								aria-label={t('manualTime.END_TIME')}
 								aria-describedby="end-time-error"
-								min={spansMidnight ? undefined : getMinEndTime()}
+								min={spansMidnight || areTimesUntouched ? undefined : getMinEndTime()}
 								onChange={(time) => updateTime('endTime', time)}
 								required
 							/>
