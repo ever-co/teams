@@ -3,6 +3,7 @@ import type { TOrganizationProject } from '@/core/types/schemas';
 import type { TTaskStatus } from '@/core/types/schemas/task/task-status.schema';
 import type { TTask } from '@/core/types/schemas/task/task.schema';
 import { isValidProjectForDisplay, projectBelongsToTeam, projectHasNoTeams } from '@/core/lib/helpers/type-guards';
+import { dayNumberOf, dayOfStoredDate, shownDayOf } from './date-only';
 import { replaceHtmlTags } from './html-tags';
 
 export type ProjectScope = 'active' | 'archived';
@@ -169,15 +170,13 @@ export function readProjectFilters(params: URLSearchParams): ProjectFilters {
 }
 
 export function readProjectDateRange(params: URLSearchParams): DateRange | undefined {
-	const from = params.get(DATE_FROM_PARAM);
-	const to = params.get(DATE_TO_PARAM);
-	const hasFrom = Boolean(from);
-	const hasTo = Boolean(to);
-	const hasBothBounds = hasFrom && hasTo;
+	const from = shownDayOf(params.get(DATE_FROM_PARAM));
+	const to = shownDayOf(params.get(DATE_TO_PARAM));
+	const hasBothBounds = from && to;
 	if (!hasBothBounds) {
 		return undefined;
 	}
-	return { from: new Date(from as string), to: new Date(to as string) };
+	return { from, to };
 }
 
 export function countActiveFilterValues(filters: ProjectFilters) {
@@ -245,21 +244,16 @@ export function projectsListedForTeam(projects: TOrganizationProject[], activeTe
 	});
 }
 
-function endOfDay(date: Date) {
-	const end = new Date(date);
-	end.setHours(23, 59, 59, 999);
-	return end;
-}
-
-function isWithin(date: Date, from: Date, to: Date) {
-	const isAfterStart = date >= from;
-	const isBeforeEnd = date <= to;
+function isWithin(day: number, fromDay: number, toDay: number) {
+	const isAfterStart = day >= fromDay;
+	const isBeforeEnd = day <= toDay;
 	return isAfterStart && isBeforeEnd;
 }
 
 /**
  * The rule of the previous page, kept: a project with both dates matches when its span overlaps the range, one with a
- * single date when that date falls inside it, one without dates by its creation day.
+ * single date when that date falls inside it, one without dates by its creation day. Whole days are compared, so a
+ * date stored as midnight UTC counts as the day it names in every time zone.
  */
 export function projectMatchesDateRange(project: TOrganizationProject, range: DateRange | undefined) {
 	const from = range?.from;
@@ -267,25 +261,26 @@ export function projectMatchesDateRange(project: TOrganizationProject, range: Da
 	if (!from || !to) {
 		return true;
 	}
-	const rangeEnd = endOfDay(to);
-	const start = realDateOf(project.startDate);
-	const end = realDateOf(project.endDate);
-	if (start && end) {
-		const startsBeforeRangeEnds = start <= rangeEnd;
-		const endsAfterRangeStarts = end >= from;
+	const fromDay = dayNumberOf(from);
+	const toDay = dayNumberOf(to);
+	const startDay = dayOfStoredDate(realDateOf(project.startDate));
+	const endDay = dayOfStoredDate(realDateOf(project.endDate));
+	if (startDay !== null && endDay !== null) {
+		const startsBeforeRangeEnds = startDay <= toDay;
+		const endsAfterRangeStarts = endDay >= fromDay;
 		return startsBeforeRangeEnds && endsAfterRangeStarts;
 	}
-	if (start) {
-		return isWithin(start, from, rangeEnd);
+	if (startDay !== null) {
+		return isWithin(startDay, fromDay, toDay);
 	}
-	if (end) {
-		return isWithin(end, from, rangeEnd);
+	if (endDay !== null) {
+		return isWithin(endDay, fromDay, toDay);
 	}
 	if (!project.createdAt) {
 		return false;
 	}
-	const createdAt = new Date(project.createdAt);
-	return isWithin(createdAt, from, rangeEnd);
+	const createdDay = dayNumberOf(new Date(project.createdAt));
+	return isWithin(createdDay, fromDay, toDay);
 }
 
 export function projectMatchesSearch(project: TOrganizationProject, term: string) {

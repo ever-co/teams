@@ -10,6 +10,7 @@ import {
 	PROJECTS_LIST_HIDDEN_COLUMNS,
 	PROJECTS_TABLE_VIEW_LAST_SORTING
 } from '@/core/constants/config/constants';
+import { dateOnlyOf } from '@/core/lib/utils/date-only';
 import {
 	ARCHIVED_PARAM,
 	DATE_FROM_PARAM,
@@ -90,8 +91,9 @@ function scopeOf(params: URLSearchParams): ProjectScope {
 	return 'active';
 }
 
+/** The day a picker gives, as the `YYYY-MM-DD` of the reader's calendar. */
 function isoDayOf(date: Date) {
-	return date.toISOString().split('T')[0];
+	return dateOnlyOf(date).toISOString().split('T')[0];
 }
 
 function toggled(values: string[], value: string) {
