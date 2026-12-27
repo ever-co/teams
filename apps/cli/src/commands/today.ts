@@ -52,6 +52,6 @@ export const todayCommand: Command = {
 		'total. A running entry counts up to now.',
 	options: {},
 	optionHelp: [],
-	examples: ['ever-teams today', 'ever-teams today --json'],
+	examples: ['teams today', 'teams today --json'],
 	run: today
 };

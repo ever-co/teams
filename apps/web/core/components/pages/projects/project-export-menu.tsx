@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { PDFDocument } from '@/core/components/pages/projects/export-formats/pdf';
 import { ProjectViewDataType } from './project-views';
 import moment from 'moment';
+import { shownDayOf } from '@/core/lib/utils/date-only';
+import { realDateOf } from '@/core/lib/utils/project-list';
 import { TOrganizationTeam } from '@/core/types/schemas';
 import { useState, Suspense } from 'react';
 import { ExportPDFSkeleton } from '@/core/components/common/skeleton/export-pdf-skeleton';
@@ -20,6 +22,12 @@ interface IProps {
 	activeTeam: TOrganizationTeam | null;
 }
 
+/** The day the projects list shows for a stored date, `-` when none is set. */
+function exportedDayOf(date: ProjectViewDataType['startDate']) {
+	const day = shownDayOf(realDateOf(date));
+	return day ? moment(day).format('YYYY-MM-DD') : '-';
+}
+
 export function ProjectExportMenu(props: IProps) {
 	const { projects, activeTeam } = props;
 	const [isOpen, setIsOpen] = useState(false);
@@ -33,8 +41,8 @@ export function ProjectExportMenu(props: IProps) {
 				projectName: el?.project?.name || '-',
 				status: el?.status || '-',
 				archivedAt: el?.archivedAt ? moment(el.archivedAt).format('YYYY-MM-DD') : '-',
-				startDate: el?.startDate ? moment(el.startDate).format('YYYY-MM-DD') : '-',
-				endDate: el?.endDate ? moment(el.endDate).format('YYYY-MM-DD') : '-',
+				startDate: exportedDayOf(el?.startDate),
+				endDate: exportedDayOf(el?.endDate),
 				members: Array.isArray(el?.members)
 					? el.members.map((member) => member?.employee?.fullName || '').filter(Boolean)
 					: [],

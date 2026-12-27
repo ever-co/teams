@@ -34,6 +34,6 @@ export const stopCommand: Command = {
 		'it says so and succeeds.',
 	options: {},
 	optionHelp: [],
-	examples: ['ever-teams stop', 'ever-teams stop --json'],
+	examples: ['teams stop', 'teams stop --json'],
 	run: stop
 };

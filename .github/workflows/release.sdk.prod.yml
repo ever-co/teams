@@ -204,7 +204,7 @@ jobs:
           # Explicit ifs and no pipelines, so the step behaves the same with and without pipefail.
           bump_commits() {
             local tag subject
-            for tag in $(git tag --list '@ever-teams/*@*'); do
+            for tag in $(git tag --list '@ever-teams/*@*' 'ever-teams-cli@*'); do
               subject=$(git log -1 --format=%s "$tag") || { echo "::error::Cannot read release tag $tag" >&2; return 1; }
               case "${subject,,}" in
                 *"${1,,}"*) git rev-parse "$tag^{commit}" || { echo "::error::Cannot resolve release tag $tag" >&2; return 1; } ;;
@@ -293,7 +293,7 @@ jobs:
           # Same scan as in "Drop changesets an earlier bump already published": an unreadable tag fails the step.
           bump_commits() {
             local tag subject
-            for tag in $(git tag --list '@ever-teams/*@*'); do
+            for tag in $(git tag --list '@ever-teams/*@*' 'ever-teams-cli@*'); do
               subject=$(git log -1 --format=%s "$tag") || { echo "::error::Cannot read release tag $tag" >&2; return 1; }
               case "${subject,,}" in
                 *"${1,,}"*) git rev-parse "$tag^{commit}" || { echo "::error::Cannot resolve release tag $tag" >&2; return 1; } ;;
@@ -404,7 +404,7 @@ jobs:
           NPM_TOKEN_SECRET: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ -z "$NPM_TOKEN_SECRET" ]; then
-            echo "::error::No NPM_TOKEN in-cluster, and npm trusted publishing (OIDC) needs a GitHub-hosted runner: add an npm token that can publish @ever-teams/* to OpenBao ci-builds/ever-co/ever-teams as NPM_TOKEN"
+            echo "::error::No NPM_TOKEN in-cluster, and npm trusted publishing (OIDC) needs a GitHub-hosted runner: add an npm token that can publish @ever-teams/* and ever-teams-cli to OpenBao ci-builds/ever-co/ever-teams as NPM_TOKEN"
             exit 1
           fi
           rc="$RUNNER_TEMP/whoami.npmrc"

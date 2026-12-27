@@ -44,7 +44,7 @@ test('a time the clocks skip is refused with its date, never moved to the next h
 		assert.equal(
 			result.stderr,
 			`${says} does not exist on 2026-03-08 in this computer's time zone (the clocks skip it): pick another ` +
-				'time. Run ever-teams log --help to see how to use it.\n'
+				'time. Run teams log --help to see how to use it.\n'
 		);
 		assert.equal(api.requests.length, 0);
 	}

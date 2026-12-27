@@ -10,6 +10,7 @@ import { TaskPropertyIcon } from '@/core/components/tasks/task-property-icon';
 import { dataColorChipStyle, isPaintableColor } from '@/core/components/tasks/task-data-color';
 import { AvatarStack } from '@/core/components/teams/people-avatars';
 import { cn } from '@/core/lib/helpers';
+import { shownDayOf } from '@/core/lib/utils/date-only';
 import {
 	clientIdOf,
 	clientNameOf,
@@ -229,8 +230,8 @@ export function ProjectDatesCell({
 }>) {
 	const t = useTranslations();
 	const locale = useLocale();
-	const start = realDateOf(startDate);
-	const end = realDateOf(endDate);
+	const start = shownDayOf(realDateOf(startDate));
+	const end = shownDayOf(realDateOf(endDate));
 	const hasStart = Boolean(start);
 	const hasEnd = Boolean(end);
 	const hasAnyDate = hasStart || hasEnd;

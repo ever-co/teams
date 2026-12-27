@@ -1,13 +1,7 @@
 import { createOpenAI, type OpenAIProvider, type OpenAIProviderSettings } from '@ai-sdk/openai';
+import { customBaseUrlOf, presetBaseUrlOf } from './chat-endpoint';
 import { checkCustomBaseUrl } from './custom-base-url';
 import { createGuardedFetch } from './guarded-fetch';
-
-export const DEFAULT_CHAT_MODEL = 'gpt-4o-mini';
-
-const PRESET_BASE_URLS = new Map<string, string>([
-	['groq', 'https://api.groq.com/openai/v1'],
-	['together', 'https://api.together.xyz/v1']
-]);
 
 type ChatProviderInput = {
 	apiKey: string;
@@ -16,20 +10,6 @@ type ChatProviderInput = {
 };
 
 export type ChatProviderResult = { ok: true; openai: OpenAIProvider } | { ok: false; error: string };
-
-function presetBaseUrlOf(provider: string | undefined) {
-	if (!provider) {
-		return undefined;
-	}
-	return PRESET_BASE_URLS.get(provider);
-}
-
-function customBaseUrlOf(provider: string | undefined, baseURL: string | undefined) {
-	if (provider !== 'custom') {
-		return undefined;
-	}
-	return baseURL || undefined;
-}
 
 /**
  * The provider behind the user's own AI configuration (the assistant's settings): OpenAI, Groq, Together or any

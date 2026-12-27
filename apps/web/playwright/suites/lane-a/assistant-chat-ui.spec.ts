@@ -433,10 +433,10 @@ const bodyShape = (call: ChatCall | undefined) => {
 	};
 };
 
-/** The provider buttons' own labels: `chat-config-dialog.tsx:31-36` (they are not i18n keys). */
+/** The provider buttons' own labels: `chat-config-dialog.tsx:32-37` (they are not i18n keys). */
 const PROVIDER_LABELS = ['OpenAI', 'Groq', 'Together AI', 'Custom (OpenAI-compatible)'];
-/** `chat-config-dialog.tsx:32-35` `defaultModel`, and `:42` the fallback an empty model box gets. */
-const DEFAULT_MODEL_OPENAI = 'gpt-4o-mini';
+/** `chat-config-dialog.tsx:33-36` `defaultModel`, and `:43` the fallback an empty model box gets. */
+const DEFAULT_MODEL_OPENAI = 'gpt-6-luna';
 const DEFAULT_MODEL_GROQ = 'llama-3.3-70b-versatile';
 const DEFAULT_MODEL_TOGETHER = 'meta-llama/Llama-3.3-70B-Instruct-Turbo';
 

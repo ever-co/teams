@@ -12,10 +12,10 @@ const HELP_FLAGS = new Set(['--help', '-h']);
 
 function commandNamed(name: string | undefined): Command {
 	if (name === undefined) {
-		throw new UsageError('Name a command, such as ever-teams status.');
+		throw new UsageError('Name a command, such as teams status.');
 	}
 	if (name.startsWith('-')) {
-		throw new UsageError(`Put the command first, as in ever-teams status ${name}.`);
+		throw new UsageError(`Put the command first, as in teams status ${name}.`);
 	}
 	const command = COMMANDS.find((candidate) => candidate.name === name);
 	if (!command) {
@@ -33,7 +33,7 @@ function writeHelp(text: string, output: Output): void {
 	output.data(text);
 }
 
-// "ever-teams help" and "ever-teams help <command>".
+// "teams help" and "teams help <command>".
 function showHelp(topic: string | undefined, output: Output): void {
 	if (topic === undefined) {
 		writeHelp(generalHelp(COMMANDS), output);
