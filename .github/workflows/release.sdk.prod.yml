@@ -187,14 +187,16 @@ jobs:
       - name: Drop changesets an earlier bump already published
         run: |
           marker='ci: sdk version bump via changeset'
-          # A bump commit counts as published only when every package version it bumped has its release tag: after a
+          # A bump commit counts as published only when every public package version it bumped, the CLI's too, has its
+          # release tag: after a
           # partial publish its changesets stay, so a re-run finishes the release.
           # Returns 0 = fully published, 1 = not (or only partly) published, 2 = the commit could not be read.
           fully_published() {
             local f id files
-            files=$(git diff-tree --no-commit-id --name-only -r "$1" -- 'packages/**/package.json') || return 2
+            files=$(git diff-tree --no-commit-id --name-only -r "$1" -- 'packages/**/package.json' 'apps/cli/package.json') || return 2
             for f in $files; do
-              id=$(git show "$1:$f" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s);process.stdout.write(p.name+"@"+p.version)})') || return 2
+              id=$(git show "$1:$f" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s);process.stdout.write(p.private?"":p.name+"@"+p.version)})') || return 2
+              [ -n "$id" ] || continue # a private package (@ever-teams/embed) is bumped but never published or tagged
               git rev-parse -q --verify "refs/tags/$id" >/dev/null || return 1
             done
             return 0
@@ -283,9 +285,10 @@ jobs:
           # Returns 0 = fully published, 1 = not (or only partly) published, 2 = the commit could not be read.
           fully_published() {
             local f id files
-            files=$(git diff-tree --no-commit-id --name-only -r "$1" -- 'packages/**/package.json') || return 2
+            files=$(git diff-tree --no-commit-id --name-only -r "$1" -- 'packages/**/package.json' 'apps/cli/package.json') || return 2
             for f in $files; do
-              id=$(git show "$1:$f" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s);process.stdout.write(p.name+"@"+p.version)})') || return 2
+              id=$(git show "$1:$f" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s);process.stdout.write(p.private?"":p.name+"@"+p.version)})') || return 2
+              [ -n "$id" ] || continue # a private package (@ever-teams/embed) is bumped but never published or tagged
               git rev-parse -q --verify "refs/tags/$id" >/dev/null || return 1
             done
             return 0
@@ -423,7 +426,7 @@ jobs:
           node <<'EOF'
           const fs = require('fs');
           const { execFileSync } = require('child_process');
-          const dirs = ['packages/toolkit/atoms', 'packages/toolkit/tracking', 'packages/api', 'packages/toolkit-types', 'packages/toolkit-ui'];
+          const dirs = ['packages/toolkit/atoms', 'packages/toolkit/tracking', 'packages/api', 'packages/toolkit-types', 'packages/toolkit-ui', 'apps/cli'];
           const parts = (v) => v.split('-')[0].split('.').map(Number);
           const newer = (a, b) => { const [x, y] = [parts(a), parts(b)]; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
           for (const dir of dirs) {
@@ -483,7 +486,7 @@ jobs:
           # was rejected (non-fast-forward). The main commit and a UTC timestamp make the name unique everywhere.
           branch="ci/sdk-version-bump-$(printf '%s' "$GITHUB_SHA" | cut -c1-8)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$(date -u +%Y%m%d%H%M%S)"
           git push origin "HEAD:refs/heads/${branch}"
-          versions=$(git diff --name-only HEAD~1 HEAD -- 'packages/**/package.json' | while read -r f; do node -p "const p = require('./$f'); p.name + '@' + p.version"; done | tr '\n' ' ')
+          versions=$(git diff --name-only HEAD~1 HEAD -- 'packages/**/package.json' 'apps/cli/package.json' | while read -r f; do node -p "const p = require('./$f'); p.private ? '' : p.name + '@' + p.version"; done | tr -s '\n' ' ')
           echo "branch=${branch}" >> "$GITHUB_OUTPUT"
           echo "versions=${versions}" >> "$GITHUB_OUTPUT"
 
