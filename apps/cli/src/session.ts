@@ -124,13 +124,13 @@ export function openSession(context: CommandContext): EverTeamsClient {
 		return clientFor(context, apiUrl, fromEnvironment, 'environment');
 	}
 	if (!stored) {
-		throw new Refusal('NOT_SIGNED_IN', 'You are not signed in: run ever-teams login, or set EVER_TEAMS_TOKEN.');
+		throw new Refusal('NOT_SIGNED_IN', 'You are not signed in: run teams login, or set EVER_TEAMS_TOKEN.');
 	}
 	context.output.hide(stored.token);
 	if (stored.apiUrl !== apiUrl) {
 		throw new Refusal(
 			'OTHER_API',
-			`You signed in to ${stored.apiUrl}, not ${apiUrl}: run ever-teams login --api-url ${apiUrl}, or set ` +
+			`You signed in to ${stored.apiUrl}, not ${apiUrl}: run teams login --api-url ${apiUrl}, or set ` +
 				'EVER_TEAMS_TOKEN.'
 		);
 	}

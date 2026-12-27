@@ -48,7 +48,10 @@ export function dayOfStoredDate(value: Date | string | null | undefined): number
 	if (typeof value === 'string') {
 		const bare = BARE_DAY.exec(value);
 		if (bare) {
-			return Math.round(Date.UTC(Number(bare[1]), Number(bare[2]) - 1, Number(bare[3])) / DAY_MS);
+			const time = Date.UTC(Number(bare[1]), Number(bare[2]) - 1, Number(bare[3]));
+			// `Date.UTC` rolls `2026-13-01` over to January: only a day the calendar has is a date
+			const isRealDay = new Date(time).toISOString().startsWith(value);
+			return isRealDay ? Math.round(time / DAY_MS) : null;
 		}
 	}
 	const date = value instanceof Date ? value : new Date(value);

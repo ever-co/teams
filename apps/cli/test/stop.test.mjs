@@ -90,5 +90,5 @@ test('a stop the API refuses in the meantime fails with what to do', async () =>
 	const result = await runCli(['stop'], { home: signedInHome(), fetch: api.fetch });
 
 	assert.equal(result.code, 1);
-	assert.equal(result.stderr, 'The server refused this (No running timer): run ever-teams status, then try again.\n');
+	assert.equal(result.stderr, 'The server refused this (No running timer): run teams status, then try again.\n');
 });

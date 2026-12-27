@@ -130,7 +130,7 @@ test('without a login or EVER_TEAMS_TOKEN, nothing is sent and the next step is 
 
 	assert.equal(result.code, 1);
 	assert.equal(result.stdout, '');
-	assert.equal(result.stderr, 'You are not signed in: run ever-teams login, or set EVER_TEAMS_TOKEN.\n');
+	assert.equal(result.stderr, 'You are not signed in: run teams login, or set EVER_TEAMS_TOKEN.\n');
 });
 
 test('EVER_TEAMS_TOKEN and EVER_TEAMS_API_URL win over the stored login', async () => {
@@ -193,7 +193,7 @@ test('a stored token is never sent to another API than the one it was stored for
 	assert.equal(api.requests.length, 0);
 	assert.equal(
 		result.stderr,
-		`You signed in to ${API_URL}, not https://other.example.com/api: run ever-teams login --api-url ` +
+		`You signed in to ${API_URL}, not https://other.example.com/api: run teams login --api-url ` +
 			'https://other.example.com/api, or set EVER_TEAMS_TOKEN.\n'
 	);
 });
@@ -207,7 +207,7 @@ test('a token refused after the exchange says to create a new one', async () => 
 	assert.equal(result.code, 1);
 	assert.deepEqual(error, {
 		code: 'TOKEN_REFUSED',
-		message: 'Your token was refused: create a new one in Settings > API tokens, then run ever-teams login.',
+		message: 'Your token was refused: create a new one in Settings > API tokens, then run teams login.',
 		status: 401
 	});
 	assertNoToken(result, api);
@@ -268,7 +268,7 @@ test('a damaged settings file still stops a command that takes a value from it',
 	assert.equal(addressFromSettings.code, 1);
 	assert.equal(JSON.parse(addressFromSettings.stderr).error.code, 'SETTINGS_DAMAGED');
 	assert.equal(tokenFromSettings.code, 1);
-	assert.match(tokenFromSettings.stderr, /cannot be read: run ever-teams login again\.\n$/);
+	assert.match(tokenFromSettings.stderr, /cannot be read: run teams login again\.\n$/);
 	assert.equal(api.requests.length, 0);
 });
 
@@ -276,7 +276,7 @@ test('an empty --api-url is a usage error, never another address', async () => {
 	const api = statusApi(RUNNING);
 	const said =
 		'--api-url is not an address: give the address of the API, such as https://api.example.com/api. Run ' +
-		'ever-teams status --help to see how to use it.\n';
+		'teams status --help to see how to use it.\n';
 
 	const separate = await runCli(['status', '--api-url', ''], { home: signedInHome(), fetch: api.fetch });
 	const inline = await runCli(['status', '--api-url='], {

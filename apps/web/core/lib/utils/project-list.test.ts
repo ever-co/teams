@@ -42,7 +42,7 @@ describe('sortProjects', () => {
 		projectOf('undated'),
 		projectOf('march', { startDate: new Date(2026, 2, 1) }),
 		projectOf('january', { startDate: new Date(2026, 0, 1) }),
-		projectOf('epoch', { startDate: new Date(1970, 0, 1) })
+		projectOf('epoch', { startDate: new Date(0) })
 	];
 
 	it('keeps the projects without a start date last when the dates ascend', () => {

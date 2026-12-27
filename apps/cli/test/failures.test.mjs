@@ -38,7 +38,7 @@ test('a refused token says to create a new one, wherever it came from', () => {
 
 	assert.equal(
 		stored.message,
-		'Your token was refused: create a new one in Settings > API tokens, then run ever-teams login.'
+		'Your token was refused: create a new one in Settings > API tokens, then run teams login.'
 	);
 	assert.equal(stored.code, 'TOKEN_REFUSED');
 	assert.equal(stored.status, 401);
@@ -68,7 +68,7 @@ test('a forbidden answer names the permission, manual time, or the embed token',
 
 	assert.match(permission.message, /^Your account may not do this: ask an administrator/);
 	assert.equal(manualTime.code, 'MANUAL_TIME_REFUSED');
-	assert.match(manualTime.message, /allow manual time, or use ever-teams start and stop\.$/);
+	assert.match(manualTime.message, /allow manual time, or use teams start and stop\.$/);
 	assert.equal(embed.code, 'EMBED_SCOPE');
 	assert.match(embed.message, /personal API token/);
 });
@@ -85,7 +85,7 @@ test("a conflict or a validation says the API's reason and what to do", () => {
 	);
 
 	assert.equal(overlap.code, 'RUNNING_TIMER_OVERLAP');
-	assert.match(overlap.message, /stop it with ever-teams stop/);
+	assert.match(overlap.message, /stop it with teams stop/);
 	assert.equal(onBreak.code, 'BREAK_OVERLAP');
 	assert.equal(
 		values.message,
@@ -128,7 +128,7 @@ test('a usage error exits with 2, a refusal or an unexpected error with 1', () =
 
 	assert.deepEqual(usage, {
 		code: 'USAGE',
-		message: '--from needs a value. Run ever-teams log --help to see how to use it.',
+		message: '--from needs a value. Run teams log --help to see how to use it.',
 		exitCode: 2
 	});
 	assert.deepEqual(refusal, { code: 'NOT_SIGNED_IN', message: 'You are not signed in.', exitCode: 1 });

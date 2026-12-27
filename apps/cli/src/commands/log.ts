@@ -55,7 +55,7 @@ export const logCommand: Command = {
 	summary: 'Add a past time entry, where your organization allows manual time',
 	usage:
 		'log --from <HH:MM> --to <HH:MM> [--date <YYYY-MM-DD>] [options]\n' +
-		'       ever-teams log --duration <1h30m> [--from <HH:MM> | --to <HH:MM>] [--date <YYYY-MM-DD>] [options]',
+		'       teams log --duration <1h30m> [--from <HH:MM> | --to <HH:MM>] [--date <YYYY-MM-DD>] [options]',
 	description:
 		'Adds time you worked without the timer: from a time to another on a day (today by default), or for a\n' +
 		'duration that starts at --from, ends at --to, or ends now. Times are in the time zone of this computer.\n' +
@@ -77,16 +77,16 @@ export const logCommand: Command = {
 		['--to <HH:MM>', 'When it ends'],
 		['--date <YYYY-MM-DD>', 'The day of --from and --to; today by default'],
 		['--duration <1h30m>', 'How long it lasts: 1h30m, 2h or 45m'],
-		['--project <name or id>', 'One of your projects (ever-teams projects lists them)'],
+		['--project <name or id>', 'One of your projects (teams projects lists them)'],
 		['--task <number or id>', 'One of your tasks: 12, #12, its number as the app shows it, or its id'],
 		['--note <text>', 'What you worked on'],
 		['--billable', 'Bill the entry, whatever its project says'],
 		['--not-billable', 'Do not bill it, whatever its project says']
 	],
 	examples: [
-		'ever-teams log --from 09:00 --to 10:30 --project Website --note "Call with the client"',
-		'ever-teams log --date 2026-11-17 --from 14:00 --to 16:15 --task 12',
-		'ever-teams log --duration 45m --note "Code review"'
+		'teams log --from 09:00 --to 10:30 --project Website --note "Call with the client"',
+		'teams log --date 2026-11-17 --from 14:00 --to 16:15 --task 12',
+		'teams log --duration 45m --note "Code review"'
 	],
 	run: log
 };

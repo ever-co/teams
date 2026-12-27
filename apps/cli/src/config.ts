@@ -34,7 +34,7 @@ export const configFileOf = (place: ConfigPlace): string => path.join(configDirO
 const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException)?.code === 'ENOENT';
 
 const damaged = (file: string) =>
-	new Refusal('SETTINGS_DAMAGED', `The settings file ${file} cannot be read: run ever-teams login again.`);
+	new Refusal('SETTINGS_DAMAGED', `The settings file ${file} cannot be read: run teams login again.`);
 
 function isLogin(value: unknown): value is StoredLogin {
 	if (typeof value !== 'object' || value === null) {

@@ -128,7 +128,7 @@ test('a number several tasks share, or a name no project has, is refused before 
 		{
 			argv: ['start', '--project', 'Website'],
 			code: 'NO_SUCH_PROJECT',
-			says: 'None of your projects is named Website: run ever-teams projects to see their names and ids.'
+			says: 'None of your projects is named Website: run teams projects to see their names and ids.'
 		},
 		{
 			argv: ['start', '--project', '<name-4>', '--task', '9'],
@@ -151,7 +151,7 @@ test('an option without its value is a usage error, and nothing is sent', async 
 	const result = await runCli(['start', '--task'], { home: signedInHome() });
 
 	assert.equal(result.code, 2);
-	assert.equal(result.stderr, '--task needs a value. Run ever-teams start --help to see how to use it.\n');
+	assert.equal(result.stderr, '--task needs a value. Run teams start --help to see how to use it.\n');
 });
 
 test('a name two projects share is refused, with where to find their ids', async () => {
@@ -164,9 +164,6 @@ test('a name two projects share is refused, with where to find their ids', async
 	const result = await runCli(['start', '--project', '<name-3>'], { home: signedInHome(), fetch: api.fetch });
 
 	assert.equal(result.code, 1);
-	assert.equal(
-		result.stderr,
-		'2 of your projects are named <name-3>: give the id of one, from ever-teams projects.\n'
-	);
+	assert.equal(result.stderr, '2 of your projects are named <name-3>: give the id of one, from teams projects.\n');
 	assert.equal(startBody(api), undefined);
 });

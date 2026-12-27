@@ -2,6 +2,7 @@
 /* eslint-disable react-native/no-color-literals  */
 import { View, StyleSheet, TouchableOpacity, Text, TouchableWithoutFeedback } from "react-native"
 import React, { RefObject } from "react"
+import { observer } from "mobx-react-lite"
 import Accordion from "../../accordion"
 import QuillEditor, { QuillToolbar } from "react-native-cn-quill"
 import { editorWebViewProps } from "./editor-web-view"
@@ -15,7 +16,8 @@ import { showMessage } from "react-native-flash-message"
 import { useTeamTasks } from "../../../services/hooks/features/use-team-tasks"
 import { useClickOutside } from "react-native-click-outside"
 
-const DescriptionBlock = () => {
+// an observer: the page loads its task after mounting, and the description follows it
+const DescriptionBlock = observer(() => {
 	// Set once the editor mounts; the toolbar types this ref without null, as React did before 19
 	const _editor = React.useRef<QuillEditor>(null) as RefObject<QuillEditor>
 
@@ -32,9 +34,13 @@ const DescriptionBlock = () => {
 
 	const { colors, dark } = useAppTheme()
 
+	// the editor starts again from the saved description, so Save is never left holding text it no longer shows:
+	// not what was typed for the previous task, nor for a description that has changed since
 	React.useEffect(() => {
 		setEditorKey((prevKey) => prevKey + 1)
-	}, [colors, task?.description])
+		setHtmlValue("")
+		setActionButtonsVisible(false)
+	}, [colors, task?.id, task?.description])
 
 	const handleHtmlChange = (html: string) => {
 		setHtmlValue(html)
@@ -217,7 +223,7 @@ const DescriptionBlock = () => {
 			</View>
 		</Accordion>
 	)
-}
+})
 
 export default DescriptionBlock
 

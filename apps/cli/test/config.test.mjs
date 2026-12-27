@@ -70,7 +70,7 @@ test('a settings file that is not a login is refused with what to do', () => {
 			() => readLogin(place),
 			(error) => {
 				assert.equal(error.code, 'SETTINGS_DAMAGED');
-				assert.match(error.message, /run ever-teams login again\.$/);
+				assert.match(error.message, /run teams login again\.$/);
 				return true;
 			}
 		);
