@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useId, useRef } from 'react';
+import { useCallback, useId, useLayoutEffect, useRef, type Ref } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/core/components/duplicated-components/_button';
 import { ArrowUp, Stop } from '@/core/components/icons';
@@ -10,19 +10,32 @@ import { useConnectedAssistant, useConsultationScope, type ConsultationScope } f
 export function ConnectedAssistant() {
 	const scope = useConsultationScope();
 	const t = useTranslations();
+	const unavailable = useRef<HTMLElement>(null);
+	const restoreFocus = useRef(false);
+	const bindForm = useCallback((form: HTMLFormElement | null) => {
+		if (!form) return;
+		// Record focus before React removes the composer and its Stop button.
+		return () => {
+			restoreFocus.current = form.contains(document.activeElement);
+		};
+	}, []);
+	useLayoutEffect(() => {
+		if (restoreFocus.current) unavailable.current?.focus();
+		restoreFocus.current = false;
+	}, [scope?.key]);
 	if (!scope)
 		return (
-			<section aria-label={t('chatView.COMPANY_TITLE')} className="space-y-4 p-5">
+			<section ref={unavailable} tabIndex={-1} aria-label={t('chatView.COMPANY_TITLE')} className="space-y-4 p-5">
 				<h2 className="text-sm font-semibold">{t('chatView.COMPANY_TITLE')}</h2>
 				<p role="status" className="text-sm text-muted-foreground">
 					{t('chatView.COMPANY_UNAVAILABLE')}
 				</p>
 			</section>
 		);
-	return <ScopedAssistant key={scope.key} scope={scope} />;
+	return <ScopedAssistant key={scope.key} scope={scope} formRef={bindForm} />;
 }
 
-function ScopedAssistant({ scope }: Readonly<{ scope: ConsultationScope }>) {
+function ScopedAssistant({ scope, formRef }: Readonly<{ scope: ConsultationScope; formRef: Ref<HTMLFormElement> }>) {
 	const t = useTranslations();
 	const { availability, draft, setDraft, answer, failed, pending, ask, stop, clear } = useConnectedAssistant(scope);
 	const titleId = useId();
@@ -81,6 +94,7 @@ function ScopedAssistant({ scope }: Readonly<{ scope: ConsultationScope }>) {
 			</div>
 			{availability === 'available' && (
 				<form
+					ref={formRef}
 					className="flex items-end gap-2 rounded-2xl border border-border p-3 focus-within:ring-2 focus-within:ring-primary"
 					onSubmit={(event) => {
 						event.preventDefault();

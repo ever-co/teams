@@ -31,10 +31,46 @@ describe('connected assistant keyboard and destination', () => {
 
 	it('names the destination when there is no current scope and offers no composer', () => {
 		mockAvailable = false;
+		const initialFocus = document.activeElement;
 		render(<ConnectedAssistant />);
 		expect(screen.getByRole('region', { name: 'chatView.COMPANY_TITLE' })).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'chatView.COMPANY_TITLE' })).toBeTruthy();
 		expect(screen.queryByRole('textbox')).toBeNull();
+		expect(document.activeElement).toBe(initialFocus);
+	});
+
+	it('keeps focus on New chat if the user moved there before completion', () => {
+		mockPending = true;
+		const view = render(<ConnectedAssistant />);
+		const other = screen.getByRole('button', { name: 'chatView.NEW_CHAT' });
+		other.focus();
+		mockPending = false;
+		view.rerender(<ConnectedAssistant />);
+		expect(document.activeElement).toBe(other);
+	});
+
+	it('keeps focus outside the assistant when access is withdrawn', () => {
+		const content = () => (
+			<>
+				<button type="button">Elsewhere</button>
+				<ConnectedAssistant />
+			</>
+		);
+		const view = render(content());
+		const other = screen.getByRole('button', { name: 'Elsewhere' });
+		other.focus();
+		mockAvailable = false;
+		view.rerender(content());
+		expect(screen.queryByRole('textbox')).toBeNull();
+		expect(document.activeElement).toBe(other);
+	});
+
+	it('moves focus from the withdrawn composer to the unavailable section', () => {
+		const view = render(<ConnectedAssistant />);
+		screen.getByRole('textbox').focus();
+		mockAvailable = false;
+		view.rerender(<ConnectedAssistant />);
+		expect(document.activeElement).toBe(screen.getByRole('region', { name: 'chatView.COMPANY_TITLE' }));
 	});
 
 	it('describes the destination and scope and keeps keyboard focus during the request', () => {

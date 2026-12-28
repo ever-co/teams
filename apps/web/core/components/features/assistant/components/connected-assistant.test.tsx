@@ -121,9 +121,11 @@ describe('connected assistant', () => {
 		render(<ConnectedAssistant />);
 		await submit();
 		const signal = client.ask.mock.calls[0][1];
+		screen.getByRole('button', { name: 'chatView.STOP' }).focus();
 		mockHeldTeam = 'two';
 		changeScope({});
 		expect(signal.aborted).toBe(true);
+		expect(document.activeElement).toBe(screen.getByRole('region', { name: 'chatView.COMPANY_TITLE' }));
 		await act(async () => release(result));
 		expect(screen.queryByText('Approved guide')).toBeNull();
 		expect(client.ask).toHaveBeenCalledTimes(1);
