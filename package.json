@@ -296,7 +296,7 @@
 		"**/@ever-teams/example-nextjs-boilerplate/@sentry/nextjs/rollup": "3.30.0",
 		"**/@compodoc/compodoc/uuid": "11.1.1",
 		"**/engine.io-client/ws": "8.23.4",
-		"**/@plasmicapp/loader/axios": "0.34.0"
+		"**/@plasmicapp/loader/axios": "0.36.0"
 	},
 	"dependencies": {
 		"@lexical/react": "^0.41.0",
