@@ -96,6 +96,39 @@ describe('connected assistant', () => {
 		expect(screen.queryByText('Scope changed')).toBeNull();
 	});
 
+	it('hides the answer when the held team changes before the active team store updates', async () => {
+		mockHeldTeam = 'one';
+		render(<ConnectedAssistant />);
+		await submit();
+		expect(await screen.findByText('Approved guide')).toBeTruthy();
+		mockHeldTeam = 'two';
+		changeScope({});
+		expect(screen.queryByText('Approved guide')).toBeNull();
+		expect(screen.queryByText('manual')).toBeNull();
+		expect(screen.queryByRole('textbox')).toBeNull();
+		expect(client.ask).toHaveBeenCalledTimes(1);
+	});
+
+	it('aborts the pending question when the held team changes before the active team store updates', async () => {
+		let release!: (reply: CompanyAnswer) => void;
+		client.ask.mockImplementationOnce(
+			() =>
+				new Promise<CompanyAnswer>((resolve) => {
+					release = resolve;
+				})
+		);
+		mockHeldTeam = 'one';
+		render(<ConnectedAssistant />);
+		await submit();
+		const signal = client.ask.mock.calls[0][1];
+		mockHeldTeam = 'two';
+		changeScope({});
+		expect(signal.aborted).toBe(true);
+		await act(async () => release(result));
+		expect(screen.queryByText('Approved guide')).toBeNull();
+		expect(client.ask).toHaveBeenCalledTimes(1);
+	});
+
 	it('never sends stored history, personal settings, voice or files, and clears answers on account change', async () => {
 		const stored = jest.spyOn(Storage.prototype, 'getItem');
 		const write = jest.spyOn(Storage.prototype, 'setItem');
