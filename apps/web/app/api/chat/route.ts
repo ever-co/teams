@@ -128,11 +128,7 @@ async function modelMessagesOf(messages: UIMessage[]): Promise<ModelMessage[] | 
 	}
 }
 
-/**
- * In the chain, moving to the next provider is the retry, so the SDK retries nothing, and reasoning models think
- * briefly; the user's own provider keeps the SDK defaults, apart from what the default model needs.
- */
-const CHAIN_CALL = { maxRetries: 0, reasoning: 'low' } as const;
+const CHAIN_CALL = { reasoning: 'low' } as const;
 
 function streamFrom(
 	model: LanguageModel,
@@ -143,6 +139,8 @@ function streamFrom(
 	let failure: unknown = null;
 	const result = streamText({
 		...callSettings,
+		// Connected mode can take over during SDK backoff. Only the chain can recheck before retrying.
+		maxRetries: 0,
 		model,
 		system: systemPrompt(),
 		messages: prompt,

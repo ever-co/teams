@@ -6,7 +6,7 @@ const mockStreamError = jest.fn();
 function mockSwitch(stage: string) {
 	if (mockStage === stage) process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED = 'true';
 }
-const mockDispatch = jest.fn(() => ({
+const mockDispatch = jest.fn((_options: unknown) => ({
 	toUIMessageStream: () =>
 		new ReadableStream({
 			start(controller) {
@@ -29,7 +29,7 @@ jest.mock('@/core/constants/config/constants', () => ({ APP_NAME: 'Test' }));
 jest.mock('@/core/lib/ai/rate-limit', () => ({ takeAiCall: () => ({ allowed: true }) }));
 jest.mock('@/core/lib/chat/chat-models', () => ({
 	chatModelOf: () => 'Qwen/Qwen4-35B-A3B',
-	chatCallSettingsOf: () => ({})
+	chatCallSettingsOf: () => ({ reasoning: 'none' })
 }));
 jest.mock('@/core/lib/chat/chat-provider', () => ({
 	createChatProvider: async () => {
@@ -56,7 +56,7 @@ jest.mock('ai', () => ({
 		mockSwitch('prompt');
 		return messages;
 	},
-	streamText: () => mockDispatch(),
+	streamText: (options: unknown) => mockDispatch(options),
 	createUIMessageStream: ({ execute }: { execute: (context: unknown) => Promise<void> }) =>
 		execute({ writer: { write: jest.fn() } }).catch(mockStreamError),
 	createUIMessageStreamResponse: async ({ stream }: { stream: unknown }) => {
@@ -109,6 +109,12 @@ describe('standalone dispatch while the connected assistant is enabled', () => {
 		mockStage = 'provider';
 		expect((await ask(true)).status).toBe(404);
 		expect(mockDispatch).not.toHaveBeenCalled();
+	});
+
+	it('disables automatic personal retries that could outlive standalone mode', async () => {
+		expect((await ask(true)).status).toBe(200);
+		expect(mockDispatch).toHaveBeenCalledTimes(1);
+		expect(mockDispatch).toHaveBeenCalledWith(expect.objectContaining({ maxRetries: 0, reasoning: 'none' }));
 	});
 
 	it('does not retry a failed deployment stream after a mode change', async () => {
