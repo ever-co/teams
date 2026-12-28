@@ -502,7 +502,7 @@
 			"currentPasswordNeeded": "Wpisz obecne hasło, aby wprowadzić tę zmianę.",
 			"currentPasswordWrong": "To nie jest twoje obecne hasło. Adres e-mail nie został zmieniony.",
 			"currentPasswordUnknown": "Nie masz jeszcze hasła lub go nie pamiętasz? Wybierz „Nie pamiętasz hasła?” na stronie logowania aplikacji internetowej, a potem spróbuj ponownie tutaj.",
-			"currentPasswordTooMany": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.",
+			"currentPasswordTooMany": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
 			"emailCodeNotSent": "Kod nie został wysłany. Spróbuj ponownie za chwilę."
 		},
 		"changeTimezone": {

@@ -502,7 +502,7 @@
 			"currentPasswordNeeded": "Inserisci la tua password attuale per fare questa modifica.",
 			"currentPasswordWrong": "Questa non è la tua password attuale. La tua email non è stata cambiata.",
 			"currentPasswordUnknown": "Non hai ancora una password o l'hai dimenticata? Scegli «Password dimenticata?» nella pagina di accesso dell'app web, poi riprova qui.",
-			"currentPasswordTooMany": "Troppi tentativi. Attendi un minuto, poi riprova.",
+			"currentPasswordTooMany": "Troppi tentativi. Attendi un momento e riprova.",
 			"emailCodeNotSent": "Il codice non è stato inviato. Riprova tra un momento."
 		},
 		"changeTimezone": {
