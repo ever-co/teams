@@ -147,6 +147,8 @@ test('the field shows with the focus once the API asks, and what was typed stays
 	assert.equal(document.activeElement, field);
 	assert.equal(field.type, 'password');
 	assert.equal(field.getAttribute('autocomplete'), 'current-password');
+	const labels = [...container.querySelectorAll('label')].map((label) => label.textContent);
+	assert.ok(labels.includes('PASSWORD_UPDATE_FORM.current_password :'), 'labelled as the other fields of the form');
 	assert.equal(inputNamed('email').value, NEW_ADDRESS);
 	assert.match(container.textContent, /PROFILE\.current_password_needed/);
 	assert.match(container.textContent, /PROFILE\.current_password_unknown/);

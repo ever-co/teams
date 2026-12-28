@@ -18,7 +18,7 @@ export function CurrentPasswordField({ currentPassword }: Readonly<{ currentPass
 	return (
 		<div ref={fieldRef} className="flex flex-col gap-2 w-full">
 			<InputField
-				label={t('PASSWORD_UPDATE_FORM.current_password')}
+				label={`${t('PASSWORD_UPDATE_FORM.current_password')} :`}
 				placeholder={t('PASSWORD_UPDATE_FORM.enter_current_password')}
 				name="currentPassword"
 				type="password"
