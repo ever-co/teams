@@ -6,9 +6,11 @@ import { PHONE_REGEX } from '../../../../helpers/regex';
 import { translate } from '../../../../i18n';
 import { IUser } from '../../../../services/interfaces/IUserData';
 import { typography, useAppTheme } from '../../../../theme';
+import { useCurrentPasswordAsk } from '../../../../services/hooks/features/use-current-password-ask';
 import { useUser } from '../../../../services/hooks/features/use-user';
 import { IPopup } from '..';
 import ConfirmEmailPopup from './confirm-email-popup';
+import { CurrentPasswordField } from './current-password-field';
 import validator from 'validator';
 
 interface IValidation {
@@ -28,6 +30,7 @@ const UpdateContactForm = ({
 }) => {
 	const { colors, dark } = useAppTheme();
 	const { allUsers, changeUserEmail } = useUser();
+	const currentPassword = useCurrentPasswordAsk();
 	const [userEmail, setUserEmail] = useState('');
 	const [userPhoneNumber, setUserPhoneNumber] = useState('');
 	const [isLoading, setIsLoading] = useState(false);
@@ -108,8 +111,18 @@ const UpdateContactForm = ({
 		}
 	};
 
+	const sendNewEmail = () => {
+		if (currentPassword.isAsked) {
+			return changeUserEmail(userEmail, currentPassword.value);
+		}
+		return changeUserEmail(userEmail);
+	};
+
 	const onSaveNewEmail = async () => {
 		if (validator.isEmail(userEmail) && userEmail !== user?.email) {
+			if (currentPassword.askIfEmpty()) {
+				return;
+			}
 			if (userPhoneNumber !== user?.phoneNumber) {
 				await onUpdateContactInfo({
 					...user,
@@ -117,8 +130,12 @@ const UpdateContactForm = ({
 				});
 			}
 
-			await changeUserEmail(userEmail)
-				.then(() => {
+			await sendNewEmail()
+				.then((answer) => {
+					if (currentPassword.askAfter(answer)) {
+						return;
+					}
+					currentPassword.forget();
 					setShowConfirmPopup(true);
 					onDismiss();
 				})
@@ -127,6 +144,7 @@ const UpdateContactForm = ({
 	};
 
 	const onChangeEmailCancelled = () => {
+		currentPassword.forget();
 		setEmailChanged(false);
 		onChangeSnap('Contact', 0);
 	};
@@ -140,16 +158,19 @@ const UpdateContactForm = ({
 	if (emailChanged) {
 		return (
 			<View
-				style={{
-					backgroundColor: dark ? '#1E2025' : colors.background,
-					paddingHorizontal: 25,
-					paddingTop: 26,
-					paddingBottom: 40,
-					height: 276
-				}}
+				style={[
+					{
+						backgroundColor: dark ? '#1E2025' : colors.background,
+						paddingHorizontal: 25,
+						paddingTop: 26,
+						paddingBottom: 40,
+						height: 276
+					},
+					currentPassword.isAsked && styles.tallAsContent
+				]}
 			>
 				<ConfirmEmailPopup newEmail={userEmail} visible={showConfirmPopup} onDismiss={() => onDismissPopup()} />
-				<View style={{ flex: 3 }}>
+				<View style={[{ flex: 3 }, currentPassword.isAsked && styles.sizedByContent]}>
 					<Text style={{ ...styles.formTitle, color: colors.primary }}>
 						{translate('settingScreen.contact.changeEmailTitle')}
 					</Text>
@@ -183,9 +204,10 @@ const UpdateContactForm = ({
 							{translate('settingScreen.contact.emailNotValid')}
 						</Text>
 					) : null}
+					<CurrentPasswordField currentPassword={currentPassword} inputStyle={styles.styleInput} />
 				</View>
 
-				<View style={styles.wrapButtons}>
+				<View style={[styles.wrapButtons, currentPassword.isAsked && styles.sizedByContent]}>
 					<TouchableOpacity style={styles.cancelBtn} onPress={() => onChangeEmailCancelled()}>
 						<Text style={styles.cancelTxt}>{translate('common.cancel')}</Text>
 					</TouchableOpacity>
@@ -351,6 +373,9 @@ const styles = StyleSheet.create({
 		fontFamily: typography.primary.semiBold,
 		fontSize: 24
 	},
+	sizedByContent: {
+		flex: 0
+	},
 	styleInput: {
 		alignItems: 'center',
 		borderColor: '#DCE4E8',
@@ -362,6 +387,9 @@ const styles = StyleSheet.create({
 		marginTop: 16,
 		paddingHorizontal: 18,
 		width: '100%'
+	},
+	tallAsContent: {
+		height: 'auto'
 	},
 	wrapButtons: {
 		flexDirection: 'row',
