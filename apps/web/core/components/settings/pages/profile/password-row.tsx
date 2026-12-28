@@ -1,7 +1,6 @@
 'use client';
 
 import { FormEvent, KeyboardEvent, useId, useState } from 'react';
-import NextLink from 'next/link';
 import { type DottedLanguageObjectStringPaths, useTranslations } from 'next-intl';
 import { Input } from '@/core/components/common/input';
 import { Button } from '@/core/components/duplicated-components/_button';
@@ -16,11 +15,7 @@ import { useAccountPassword } from '@/core/hooks/settings/use-account-password';
 import { cn } from '@/core/lib/helpers';
 import { errorReasonKeyOf } from '@/core/lib/utils/error-feedback';
 import { newPasswordProblemOf, type NewPasswordProblem } from '@/core/lib/utils/password-strength';
-
-const FORGOT_PASSWORD_PATH = '/auth/forgot-password';
-
-const TEXT_LINK =
-	'rounded-sm font-medium text-foreground underline decoration-foreground/25 underline-offset-2 outline-none transition-colors hover:decoration-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50';
+import { ForgotPasswordLink } from './forgot-password-link';
 
 function describedByOf(error: string | null, errorId: string) {
 	if (!error) {
@@ -106,9 +101,7 @@ export function PasswordRow() {
 	const scopeLine = (
 		<span className={SETTINGS_ROW_DESCRIPTION}>
 			{t('settings.profile.PASSWORD_DESCRIPTION')}{' '}
-			<NextLink href={FORGOT_PASSWORD_PATH} className={TEXT_LINK}>
-				{t('settings.profile.PASSWORD_OTHER_WORKSPACES')}
-			</NextLink>
+			<ForgotPasswordLink>{t('settings.profile.PASSWORD_OTHER_WORKSPACES')}</ForgotPasswordLink>
 		</span>
 	);
 
