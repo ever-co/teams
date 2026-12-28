@@ -8,6 +8,7 @@ import { PauseIcon, PlayIcon, RotateCcw, Volume2, VolumeX, Maximize, Minimize, L
 
 import { Button, cn, Input, ThemedButton } from '@ever-teams/toolkit-ui';
 import { formatDuration, extractUserAgentFromPayload, isMobileDevice } from '../../../utils/tracking-utils';
+import { REPLAY_PAGE, createReplayVisualizer } from './replay-visualizer';
 
 type ClarityReplayProps = {
 	decodedPayloads: Data.DecodedPayload[]; // Array of decoded payloads
@@ -49,7 +50,7 @@ const ClarityReplay: React.FC<ClarityReplayProps> = ({ decodedPayloads, classNam
 		if (!iframeRef.current) return;
 
 		if (!visualizerRef.current) {
-			visualizerRef.current = new Visualizer();
+			visualizerRef.current = createReplayVisualizer();
 		}
 		const visualizer = visualizerRef.current;
 
@@ -127,7 +128,7 @@ const ClarityReplay: React.FC<ClarityReplayProps> = ({ decodedPayloads, classNam
 				setHasLoaded(true);
 			};
 			// Force reload iframe to trigger onload
-			iframe.srcdoc = '<!DOCTYPE html><html><head></head><body></body></html>';
+			iframe.srcdoc = REPLAY_PAGE;
 		}
 	}, [decodedPayloads]);
 
