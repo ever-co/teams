@@ -497,7 +497,13 @@
 			"phonePlaceholder": "رقم الهاتف",
 			"emailNotValid": "يرجى تقديم بريد إلكتروني صالح",
 			"phoneNotValid": "يرجى تقديم رقم هاتف صالح",
-			"changeEmailTitle": "تغيير البريد الإلكتروني؟"
+			"changeEmailTitle": "تغيير البريد الإلكتروني؟",
+			"currentPassword": "كلمة المرور الحالية",
+			"currentPasswordNeeded": "أدخل كلمة المرور الحالية لإجراء هذا التغيير.",
+			"currentPasswordWrong": "هذه ليست كلمة المرور الحالية. لم يتغيّر بريدك الإلكتروني.",
+			"currentPasswordUnknown": "ليست لديك كلمة مرور بعد، أو نسيتها؟ اختر «نسيت كلمة المرور؟» في صفحة تسجيل الدخول بتطبيق الويب، ثم أعد المحاولة هنا.",
+			"currentPasswordTooMany": "محاولات كثيرة جدًا. انتظر دقيقة ثم أعد المحاولة.",
+			"emailCodeNotSent": "لم يُرسَل الرمز. أعد المحاولة بعد لحظات."
 		},
 		"changeTimezone": {
 			"mainTitle": "تغيير المنطقة الزمنية",

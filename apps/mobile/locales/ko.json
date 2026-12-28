@@ -497,7 +497,13 @@
 			"phonePlaceholder": "전화번호",
 			"emailNotValid": "올바른 이메일을 입력하세요",
 			"phoneNotValid": "올바른 전화번호를 입력하세요",
-			"changeEmailTitle": "새 이메일로 변경할까요?"
+			"changeEmailTitle": "새 이메일로 변경할까요?",
+			"currentPassword": "현재 비밀번호",
+			"currentPasswordNeeded": "이 변경을 하려면 현재 비밀번호를 입력하세요.",
+			"currentPasswordWrong": "현재 비밀번호가 아닙니다. 이메일이 변경되지 않았습니다.",
+			"currentPasswordUnknown": "아직 비밀번호가 없거나 잊으셨나요? 웹 앱의 로그인 페이지에서 “Forgot password?”를 선택한 다음 여기에서 다시 시도하세요.",
+			"currentPasswordTooMany": "시도 횟수가 너무 많습니다. 1분 후에 다시 시도하세요.",
+			"emailCodeNotSent": "코드를 보내지 못했습니다. 잠시 후 다시 시도하세요."
 		},
 		"changeTimezone": {
 			"mainTitle": "시간대 변경",

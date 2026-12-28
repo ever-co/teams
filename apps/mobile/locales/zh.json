@@ -497,7 +497,13 @@
 			"phonePlaceholder": "电话号码",
 			"emailNotValid": "请输入有效的电子邮箱",
 			"phoneNotValid": "请输入有效的手机号码",
-			"changeEmailTitle": "更换为新的电子邮箱？"
+			"changeEmailTitle": "更换为新的电子邮箱？",
+			"currentPassword": "当前密码",
+			"currentPasswordNeeded": "请输入当前密码以进行此更改。",
+			"currentPasswordWrong": "这不是你的当前密码。邮箱未更改。",
+			"currentPasswordUnknown": "还没有密码，或忘记了密码？请在网页应用的登录页选择“忘记密码？”，然后回到这里重试。",
+			"currentPasswordTooMany": "尝试次数过多。请等待一分钟后重试。",
+			"emailCodeNotSent": "验证码未发送。请稍后重试。"
 		},
 		"changeTimezone": {
 			"mainTitle": "更改时区",

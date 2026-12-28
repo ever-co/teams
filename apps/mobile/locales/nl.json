@@ -497,7 +497,13 @@
 			"phonePlaceholder": "Telefoonnummer",
 			"emailNotValid": "Voer een geldig e-mailadres in",
 			"phoneNotValid": "Voer een geldig telefoonnummer in",
-			"changeEmailTitle": "Overstappen naar een nieuw e-mailadres?"
+			"changeEmailTitle": "Overstappen naar een nieuw e-mailadres?",
+			"currentPassword": "Huidig wachtwoord",
+			"currentPasswordNeeded": "Voer je huidige wachtwoord in om dit te wijzigen.",
+			"currentPasswordWrong": "Dit is niet je huidige wachtwoord. Je e-mailadres is niet gewijzigd.",
+			"currentPasswordUnknown": "Nog geen wachtwoord, of vergeten? Kies “Wachtwoord vergeten?” op de inlogpagina van de webapp en probeer het hier opnieuw.",
+			"currentPasswordTooMany": "Te veel pogingen. Wacht een minuut en probeer het dan opnieuw.",
+			"emailCodeNotSent": "De code is niet verzonden. Probeer het zo opnieuw."
 		},
 		"changeTimezone": {
 			"mainTitle": "Tijdzone wijzigen",

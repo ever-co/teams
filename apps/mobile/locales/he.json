@@ -497,7 +497,13 @@
 			"phonePlaceholder": "מספר טלפון",
 			"emailNotValid": "אנא ספק כתובת אימייל חוקית",
 			"phoneNotValid": "אנא ספק מספר טלפון חוקי",
-			"changeEmailTitle": "לעבור לכתובת אימייל חדשה?"
+			"changeEmailTitle": "לעבור לכתובת אימייל חדשה?",
+			"currentPassword": "הסיסמה הנוכחית",
+			"currentPasswordNeeded": "יש להזין את הסיסמה הנוכחית כדי לבצע את השינוי.",
+			"currentPasswordWrong": "זו לא הסיסמה הנוכחית. כתובת האימייל שלך לא שונתה.",
+			"currentPasswordUnknown": "עדיין אין לך סיסמה, או ששכחת אותה? יש לבחור „שכחתם סיסמה?” בדף ההתחברות של אפליקציית הרשת, ואז לנסות שוב כאן.",
+			"currentPasswordTooMany": "יותר מדי ניסיונות. יש להמתין דקה ולנסות שוב.",
+			"emailCodeNotSent": "הקוד לא נשלח. אפשר לנסות שוב בעוד רגע."
 		},
 		"changeTimezone": {
 			"mainTitle": "שינוי אזור הזמן",
