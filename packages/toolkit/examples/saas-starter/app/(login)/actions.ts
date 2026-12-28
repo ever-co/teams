@@ -307,6 +307,11 @@ export const updateAccount = validatedActionWithUser(updateAccountSchema, async 
 	return { success: 'Account updated successfully.' };
 });
 
+/** Whether the membership lets its member manage the team. `users.role` says nothing of it: every sign-up is an owner. */
+function isTeamOwner({ teamRole }: { teamRole: string | null }) {
+	return teamRole === 'owner';
+}
+
 const removeTeamMemberSchema = z.object({
 	memberId: z.number()
 });
@@ -317,6 +322,10 @@ export const removeTeamMember = validatedActionWithUser(removeTeamMemberSchema, 
 
 	if (!userWithTeam?.teamId) {
 		return { error: 'User is not part of a team' };
+	}
+
+	if (!isTeamOwner(userWithTeam)) {
+		return { error: 'You must be a team owner to remove members' };
 	}
 
 	await db.delete(teamMembers).where(and(eq(teamMembers.id, memberId), eq(teamMembers.teamId, userWithTeam.teamId)));
@@ -337,6 +346,10 @@ export const inviteTeamMember = validatedActionWithUser(inviteTeamMemberSchema, 
 
 	if (!userWithTeam?.teamId) {
 		return { error: 'User is not part of a team' };
+	}
+
+	if (!isTeamOwner(userWithTeam)) {
+		return { error: 'You must be a team owner to invite new members' };
 	}
 
 	const existingMember = await db
