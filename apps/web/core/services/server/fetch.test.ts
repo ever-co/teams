@@ -184,3 +184,34 @@ describe('serverFetch with keepsStatusOnError', () => {
 		await expect(rejectionOf(new Response(null, { status: 405 }))).resolves.toBeUndefined();
 	});
 });
+
+describe('serverFetch and an id that holds a dot segment', () => {
+	const realFetch = global.fetch;
+	let sent: jest.Mock<Promise<Response>, [string, RequestInit?]>;
+
+	beforeEach(() => {
+		sent = jest.fn<Promise<Response>, [string, RequestInit?]>(async () => new Response('{}', { status: 200 }));
+		global.fetch = sent as unknown as typeof fetch;
+	});
+
+	afterEach(() => {
+		global.fetch = realFetch;
+	});
+
+	it.each(['..', '.', '../../role', '..\\role', '%2e%2E/role', '.\t./role', 'task-1/..'])(
+		'refuses %j with a 400 and calls no endpoint',
+		async (id) => {
+			const refusal = await serverFetch({ path: `/tasks/${id}`, method: 'GET' }).catch(unwrapRejection);
+
+			expect(refusal).toEqual({ statusCode: 400, message: 'Invalid path' });
+			expect(sent).not.toHaveBeenCalled();
+		}
+	);
+
+	it.each(['task-1', 'v1.2..3', '...', 'jane.doe@example.com', 'task-1?note=../role'])('still sends %j', async (id) => {
+		await serverFetch({ path: `/tasks/${id}`, method: 'GET' });
+
+		expect(sent).toHaveBeenCalledTimes(1);
+		expect(sent.mock.calls[0][0].endsWith(`/tasks/${id}`)).toBe(true);
+	});
+});
