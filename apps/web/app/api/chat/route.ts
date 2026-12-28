@@ -39,6 +39,10 @@ const NO_KEY_MESSAGE = 'API key is required. Please configure it in the chat set
 const INVALID_MESSAGES = 'The chat messages are not valid.';
 const NO_PROVIDER_ANSWERED = 'The assistant could not reach an AI provider right now. Please try again in a moment.';
 
+function standaloneUnavailable() {
+	return new Response(null, { status: 404 });
+}
+
 type ChatRequestConfig = {
 	apiKey?: string;
 	provider?: string;
@@ -157,6 +161,8 @@ function streamLinkOf(link: LanguageLink, prompt: ModelMessage[]): StreamLink {
 	return {
 		id: link.id,
 		group: link.group,
+		// A fallback can start much later than the initial request.
+		canStart: () => !connectedAssistantEnabled(),
 		start: (signal) => streamFrom(link.model, prompt, signal, CHAIN_CALL)
 	};
 }
@@ -186,6 +192,7 @@ async function ownProviderResponse(config: ChatRequestConfig, prompt: ModelMessa
 		provider: config.provider,
 		baseURL: config.baseURL
 	});
+	if (connectedAssistantEnabled()) return standaloneUnavailable();
 	if (!chatProvider.ok) return NextResponse.json({ error: chatProvider.error }, { status: 400 });
 
 	const modelId = chatModelOf(config);
@@ -195,6 +202,7 @@ async function ownProviderResponse(config: ChatRequestConfig, prompt: ModelMessa
 	// The SDK would download the file URLs of the messages on this server: they are downloaded here instead,
 	// through the guarded fetch (SSRF).
 	const files = await resolveFileUrls(prompt, req.signal);
+	if (connectedAssistantEnabled()) return standaloneUnavailable();
 	if (!files.ok) return NextResponse.json({ error: files.error }, { status: files.status });
 
 	const model = chatProvider.openai.chat(modelId);
@@ -208,15 +216,17 @@ async function ownProviderResponse(config: ChatRequestConfig, prompt: ModelMessa
  * request too.
  */
 export async function POST(req: Request) {
-	if (connectedAssistantEnabled()) return new Response(null, { status: 404 });
+	if (connectedAssistantEnabled()) return standaloneUnavailable();
 	const foreign = refuseForeignOrigin(req);
 	if (foreign) return foreign;
 	// The guard's own status: 401 for a refused session, 503 when Gauzy could not answer (an outage must not look
 	// like a sign-out).
 	const guard = await authenticatedGuard(req, new NextResponse());
+	if (connectedAssistantEnabled()) return standaloneUnavailable();
 	if (!guard.user) return guard.deny();
 
 	const body = await readBody(req);
+	if (connectedAssistantEnabled()) return standaloneUnavailable();
 	const config = body.config ?? null;
 	const usesOwnKey = Boolean(config?.apiKey);
 	const usesServerChain = !usesOwnKey && hasServerLanguageModel();
@@ -226,6 +236,7 @@ export async function POST(req: Request) {
 	const messages = uiMessagesOf(body.messages);
 	if (!messages) return NextResponse.json({ error: INVALID_MESSAGES }, { status: 400 });
 	const prompt = await modelMessagesOf(messages);
+	if (connectedAssistantEnabled()) return standaloneUnavailable();
 	if (!prompt) return NextResponse.json({ error: INVALID_MESSAGES }, { status: 400 });
 
 	if (usesOwnKey && config) {
@@ -236,6 +247,7 @@ export async function POST(req: Request) {
 	if (!verdict.allowed) return rateLimitedResponse(verdict);
 
 	const files = await resolveFileUrls(prompt, req.signal);
+	if (connectedAssistantEnabled()) return standaloneUnavailable();
 	if (!files.ok) return NextResponse.json({ error: files.error }, { status: files.status });
 
 	return serverChainResponse(files.messages, req.signal);
