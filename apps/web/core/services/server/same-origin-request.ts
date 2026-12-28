@@ -45,6 +45,27 @@ export function refuseForeignWrite(req: Request): NextResponse | null {
 	return refuseForeignOrigin(req);
 }
 
+/** Whether the request declares a JSON body, which another site cannot send without a CORS preflight. */
+export function isJsonBody(req: Request): boolean {
+	const contentType = req.headers.get('content-type') ?? '';
+	const [mediaType] = contentType.split(';');
+	const normalized = mediaType.trim().toLowerCase();
+	return normalized === 'application/json';
+}
+
+/**
+ * The check of a public route that opens a session: a form another site posts there would sign the visitor's browser in
+ * to an account that is not theirs, with no cookie needed. A JSON body is taken from anywhere, as before; any other body
+ * must come from this app's own pages, or from a client that is no browser.
+ *
+ * @param req The incoming request.
+ * @returns A 403 answer, or null when the request may be handled.
+ */
+export function refuseForeignForm(req: Request): NextResponse | null {
+	if (isJsonBody(req)) return null;
+	return refuseForeignOrigin(req);
+}
+
 function refused(): NextResponse {
 	return NextResponse.json(
 		{ statusCode: 403, message: 'Cross-site request refused' },
