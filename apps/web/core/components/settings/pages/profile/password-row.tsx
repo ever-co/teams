@@ -12,9 +12,11 @@ import {
 	SETTINGS_ROW_LABEL
 } from '@/core/components/settings/kit/settings-page';
 import { useAccountPassword } from '@/core/hooks/settings/use-account-password';
+import { useCurrentPasswordAsk } from '@/core/hooks/settings/use-current-password-ask';
 import { cn } from '@/core/lib/helpers';
 import { errorReasonKeyOf } from '@/core/lib/utils/error-feedback';
 import { newPasswordProblemOf, type NewPasswordProblem } from '@/core/lib/utils/password-strength';
+import { CurrentPasswordField } from './current-password-field';
 import { ForgotPasswordLink } from './forgot-password-link';
 
 function describedByOf(error: string | null, errorId: string) {
@@ -35,6 +37,7 @@ export function PasswordRow() {
 	const confirmationId = `${fieldId}-confirmation`;
 	const errorId = `${fieldId}-error`;
 	const { savePassword, isSavingPassword } = useAccountPassword();
+	const currentPassword = useCurrentPasswordAsk();
 	const [isEditing, setIsEditing] = useState(false);
 	const [password, setPassword] = useState('');
 	const [confirmation, setConfirmation] = useState('');
@@ -54,6 +57,14 @@ export function PasswordRow() {
 		setPassword('');
 		setConfirmation('');
 		setError(null);
+		currentPassword.forget();
+	};
+
+	const sendPassword = () => {
+		if (currentPassword.isAsked) {
+			return savePassword(password, currentPassword.value);
+		}
+		return savePassword(password);
 	};
 
 	const startEditing = () => {
@@ -74,12 +85,18 @@ export function PasswordRow() {
 			return;
 		}
 		setError(null);
+		if (currentPassword.askIfEmpty()) {
+			return;
+		}
 		try {
-			await savePassword(password);
+			await sendPassword();
 			reset();
 			const message = t('settings.profile.PASSWORD_SAVED');
 			setStatus(message);
 		} catch (failure) {
+			if (currentPassword.askAfter(failure)) {
+				return;
+			}
 			const reasonKey = errorReasonKeyOf(failure) as DottedLanguageObjectStringPaths;
 			const reason = t(reasonKey);
 			const message = t('settings.profile.PASSWORD_SAVE_FAILED', { reason });
@@ -148,6 +165,11 @@ export function PasswordRow() {
 						className="h-8"
 					/>
 					<PasswordChecks password={password} confirmation={confirmation} />
+					<CurrentPasswordField
+						fieldId={`${fieldId}-current`}
+						currentPassword={currentPassword}
+						isBusy={isSavingPassword}
+					/>
 					{error && (
 						<p id={errorId} role="alert" className="text-xs text-pretty text-destructive-ink">
 							{error}

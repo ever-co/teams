@@ -7,11 +7,15 @@ const mockSavePassword = jest.fn();
 let mockIsSaving = false;
 
 jest.mock('next-intl', () => ({
-	useTranslations: () => (key: string, values?: Record<string, unknown>) => {
-		if (!values) {
-			return key;
-		}
-		return `${key} ${JSON.stringify(values)}`;
+	useTranslations: () => {
+		const t = (key: string, values?: Record<string, unknown>) => {
+			if (!values) {
+				return key;
+			}
+			return `${key} ${JSON.stringify(values)}`;
+		};
+		t.rich = (key: string, tags: { link: (words: string) => React.ReactNode }) => tags.link(key);
+		return t;
 	}
 }));
 jest.mock('next/link', () => ({
@@ -117,5 +121,106 @@ describe('PasswordRow', () => {
 		fireEvent.keyDown(screen.getByLabelText('settings.profile.PASSWORD_NEW'), { key: 'Escape' });
 
 		expect(screen.queryByLabelText('settings.profile.PASSWORD_NEW')).toBeNull();
+	});
+
+	describe('when Gauzy asks for the current password', () => {
+		const REQUIRED = { response: { status: 400, data: { statusCode: 400, code: 'CURRENT_PASSWORD_REQUIRED' } } };
+		const INVALID = { response: { status: 400, data: { statusCode: 400, code: 'CURRENT_PASSWORD_INVALID' } } };
+
+		function currentPasswordField() {
+			return screen.queryByLabelText('settings.profile.CURRENT_PASSWORD') as HTMLInputElement | null;
+		}
+
+		function typeCurrentPassword(value: string) {
+			fireEvent.change(currentPasswordField() as HTMLInputElement, { target: { value } });
+		}
+
+		async function saveUntilAsked() {
+			mockSavePassword.mockRejectedValueOnce(REQUIRED);
+			openForm();
+			fill('12345678', '12345678');
+			await submit();
+		}
+
+		it('shows no such field before, nor after any other refusal', async () => {
+			mockSavePassword.mockRejectedValue({ response: { status: 403 } });
+			openForm();
+			fill('12345678', '12345678');
+			expect(currentPasswordField()).toBeNull();
+
+			await submit();
+
+			expect(currentPasswordField()).toBeNull();
+		});
+
+		it('keeps what was typed, shows the field with the focus and says why', async () => {
+			await saveUntilAsked();
+
+			const field = currentPasswordField();
+			expect(document.activeElement).toBe(field);
+			expect(field?.type).toBe('password');
+			expect(field?.getAttribute('autocomplete')).toBe('current-password');
+			expect(screen.getByText('settings.profile.CURRENT_PASSWORD_NEEDED')).toBeTruthy();
+			expect(screen.queryByRole('alert')).toBeNull();
+			const newPassword = screen.getByLabelText('settings.profile.PASSWORD_NEW') as HTMLInputElement;
+			expect(newPassword.value).toBe('12345678');
+		});
+
+		it('tells a person who knows no password how to set one', async () => {
+			await saveUntilAsked();
+
+			const link = screen.getByRole('link', { name: 'settings.profile.CURRENT_PASSWORD_UNKNOWN' });
+			expect(link.getAttribute('href')).toBe('/auth/forgot-password');
+		});
+
+		it('sends the same save again with it, then keeps nothing of it', async () => {
+			await saveUntilAsked();
+			mockSavePassword.mockResolvedValueOnce(undefined);
+			typeCurrentPassword('typed-password');
+
+			await submit();
+
+			expect(mockSavePassword.mock.calls).toEqual([['12345678'], ['12345678', 'typed-password']]);
+			expect(screen.getByText('settings.profile.PASSWORD_SAVED')).toBeTruthy();
+			fireEvent.click(screen.getByText('settings.profile.PASSWORD_SET'));
+			expect(currentPasswordField()).toBeNull();
+		});
+
+		it('says a wrong one is wrong at the field, and takes the focus back there', async () => {
+			await saveUntilAsked();
+			mockSavePassword.mockRejectedValueOnce(INVALID);
+			typeCurrentPassword('not-it');
+			screen.getByText('settings.profile.PASSWORD_SAVE').focus();
+
+			await submit();
+
+			const alert = screen.getByRole('alert');
+			expect(alert.textContent).toBe('settings.profile.CURRENT_PASSWORD_WRONG');
+			expect(currentPasswordField()?.getAttribute('aria-describedby')).toBe(alert.id);
+			expect(currentPasswordField()?.getAttribute('aria-invalid')).toBe('true');
+			expect(document.activeElement).toBe(currentPasswordField());
+		});
+
+		it('sends nothing while the field is empty', async () => {
+			await saveUntilAsked();
+
+			await submit();
+
+			expect(mockSavePassword).toHaveBeenCalledTimes(1);
+			expect(screen.getByRole('alert').textContent).toBe('settings.profile.CURRENT_PASSWORD_NEEDED');
+		});
+
+		it('keeps the field when the save then fails for another reason', async () => {
+			await saveUntilAsked();
+			mockSavePassword.mockRejectedValueOnce({ response: { status: 429 } });
+			typeCurrentPassword('typed-password');
+
+			await submit();
+
+			expect(screen.getByRole('alert').textContent).toBe(
+				'settings.profile.PASSWORD_SAVE_FAILED {"reason":"toasts.REASONS.TOO_MANY"}'
+			);
+			expect(currentPasswordField()?.value).toBe('typed-password');
+		});
 	});
 });
