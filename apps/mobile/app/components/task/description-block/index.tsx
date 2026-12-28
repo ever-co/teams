@@ -5,6 +5,7 @@ import React, { RefObject } from "react"
 import { observer } from "mobx-react-lite"
 import Accordion from "../../accordion"
 import QuillEditor, { QuillToolbar } from "react-native-cn-quill"
+import { safeDescriptionHtml } from "./description-html"
 import { editorWebViewProps } from "./editor-web-view"
 import { useStores } from "../../../models"
 import { useAppTheme } from "../../../theme"
@@ -68,7 +69,7 @@ const DescriptionBlock = observer(() => {
 	const onPressCancel = async (): Promise<void> => {
 		await _editor.current
 			.setContents("")
-			.then(() => _editor.current.dangerouslyPasteHTML(0, task?.description))
+			.then(() => _editor.current.dangerouslyPasteHTML(0, safeDescriptionHtml(task?.description)))
 			.then(() => _editor.current.blur())
 			.finally(() => setTimeout(() => setActionButtonsVisible(false), 100))
 	}
@@ -117,7 +118,7 @@ const DescriptionBlock = observer(() => {
 					onTextChange={() => setActionButtonsVisible(true)}
 					webview={editorWebViewProps}
 					ref={_editor}
-					initialHtml={task?.description ? task?.description : ""}
+					initialHtml={safeDescriptionHtml(task?.description)}
 					quill={{
 						placeholder: translate("taskDetailsScreen.descriptionBlockPlaceholder"),
 						modules: {
