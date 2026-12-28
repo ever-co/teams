@@ -27,6 +27,14 @@ export function rateLimitKey(
 }
 
 /**
+ * What the logs keep of a sign-in redirect: where it goes and which parameters it carries. Their values (the state,
+ * the code challenge, the person's e-mail as login_hint) stay out, as the bodies of /mcp do.
+ */
+export function describeAuthorizeUrl(authUrl: URL): { url: string; parameters: string[] } {
+	return { url: `${authUrl.origin}${authUrl.pathname}`, parameters: [...authUrl.searchParams.keys()] };
+}
+
+/**
  * ChatGPT App Server
  *
  * Main server that:
@@ -446,9 +454,7 @@ export class ChatGPTAppServer {
 				authUrl.searchParams.set(key, String(value));
 			});
 
-			logger.info({
-				url: authUrl.toString()
-			}, 'Redirecting to OAuth server');
+			logger.info(describeAuthorizeUrl(authUrl), 'Redirecting to OAuth server');
 
 			res.redirect(authUrl.toString());
 		} catch (error) {
