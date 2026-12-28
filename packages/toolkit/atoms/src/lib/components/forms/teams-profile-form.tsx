@@ -6,13 +6,14 @@ import i18n from '@lib/i18n/init';
 import { timeZones } from '@lib/utils/time-zone';
 import { LoaderCircle, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { CurrentPasswordField } from './current-password-field';
 import { TeamsProfilePhotoForm } from './teams-profile-photo-form';
 import { TeamsTimerFooter } from '@components/layouts/footers/component-footer';
 
 const TeamsProfileForm = ({ className }: { className?: string }) => {
 	const { t } = useTranslation();
 	const { authenticatedUser: user } = useTeamsContext();
-	const form = useProfileForm();
+	const form = useProfileForm({ asksCurrentPassword: true });
 
 	if (!user) return null;
 
@@ -66,6 +67,7 @@ const TeamsProfileForm = ({ className }: { className?: string }) => {
 				type="email"
 				name="email"
 			/>
+			{form.currentPassword.isAsked && <CurrentPasswordField currentPassword={form.currentPassword} />}
 
 			<label htmlFor="phone-number" className="text-slate-500 dark:text-white text-sm">
 				{t('COMMON.phone_number')} :
