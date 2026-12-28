@@ -27,10 +27,10 @@ export function useUser() {
 		}
 	}, []);
 
-	const changeUserEmail = useCallback((email: string) => {
-		return emailResetRequest({ bearer_token: authToken, tenantId, email }).then((e) =>
-			console.log(JSON.stringify(e))
-		);
+	const changeUserEmail = useCallback(async (email: string, currentPassword?: string) => {
+		const answer = await emailResetRequest({ bearer_token: authToken, tenantId, email, currentPassword });
+		console.log(JSON.stringify(answer));
+		return answer;
 	}, []);
 
 	const resendVerifyCode = useCallback((email: string) => {
