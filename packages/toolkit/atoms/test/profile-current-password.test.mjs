@@ -326,6 +326,23 @@ test('a new code typed before the answer about sending it stays', async () => {
 	assert.ok(buttonNamed('PROFILE.email_code_send_again'));
 });
 
+test('the proof that was sent stays on screen until the answer comes', async () => {
+	await changeAddressUntilRefusedWith(REQUIRED_OR_CODE);
+	await press('PROFILE.email_code_use');
+	await type('currentEmailCode', 'WRONG123');
+	const saving = Promise.withResolvers();
+	answers.push(saving.promise);
+	await save();
+
+	await press('PROFILE.email_code_use_password');
+	await press('PROFILE.email_code_send');
+	await act(async () => saving.resolve(CODE_INVALID));
+
+	assert.ok(inputNamed('currentEmailCode'));
+	assert.equal(container.querySelector('[role="alert"]').textContent, 'PROFILE.email_code_wrong');
+	assert.deepEqual(calls, []);
+});
+
 for (const [name, answer, sentence] of [
 	['too many requests', { statusCode: 429, message: 'Too Many Requests' }, 'PROFILE.email_code_too_many'],
 	['a refusal', { statusCode: 500, message: 'Internal Server Error' }, 'PROFILE.email_code_not_sent'],

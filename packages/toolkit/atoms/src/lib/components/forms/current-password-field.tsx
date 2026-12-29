@@ -7,7 +7,11 @@ import { AUTH_LINK_BUTTON } from './auth-link';
 
 const ACTION = cn(AUTH_LINK_BUTTON, 'disabled:pointer-events-none disabled:opacity-50');
 
-type CurrentPasswordProps = Readonly<{ currentPassword: CurrentPasswordAsk }>;
+type CurrentPasswordProps = Readonly<{
+	currentPassword: CurrentPasswordAsk;
+	/** The proof on screen was sent with the change: it stays until the answer, which is about it, comes. */
+	isSaving: boolean;
+}>;
 
 function passwordNoteOf({ problem }: CurrentPasswordAsk) {
 	if (problem === 'wrong') {
@@ -33,9 +37,10 @@ function emailCodeNoteOf({ problem, emailCode }: CurrentPasswordAsk) {
 }
 
 /** Sends the code to the address the account has now, and leads from the password to the code and back. */
-function EmailCodeActions({ currentPassword }: CurrentPasswordProps) {
+function EmailCodeActions({ currentPassword, isSaving }: CurrentPasswordProps) {
 	const { t } = useTranslation();
 	const { emailCode, hasChoice, sendEmailCode, switchWay, usesEmailCode } = currentPassword;
+	const isDisabled = isSaving || emailCode.isSending;
 
 	let sendLabel = t('PROFILE.email_code_send');
 	if (emailCode.isSent) {
@@ -49,12 +54,7 @@ function EmailCodeActions({ currentPassword }: CurrentPasswordProps) {
 	return (
 		<div className="flex flex-wrap justify-between gap-x-4 gap-y-2 text-sm">
 			{usesEmailCode && (
-				<button
-					type="button"
-					className={ACTION}
-					disabled={emailCode.isSending}
-					onClick={() => void sendEmailCode()}
-				>
+				<button type="button" className={ACTION} disabled={isDisabled} onClick={() => void sendEmailCode()}>
 					<span className="flex items-center gap-2">
 						{sendLabel}
 						{emailCode.isSending && (
@@ -66,7 +66,7 @@ function EmailCodeActions({ currentPassword }: CurrentPasswordProps) {
 				</button>
 			)}
 			{hasChoice && (
-				<button type="button" className={ACTION} disabled={emailCode.isSending} onClick={switchWay}>
+				<button type="button" className={ACTION} disabled={isDisabled} onClick={switchWay}>
 					{switchLabel}
 				</button>
 			)}
@@ -78,7 +78,7 @@ function EmailCodeActions({ currentPassword }: CurrentPasswordProps) {
  * The current password of a change of address, for a form whose save the API refused without it, or the code e-mailed to
  * the current address where the API takes it in place of the password.
  */
-export function CurrentPasswordField({ currentPassword }: CurrentPasswordProps) {
+export function CurrentPasswordField({ currentPassword, isSaving }: CurrentPasswordProps) {
 	const { t } = useTranslation();
 	const noteId = useId();
 	const { emailCode, fieldRef, hasChoice, problem, type, usesEmailCode, value } = currentPassword;
@@ -120,7 +120,7 @@ export function CurrentPasswordField({ currentPassword }: CurrentPasswordProps) 
 			{isPasswordTheOnlyWay ? (
 				<span className="text-xs text-muted-foreground">{t('PROFILE.current_password_unknown')}</span>
 			) : (
-				<EmailCodeActions currentPassword={currentPassword} />
+				<EmailCodeActions currentPassword={currentPassword} isSaving={isSaving} />
 			)}
 		</div>
 	);
