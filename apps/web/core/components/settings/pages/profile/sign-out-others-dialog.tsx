@@ -117,7 +117,7 @@ export function SignOutOthersDialog({
 	if (error) {
 		fieldErrorId = errorId;
 	}
-	const typedCode = code.trim();
+	const typedCode = code.trim().toUpperCase();
 	let hasProof = typedCode.length > 0;
 	let input: IUserSessionSignOutOthersInput = { code: typedCode };
 	let switchLabel = t('settings.sessions.USE_PASSWORD');

@@ -169,6 +169,16 @@ describe('SignOutOthersDialog', () => {
 		expect(mockClose).toHaveBeenCalledTimes(1);
 	});
 
+	it('takes a code typed in lower case', async () => {
+		mockSignOut.mockResolvedValueOnce(1);
+		renderDialog();
+		fireEvent.click(screen.getByRole('button', { name: 'settings.sessions.USE_CODE' }));
+		fireEvent.change(screen.getByLabelText('settings.sessions.CODE_LABEL'), { target: { value: 'ab12cd34' } });
+		await confirm();
+
+		expect(mockSignOut).toHaveBeenLastCalledWith({ code: 'AB12CD34' });
+	});
+
 	it('lets the person choose the code themselves, and back to the password', () => {
 		renderDialog();
 
