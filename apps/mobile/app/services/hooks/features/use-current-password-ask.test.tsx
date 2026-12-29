@@ -142,6 +142,22 @@ describe('the e-mailed code in place of the current password', () => {
 		expect(focus).toHaveBeenCalledTimes(1);
 	});
 
+	it('keeps the new code when it was typed before the answer about sending it', async () => {
+		let answer: (sent: unknown) => void = () => undefined;
+		mockSendCodeAloneRequest.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+		const { result } = await renderAskedBy(refusalOver('CURRENT_EMAIL_CODE_REQUIRED'));
+		await act(async () => result.current.type('OLD1CODE'));
+		await act(async () => {
+			void result.current.sendEmailCode();
+		});
+		await act(async () => result.current.type('NEW1CODE'));
+
+		await act(async () => answer(SENT));
+
+		expect(result.current.value).toBe('NEW1CODE');
+		expect(result.current.emailCode.isSent).toBe(true);
+	});
+
 	it.each([
 		[429, 'tooMany'],
 		[500, 'codeNotSent']
