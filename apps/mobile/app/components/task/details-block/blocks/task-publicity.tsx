@@ -2,6 +2,7 @@
 /* eslint-disable react-native/no-color-literals */
 import { View, Text, StyleSheet } from "react-native"
 import React, { useCallback, useEffect, useState } from "react"
+import { observer } from "mobx-react-lite"
 import { useStores } from "../../../../models"
 import { translate } from "../../../../i18n"
 import { SvgXml } from "react-native-svg"
@@ -11,7 +12,8 @@ import { TouchableOpacity } from "react-native-gesture-handler"
 import { debounce } from "lodash"
 import { useTeamTasks } from "../../../../services/hooks/features/use-team-tasks"
 
-const TaskPublicity = () => {
+// an observer: the page loads its task after mounting, and the switch must act on that task
+const TaskPublicity = observer(() => {
 	const {
 		TaskStore: { detailedTask: task },
 	} = useStores()
@@ -33,7 +35,7 @@ const TaskPublicity = () => {
 
 	useEffect(() => {
 		setIsTaskPublic(task?.public)
-	}, [task?.public])
+	}, [task?.id, task?.public])
 
 	return (
 		<View style={{ padding: 12, backgroundColor: dark ? "#1E2025" : "#FBFAFA" }}>
@@ -68,7 +70,7 @@ const TaskPublicity = () => {
 			)}
 		</View>
 	)
-}
+})
 
 export default TaskPublicity
 

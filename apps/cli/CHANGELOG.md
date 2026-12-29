@@ -1,6 +1,8 @@
-# @ever-teams/cli
+# ever-teams-cli
 
 ## 0.1.0
+
+Published as `@ever-teams/cli`.
 
 ### Minor Changes
 

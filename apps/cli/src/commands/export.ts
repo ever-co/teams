@@ -105,8 +105,8 @@ export const exportCommand: Command = {
 		['--all', "Every member's entries your token may see (the team's, for a manager), not only yours"]
 	],
 	examples: [
-		'ever-teams export --from 2026-11-01 --to 2026-11-30 --format csv --output november.csv',
-		'ever-teams export --from 2026-11-18 --to 2026-11-18 --format json'
+		'teams export --from 2026-11-01 --to 2026-11-30 --format csv --output november.csv',
+		'teams export --from 2026-11-18 --to 2026-11-18 --format json'
 	],
 	run: exportEntries
 };

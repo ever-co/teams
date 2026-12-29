@@ -78,6 +78,52 @@ describe('connected Gauzy consultations', () => {
 		expect(send).not.toHaveBeenCalled();
 	});
 
+	it.each(['disabled', 'origin'])(
+		'stops before forwarding when configuration changes during sign-in (%s)',
+		async (change) => {
+			check.mockImplementationOnce(async () => {
+				if (change === 'disabled') process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED = 'false';
+				else process.env.GAUZY_API_SERVER_URL = 'https://other.example';
+				return auth;
+			});
+			send.mockResolvedValueOnce(stream(chunk(event) + done));
+			const response = await POST(req(input));
+			expect(send).not.toHaveBeenCalled();
+			expect(response.ok).toBe(false);
+			expect(await response.json()).toEqual({ available: false });
+		}
+	);
+
+	it.each(['GET', 'POST'])('withholds the %s result after connected mode is withdrawn', async (method) => {
+		send.mockImplementationOnce(async () => {
+			process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED = 'false';
+			return method === 'POST' ? stream(chunk(event) + done) : Response.json({ available: true });
+		});
+		const response = method === 'POST' ? await POST(req(input)) : await GET(req());
+		expect(response.ok).toBe(false);
+		expect(await response.json()).toEqual({ available: false });
+		expect(send).toHaveBeenCalledTimes(1);
+	});
+
+	it('rechecks the connection between the tab membership lookup and the question', async () => {
+		const tab = { 'x-tab-team-id': requestId, 'x-expected-team': requestId };
+		check.mockResolvedValue({ ...auth, user: { ...auth.user, employee: { id: 'employee' } } });
+		send.mockImplementationOnce(async () => {
+			process.env.GAUZY_API_SERVER_URL = 'https://other.example';
+			return Response.json({
+				id: requestId,
+				tenantId: 'tenant',
+				organizationId,
+				isActive: true,
+				members: [{ employeeId: 'employee', isActive: true }]
+			});
+		});
+		const response = await POST(req(input, tab));
+		expect(response.ok).toBe(false);
+		expect(send).toHaveBeenCalledTimes(1);
+		expect(send.mock.calls[0][1].method).toBe('GET');
+	});
+
 	it('requires the current team or an explicit no-team expectation', async () => {
 		const missing = req();
 		missing.headers.delete('x-expected-team');

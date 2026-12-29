@@ -3587,7 +3587,7 @@
 		"API_KEY_PLACEHOLDER": "sk-...",
 		"API_KEY_HINT": "Uw sleutel wordt lokaal opgeslagen en alleen naar de chat-API verzonden wanneer u Ever SI gebruikt.",
 		"MODEL_LABEL": "Model",
-		"MODEL_PLACEHOLDER": "gpt-4o-mini",
+		"MODEL_PLACEHOLDER": "gpt-6-luna",
 		"BASE_URL_LABEL": "Basis-URL",
 		"BASE_URL_PLACEHOLDER": "https://api.example.com/v1",
 		"CANCEL": "Annuleren",

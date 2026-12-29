@@ -27,6 +27,6 @@ export const projectsCommand: Command = {
 	description: 'Lists the projects you are a member of, by name, with the id of each: start and log take either.',
 	options: {},
 	optionHelp: [],
-	examples: ['ever-teams projects', 'ever-teams projects --json'],
+	examples: ['teams projects', 'teams projects --json'],
 	run: projects
 };

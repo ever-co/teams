@@ -22,6 +22,6 @@ export const logoutCommand: Command = {
 	description: 'Removes the token login stored. To make the token stop working, revoke it in Settings > API tokens.',
 	options: {},
 	optionHelp: [],
-	examples: ['ever-teams logout'],
+	examples: ['teams logout'],
 	run: logout
 };

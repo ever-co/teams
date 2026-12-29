@@ -37,9 +37,9 @@ interface Explained {
 
 function helpHint(command: string): string {
 	if (command) {
-		return `Run ever-teams ${command} --help to see how to use it.`;
+		return `Run teams ${command} --help to see how to use it.`;
 	}
-	return 'Run ever-teams --help to see the commands.';
+	return 'Run teams --help to see the commands.';
 }
 
 function messageOf(error: unknown): string {
@@ -70,10 +70,10 @@ function tokenRefused(trail: Trail): Explained {
 	if (trail.tokenFrom === 'typed') {
 		return {
 			code,
-			message: `This token was refused: create a new one in ${TOKEN_PAGE}, then run ever-teams login.`
+			message: `This token was refused: create a new one in ${TOKEN_PAGE}, then run teams login.`
 		};
 	}
-	return { code, message: `Your token was refused: create a new one in ${TOKEN_PAGE}, then run ever-teams login.` };
+	return { code, message: `Your token was refused: create a new one in ${TOKEN_PAGE}, then run teams login.` };
 }
 
 // The token exchange answers 404 when the server keeps personal API tokens off, as it does by default.
@@ -97,7 +97,7 @@ function forbidden(error: EverTeamsError, trail: Trail): Explained {
 	if (trail.command === 'log') {
 		const message =
 			'Your organization does not allow adding time by hand, or your role may not: ask an administrator of ' +
-			'your organization to allow manual time, or use ever-teams start and stop.';
+			'your organization to allow manual time, or use teams start and stop.';
 		return { code: 'MANUAL_TIME_REFUSED', message };
 	}
 	const message = 'Your account may not do this: ask an administrator of your organization for the permission.';
@@ -107,14 +107,14 @@ function forbidden(error: EverTeamsError, trail: Trail): Explained {
 function conflict(error: EverTeamsError): Explained {
 	const code = error.code ?? 'CONFLICT';
 	if (code === 'RUNNING_TIMER_OVERLAP') {
-		const message = 'Your timer is running over this time: stop it with ever-teams stop, or pick another time.';
+		const message = 'Your timer is running over this time: stop it with teams stop, or pick another time.';
 		return { code, message };
 	}
 	if (code === 'BREAK_OVERLAP') {
 		return { code, message: 'This time overlaps a break: pick a time outside it.' };
 	}
 	const words = apiWords(error);
-	const message = `The server refused this in the current state (${words}): run ever-teams status, then try again.`;
+	const message = `The server refused this in the current state (${words}): run teams status, then try again.`;
 	return { code, message };
 }
 
@@ -184,7 +184,7 @@ function explained(error: EverTeamsError, trail: Trail): Explained {
 		const message = `No answer from ${addressOf(trail)}: check your network and the address.`;
 		return { code: 'NO_ANSWER', message };
 	}
-	const message = `The server refused this (${error.message}): run ever-teams status, then try again.`;
+	const message = `The server refused this (${error.message}): run teams status, then try again.`;
 	return { code: error.code ?? 'REFUSED', message };
 }
 

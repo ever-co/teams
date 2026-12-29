@@ -80,7 +80,7 @@ describe('projectActivityOf', () => {
 		const tasks = [
 			taskOf({ status: 'done', resolvedAt: null }),
 			taskOf({ status: 'completed' }),
-			taskOf({ status: 'done', resolvedAt: new Date(1970, 0, 1) })
+			taskOf({ status: 'done', resolvedAt: new Date(0) })
 		];
 
 		const activity = projectActivityOf(tasks, STATUSES, NOW, 2);

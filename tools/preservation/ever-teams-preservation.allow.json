@@ -798,5 +798,17 @@
 	{
 		"id": "removed:testNames:apps/web/core/components/features/daily-plan/create-daily-plan-form-modal.test.tsx::plans the selected day while it is still upcoming::#1",
 		"reason": "Replaced by #5985 with 'plans today when no other day was picked' and 'plans the day the calendar shows when today is already planned': both submit the form and check the planned day."
+	},
+	{
+		"id": "removed:navigation:apps/web/core/lib/ai/server-providers.ts::OPENROUTER_CHAT_MODEL=openai/gpt-4o-mini::#1",
+		"reason": "The OpenRouter default is now openai/gpt-6-luna, with the other OpenAI models that are being retired. Same constant, same use; OpenRouter stays available."
+	},
+	{
+		"id": "removed:navigation:apps/web/core/lib/chat/chat-provider.ts::constant=PRESET_BASE_URLS::#1",
+		"reason": "Moved unchanged to core/lib/chat/chat-endpoint.ts with presetBaseUrlOf and customBaseUrlOf, which chat-provider.ts imports: the Groq and Together endpoints are the same."
+	},
+	{
+		"id": "removed:testNames:apps/cli/test/login.test.mjs::a token typed as an argument, as with ever-teams login \"$EVER_TEAMS_TOKEN\", is never printed::#1",
+		"reason": "Renamed to 'a token typed as an argument, as with teams login \"$EVER_TEAMS_TOKEN\", is never printed' with the CLI's short command (#6014): the same check."
 	}
 ]

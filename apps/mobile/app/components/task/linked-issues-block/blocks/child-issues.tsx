@@ -1,7 +1,8 @@
 /* eslint-disable react-native/no-color-literals */
 /* eslint-disable react-native/no-inline-styles */
 import { StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { observer } from 'mobx-react-lite';
 import Accordion from '../../../accordion';
 import { MoreHorizontal, Plus } from '../../../../../src/components/icons';
 import { useStores } from '../../../../models';
@@ -11,7 +12,8 @@ import TaskLinkedIssue from '../components/task-linked-issue';
 import CreateLinkedIssueModal from '../components/create-linked-issue-modal';
 import { translate } from '../../../../i18n';
 
-const ChildIssues = () => {
+// an observer: the page loads its task after mounting, and the issues listed and linked are that task's
+const ChildIssues = observer(() => {
 	const {
 		TaskStore: { detailedTask: task }
 	} = useStores();
@@ -32,7 +34,7 @@ const ChildIssues = () => {
 		return children || [];
 	}, [task, tasks]);
 
-	const onTaskSelect = useCallback(async (childTask: ITeamTask | undefined) => {
+	const onTaskSelect = async (childTask: ITeamTask | undefined) => {
 		setIsLoading(true);
 		const updatedTask: ITeamTask = {
 			...childTask,
@@ -43,7 +45,7 @@ const ChildIssues = () => {
 			setIsLoading(false);
 			setModalOpen(false);
 		});
-	}, []);
+	};
 
 	const isTaskEpic = task?.issueType === 'Epic';
 	const isTaskStory = task?.issueType === 'Story';
@@ -95,7 +97,7 @@ const ChildIssues = () => {
 			))}
 		</Accordion>
 	);
-};
+});
 
 export default ChildIssues;
 
