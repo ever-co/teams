@@ -3,8 +3,11 @@ import { ApiCall, type IApiRequestConfig } from '@ever-teams/api';
 import { useKitOptions } from '@components/teams-provider/kit-options';
 import { type EmailCodeSendProblem, emailCodeSendProblemOf } from '@lib/errors/current-password';
 
-const requestSignInCode = (email: string, api?: IApiRequestConfig) =>
-	ApiCall<{ status: number; message: string }>({ path: '/auth/signin.email', method: 'POST', body: { email } }, api);
+/** Without the sign-in link in the e-mail: opening it would use the code up. */
+const requestSignInCode = (email: string, api?: IApiRequestConfig) => {
+	const body = { email, codeOnly: true };
+	return ApiCall<{ status: number; message: string }>({ path: '/auth/signin.email', method: 'POST', body }, api);
+};
 
 /**
  * The sign-in code e-mailed to the address the account has now (`address`), which confirms a change in place of the

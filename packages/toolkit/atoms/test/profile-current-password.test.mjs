@@ -256,7 +256,9 @@ test('the e-mailed code is offered under the password and goes to the current ad
 	assert.deepEqual(calls, []);
 
 	await press('PROFILE.email_code_send');
-	assert.deepEqual(calls, [{ path: '/auth/signin.email', method: 'POST', body: { email: USER.email } }]);
+	assert.deepEqual(calls, [
+		{ path: '/auth/signin.email', method: 'POST', body: { email: USER.email, codeOnly: true } }
+	]);
 	assert.match(container.textContent, /PROFILE\.email_code_sent/);
 	assert.ok(buttonNamed('PROFILE.email_code_send_again'));
 	assert.equal(saved.length, 1, 'neither button saves the form');
