@@ -32,11 +32,14 @@ export interface ConsultationScope {
 	key: string;
 }
 
-function identity() {
+function identity(teamId?: string | null) {
 	const tenantId = getTenantIdCookie();
 	const organizationId = getOrganizationIdCookie();
 	const token = requestAccessToken();
 	if (!tenantId || !organizationId || !token) return '';
+	// A tab can switch teams before the active team store catches up. Clear the old view immediately.
+	const tab = tabScope();
+	if (tab.held && (tab.organizationId !== organizationId || (tab.teamId ?? '') !== (teamId ?? ''))) return '';
 	// A tab can lose its owner while the previous account is still in the UI store.
 	// Decode only to discard stale UI. The route and Gauzy validate the bearer independently.
 	const owner = decodeJWT(token) as (ReturnType<typeof decodeJWT> & { sub?: string }) | null;
@@ -56,7 +59,11 @@ export function useConsultationScope(): ConsultationScope | null {
 	const user = useAtomValue(userState);
 	const workspaceId = useAtomValue(activeWorkspaceIdState);
 	const teamId = useAtomValue(activeTeamIdState);
-	const snapshot = useSyncExternalStore(subscribe, identity, () => '');
+	const snapshot = useSyncExternalStore(
+		subscribe,
+		() => identity(teamId),
+		() => ''
+	);
 	if (!snapshot || !user?.id) return null;
 	const [tenantId, organizationId, ownerId] = JSON.parse(snapshot) as [string, string, string];
 	if (ownerId !== user.id || (workspaceId && workspaceId !== tenantId)) return null;
@@ -70,7 +77,7 @@ export function useConsultationScope(): ConsultationScope | null {
 }
 
 function headers(scope: ConsultationScope) {
-	if (identity() !== JSON.stringify([scope.tenantId, scope.organizationId, scope.userId]))
+	if (identity(scope.teamId) !== JSON.stringify([scope.tenantId, scope.organizationId, scope.userId]))
 		throw new Error('Scope changed');
 	const tab = tabScope();
 	const values: Record<string, string> = {
