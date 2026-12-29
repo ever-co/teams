@@ -312,6 +312,20 @@ test('a wrong or expired code is said at the field, and a new one empties it', a
 	assert.equal(inputNamed('currentEmailCode').value, '');
 });
 
+test('a new code typed before the answer about sending it stays', async () => {
+	await changeAddressUntilRefusedWith(CODE_REQUIRED);
+	const sending = Promise.withResolvers();
+	callAnswers.push(sending.promise);
+	await type('currentEmailCode', 'OLD1CODE');
+	await press('PROFILE.email_code_send');
+	await type('currentEmailCode', 'NEW1CODE');
+
+	await act(async () => sending.resolve({ data: { status: 200, message: 'OK' } }));
+
+	assert.equal(inputNamed('currentEmailCode').value, 'NEW1CODE');
+	assert.ok(buttonNamed('PROFILE.email_code_send_again'));
+});
+
 for (const [name, answer, sentence] of [
 	['too many requests', { statusCode: 429, message: 'Too Many Requests' }, 'PROFILE.email_code_too_many'],
 	['a refusal', { statusCode: 500, message: 'Internal Server Error' }, 'PROFILE.email_code_not_sent'],

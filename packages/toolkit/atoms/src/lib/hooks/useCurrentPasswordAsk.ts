@@ -112,10 +112,17 @@ export function useCurrentPasswordAsk({ asksEmailCode = false, currentEmail = ''
 
 	/** E-mails a code when the person asks for one. It replaces the one before, so the field is emptied for it. */
 	const sendEmailCode = async () => {
+		const typedBefore = value;
 		setProblem(null);
 		const isSent = await emailCode.send();
 		if (isSent) {
-			setValue('');
+			setValue((typed) => {
+				if (typed === typedBefore) {
+					return '';
+				}
+				// Typed while the e-mail was on its way: the new code
+				return typed;
+			});
 			ask(null);
 		}
 	};
