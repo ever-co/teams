@@ -26,6 +26,12 @@ function approvedOrigin(): boolean {
 	return url.origin === configured && (url.protocol === 'https:' || local);
 }
 
+/** Recheck after asynchronous work, before sending credentials or releasing a result. */
+function requireConnection(signal: AbortSignal) {
+	signal.throwIfAborted();
+	if (!connectedAssistantEnabled() || !approvedOrigin()) throw new Error('Consultation unavailable');
+}
+
 // A same-organization switch in a second tab changes only the shared team
 // cookie. Check the first tab's membership against Gauzy on both GET and POST.
 // Neither team header selects an organization or grants access on its own.
@@ -38,6 +44,7 @@ async function activeTabMember(
 	signal: AbortSignal
 ): Promise<boolean> {
 	const params = new URLSearchParams({ organizationId, tenantId, 'relations[0]': 'members' });
+	requireConnection(signal);
 	const response = await fetch(GAUZY_API_SERVER_URL + '/organization-team/' + teamId + '?' + params, {
 		method: 'GET',
 		signal,
@@ -142,6 +149,7 @@ async function forwardConsultation(
 	const path = turn
 		? '/ai-chat/conversations/' + turn.conversationId + '/consultations'
 		: '/ever-connect/company-consultation';
+	requireConnection(signal);
 	const response = await fetch(
 		GAUZY_API_SERVER_URL + path + '?organizationId=' + encodeURIComponent(organizationId),
 		{
@@ -166,11 +174,12 @@ async function forwardConsultation(
 	}
 	if (!turn) {
 		const data = JSON.parse(await readCompanyBody(response, 4096));
+		requireConnection(signal);
 		return Response.json({ available: data?.available === true }, { headers: noStore });
 	}
 	// Release exactly the completed part. Upstream headers, partial text and diagnostics never reach the browser.
 	const data = await readCompanyAnswer(response, turn.requestId);
-	signal.throwIfAborted();
+	requireConnection(signal);
 	const part = { id: turn.requestId, type: 'data-consultation', transient: true, data };
 	return new Response('data: ' + JSON.stringify(part) + '\n\ndata: [DONE]\n\n', {
 		headers: { ...noStore, 'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no' }

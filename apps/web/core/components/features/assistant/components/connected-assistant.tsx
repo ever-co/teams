@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useId, useLayoutEffect, useRef, type Ref } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/core/components/duplicated-components/_button';
 import { ArrowUp, Stop } from '@/core/components/icons';
@@ -9,33 +10,63 @@ import { useConnectedAssistant, useConsultationScope, type ConsultationScope } f
 export function ConnectedAssistant() {
 	const scope = useConsultationScope();
 	const t = useTranslations();
+	const unavailable = useRef<HTMLElement>(null);
+	const restoreFocus = useRef(false);
+	const bindForm = useCallback((form: HTMLFormElement | null) => {
+		if (!form) return;
+		// Record focus before React removes the composer and its Stop button.
+		return () => {
+			restoreFocus.current = form.contains(document.activeElement);
+		};
+	}, []);
+	useLayoutEffect(() => {
+		if (restoreFocus.current) unavailable.current?.focus();
+		restoreFocus.current = false;
+	}, [scope?.key]);
 	if (!scope)
 		return (
-			<p role="status" className="p-5 text-sm text-muted-foreground">
-				{t('chatView.COMPANY_UNAVAILABLE')}
-			</p>
+			<section ref={unavailable} tabIndex={-1} aria-label={t('chatView.COMPANY_TITLE')} className="space-y-4 p-5">
+				<h2 className="text-sm font-semibold">{t('chatView.COMPANY_TITLE')}</h2>
+				<p role="status" className="text-sm text-muted-foreground">
+					{t('chatView.COMPANY_UNAVAILABLE')}
+				</p>
+			</section>
 		);
-	return <ScopedAssistant key={scope.key} scope={scope} />;
+	return <ScopedAssistant key={scope.key} scope={scope} formRef={bindForm} />;
 }
 
-function ScopedAssistant({ scope }: Readonly<{ scope: ConsultationScope }>) {
+function ScopedAssistant({ scope, formRef }: Readonly<{ scope: ConsultationScope; formRef: Ref<HTMLFormElement> }>) {
 	const t = useTranslations();
 	const { availability, draft, setDraft, answer, failed, pending, ask, stop, clear } = useConnectedAssistant(scope);
+	const titleId = useId();
+	const scopeId = useId();
+	const composer = useRef<HTMLTextAreaElement>(null);
+	const bindStop = useCallback((button: HTMLButtonElement | null) => {
+		if (!button) return;
+		// Stop disappears after cancellation or completion. Respect focus moved elsewhere in the meantime.
+		return () => {
+			if (document.activeElement === button) composer.current?.focus();
+		};
+	}, []);
 	const busyLabel = t('chatView.THINKING');
 	const unavailable = t('chatView.COMPANY_UNAVAILABLE');
 	return (
 		<section
 			data-sentry-mask=""
-			aria-label={t('chatView.COMPANY_TITLE')}
+			aria-labelledby={titleId}
 			className="mx-auto flex min-h-0 w-full max-w-[720px] flex-1 flex-col gap-4 px-4 py-5"
 		>
 			<div className="flex items-center justify-between gap-3">
-				<h2 className="text-sm font-semibold">{t('chatView.COMPANY_TITLE')}</h2>
+				<h2 id={titleId} className="text-sm font-semibold">
+					{t('chatView.COMPANY_TITLE')}
+				</h2>
 				<Button type="button" variant="ghost" size="sm" onClick={clear}>
 					{t('chatView.NEW_CHAT')}
 				</Button>
 			</div>
-			<p className="text-sm leading-relaxed text-muted-foreground">{t('chatView.COMPANY_SCOPE')}</p>
+			<p id={scopeId} className="text-sm leading-relaxed text-muted-foreground">
+				{t('chatView.COMPANY_SCOPE')}
+			</p>
 			<div
 				role="status"
 				aria-live="polite"
@@ -63,18 +94,22 @@ function ScopedAssistant({ scope }: Readonly<{ scope: ConsultationScope }>) {
 			</div>
 			{availability === 'available' && (
 				<form
+					ref={formRef}
 					className="flex items-end gap-2 rounded-2xl border border-border p-3 focus-within:ring-2 focus-within:ring-primary"
 					onSubmit={(event) => {
 						event.preventDefault();
+						composer.current?.focus();
 						void ask();
 					}}
 				>
 					<textarea
+						ref={composer}
 						rows={2}
 						className="min-w-0 flex-1 resize-none bg-transparent px-1 py-2 text-sm outline-none"
 						maxLength={4000}
 						autoComplete="off"
-						disabled={pending}
+						readOnly={pending}
+						aria-describedby={`${titleId} ${scopeId}`}
 						value={draft}
 						aria-label={t('chatView.COMPOSER_LABEL')}
 						placeholder={t('chatView.ASK_PLACEHOLDER')}
@@ -92,16 +127,23 @@ function ScopedAssistant({ scope }: Readonly<{ scope: ConsultationScope }>) {
 					/>
 					{pending ? (
 						<Button
+							key="stop"
+							ref={bindStop}
 							type="button"
 							size="icon"
 							className="rounded-full"
-							onClick={stop}
+							onClick={(event) => {
+								// The click must not submit the form as Stop changes back to Send.
+								event.preventDefault();
+								stop();
+							}}
 							aria-label={t('chatView.STOP')}
 						>
 							<Stop className="size-4" />
 						</Button>
 					) : (
 						<Button
+							key="send"
 							type="submit"
 							size="icon"
 							className="rounded-full"
