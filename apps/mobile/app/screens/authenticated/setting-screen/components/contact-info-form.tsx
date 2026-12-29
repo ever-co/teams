@@ -212,7 +212,11 @@ const UpdateContactForm = ({
 							{translate('settingScreen.contact.emailNotValid')}
 						</Text>
 					) : null}
-					<CurrentPasswordField currentPassword={currentPassword} inputStyle={styles.styleInput} />
+					<CurrentPasswordField
+						currentPassword={currentPassword}
+						inputStyle={styles.styleInput}
+						isSaving={isLoading}
+					/>
 				</View>
 
 				<View style={[styles.wrapButtons, currentPassword.isAsked && styles.sizedByContent]}>

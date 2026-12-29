@@ -19,6 +19,8 @@ interface CurrentPasswordFieldProps {
 	currentPassword: CurrentPasswordAsk;
 	/** The look of the form's own fields. */
 	inputStyle: TextStyle;
+	/** The proof on screen was sent with the change: it stays until the answer, which is about it, comes. */
+	isSaving: boolean;
 }
 
 const PASSWORD_INPUT: TextInputProps = {
@@ -91,8 +93,12 @@ function TextButton({ label, onPress, isDisabled, isBusy = false }: TextButtonPr
 }
 
 /** Sends the code to the address the account has now, and leads from the password to the code and back. */
-function EmailCodeActions({ currentPassword }: Pick<CurrentPasswordFieldProps, 'currentPassword'>) {
+function EmailCodeActions({
+	currentPassword,
+	isSaving
+}: Pick<CurrentPasswordFieldProps, 'currentPassword' | 'isSaving'>) {
 	const { emailCode, hasChoice, sendEmailCode, switchWay, usesEmailCode } = currentPassword;
+	const isDisabled = isSaving || emailCode.isSending;
 
 	let sendLabel = translate('settingScreen.contact.emailCodeSend');
 	if (emailCode.isSent) {
@@ -109,11 +115,11 @@ function EmailCodeActions({ currentPassword }: Pick<CurrentPasswordFieldProps, '
 				<TextButton
 					label={sendLabel}
 					onPress={sendEmailCode}
-					isDisabled={emailCode.isSending}
+					isDisabled={isDisabled}
 					isBusy={emailCode.isSending}
 				/>
 			)}
-			{hasChoice && <TextButton label={switchLabel} onPress={switchWay} isDisabled={emailCode.isSending} />}
+			{hasChoice && <TextButton label={switchLabel} onPress={switchWay} isDisabled={isDisabled} />}
 		</View>
 	);
 }
@@ -122,7 +128,7 @@ function EmailCodeActions({ currentPassword }: Pick<CurrentPasswordFieldProps, '
  * The current password of a change of address, shown only once the API asked for it, or the code e-mailed to the
  * current address where the API takes it in place of the password.
  */
-export function CurrentPasswordField({ currentPassword, inputStyle }: CurrentPasswordFieldProps) {
+export function CurrentPasswordField({ currentPassword, inputStyle, isSaving }: CurrentPasswordFieldProps) {
 	const { colors } = useAppTheme();
 	const { hasChoice, inputRef, isAsked, problem, type, usesEmailCode, value } = currentPassword;
 
@@ -169,7 +175,7 @@ export function CurrentPasswordField({ currentPassword, inputStyle }: CurrentPas
 					{translate('settingScreen.contact.currentPasswordUnknown')}
 				</Text>
 			) : (
-				<EmailCodeActions currentPassword={currentPassword} />
+				<EmailCodeActions currentPassword={currentPassword} isSaving={isSaving} />
 			)}
 		</View>
 	);

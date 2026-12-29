@@ -264,6 +264,25 @@ describe('the code e-mailed to the current address, in the Contact sheet', () =>
 		expect(screen.queryByText(USE_PASSWORD)).toBeNull();
 	});
 
+	it('keeps the proof it sent on screen until the answer comes', async () => {
+		await saveUntilRefusedWith('CURRENT_PASSWORD_REQUIRED', PASSWORD_FIELD);
+		await press(USE_CODE);
+		await fireEvent.changeText(screen.getByLabelText(CODE_FIELD), 'WRONG123');
+		let answer: (refused: unknown) => void = () => undefined;
+		mockChangeUserEmail.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+		const savePress = save();
+		await waitFor(() => expect(mockChangeUserEmail).toHaveBeenCalledTimes(2));
+
+		await press(USE_PASSWORD);
+		await press(SEND_CODE);
+		answer(refusalTakingCode('CURRENT_EMAIL_CODE_INVALID'));
+		await savePress;
+
+		expect(screen.getByLabelText(CODE_FIELD)).toBeTruthy();
+		expect(screen.getByText('settingScreen.contact.emailCodeWrong')).toBeTruthy();
+		expect(mockSendCodeAloneRequest).not.toHaveBeenCalled();
+	});
+
 	it('says that a code is wrong or expired, and sends a new one on request', async () => {
 		await saveUntilRefusedWith('CURRENT_EMAIL_CODE_REQUIRED', CODE_FIELD);
 		await press(SEND_CODE);
