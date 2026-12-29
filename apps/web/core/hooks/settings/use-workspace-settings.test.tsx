@@ -65,11 +65,16 @@ function workspaceOf(tenantId: string, name: string) {
 
 const ORGANIZATION_KEY = queryKeys.workspaces.currentOrganizationByScope('tenant-a', 'organization-a');
 const WORKSPACES_KEY = queryKeys.workspaces.byUser('user-a');
+// As `useWorkspaces` keeps it: the workspaces, next to whether the list waits for a confirmed address.
+const listOf = (workspaces: unknown[]) => ({
+	workspaces,
+	addressConfirmation: { isAwaited: false, canSendLink: false }
+});
 const WORKSPACE_A = expect.objectContaining({ tenantId: 'tenant-a', accessToken: 'token-a' });
 
 function renderSettings(currentOrganization: object | null = organization) {
 	const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-	client.setQueryData(WORKSPACES_KEY, mockWorkspaces);
+	client.setQueryData(WORKSPACES_KEY, listOf(mockWorkspaces));
 	const store = createStore();
 	store.set(currentOrganizationState, currentOrganization as never);
 	const wrapper = ({ children }: PropsWithChildren) => (
@@ -480,10 +485,9 @@ describe('renaming the workspace', () => {
 		expect(calls).toEqual(['organization', 'tenant']);
 		expect(mockUpdateOrganization).toHaveBeenCalledWith(organization, { name: 'Acme Labs' });
 		expect(mockRenameTenant).toHaveBeenCalledWith('Acme Labs', WORKSPACE_A);
-		expect(client.getQueryData(WORKSPACES_KEY)).toEqual([
-			workspaceOf('tenant-a', 'Acme Labs'),
-			workspaceOf('tenant-b', 'Studio')
-		]);
+		expect(client.getQueryData(WORKSPACES_KEY)).toEqual(
+			listOf([workspaceOf('tenant-a', 'Acme Labs'), workspaceOf('tenant-b', 'Studio')])
+		);
 		expect(invalidate).toHaveBeenCalledWith({ queryKey: WORKSPACES_KEY });
 		expect(client.getQueryData(ORGANIZATION_KEY)).toEqual({ ...organization, name: 'Acme Labs' });
 		expect(mockToast.success).toHaveBeenCalledWith('settings.workspace.NAME_SAVED', { description: undefined });
@@ -513,10 +517,9 @@ describe('renaming the workspace', () => {
 		});
 
 		expect(mockRenameTenant).toHaveBeenCalledWith('Acme Labs', WORKSPACE_A);
-		expect(client.getQueryData(WORKSPACES_KEY)).toEqual([
-			workspaceOf('tenant-a', 'Acme Labs'),
-			workspaceOf('tenant-b', 'Studio')
-		]);
+		expect(client.getQueryData(WORKSPACES_KEY)).toEqual(
+			listOf([workspaceOf('tenant-a', 'Acme Labs'), workspaceOf('tenant-b', 'Studio')])
+		);
 	});
 
 	it('reads the signed-in user again, where the forms that create a project or a team take the name', async () => {
@@ -541,7 +544,7 @@ describe('renaming the workspace', () => {
 		});
 
 		expect(failure).toBeInstanceOf(Error);
-		expect(client.getQueryData(WORKSPACES_KEY)).toEqual(mockWorkspaces);
+		expect(client.getQueryData(WORKSPACES_KEY)).toEqual(listOf(mockWorkspaces));
 		expect(invalidate).not.toHaveBeenCalled();
 		expect(mockToast.error).toHaveBeenCalledWith('settings.workspace.NAME_NOT_SAVED', {
 			description: 'toasts.REASONS.PERMISSION'
