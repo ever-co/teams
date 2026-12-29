@@ -27,8 +27,14 @@ export function useUser() {
 		}
 	}, []);
 
-	const changeUserEmail = useCallback(async (email: string, currentPassword?: string) => {
-		const answer = await emailResetRequest({ bearer_token: authToken, tenantId, email, currentPassword });
+	const changeUserEmail = useCallback(async (email: string, currentPassword?: string, currentEmailCode?: string) => {
+		const answer = await emailResetRequest({
+			bearer_token: authToken,
+			tenantId,
+			email,
+			currentPassword,
+			currentEmailCode
+		});
 		console.log(JSON.stringify(answer));
 		return answer;
 	}, []);
