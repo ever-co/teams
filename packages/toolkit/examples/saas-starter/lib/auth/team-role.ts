@@ -6,3 +6,13 @@ export function ownsTeam(team: TeamDataWithMembers | null | undefined, userId: n
 
 	return membership?.role === 'owner';
 }
+
+/** Whether the person is known not to own the team. While the team or the account is still loading, nobody knows. */
+export function isKnownNonOwner(
+	team: TeamDataWithMembers | null | undefined,
+	user: { id: number } | null | undefined
+): boolean {
+	const isLoaded = team !== undefined && user !== undefined;
+
+	return isLoaded && !ownsTeam(team, user?.id);
+}

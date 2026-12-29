@@ -5,7 +5,7 @@ import { Loader2, PlusCircle } from 'lucide-react';
 import { use, useActionState } from 'react';
 
 import { useUser } from '@/lib/auth';
-import { ownsTeam } from '@/lib/auth/team-role';
+import { isKnownNonOwner, ownsTeam } from '@/lib/auth/team-role';
 import { TeamDataWithMembers } from '@/lib/db/schema';
 import { JSX } from 'react';
 import useSWR from 'swr';
@@ -23,6 +23,7 @@ export function InviteTeamMember(): JSX.Element {
 	const user = use(userPromise);
 	const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', fetcher);
 	const isOwner = ownsTeam(teamData, user?.id);
+	const showsOwnerRequired = isKnownNonOwner(teamData, user);
 	const [inviteState, inviteAction, isInvitePending] = useActionState<ActionState, FormData>(inviteTeamMember, {
 		error: '',
 		success: ''
@@ -80,7 +81,7 @@ export function InviteTeamMember(): JSX.Element {
 					</Button>
 				</form>
 			</CardContent>
-			{!isOwner && (
+			{showsOwnerRequired && (
 				<CardFooter>
 					<p className="text-sm text-muted-foreground">You must be a team owner to invite new members.</p>
 				</CardFooter>

@@ -36,7 +36,7 @@ import { customerPortalAction } from '@/lib/payments/actions';
 import { ReactNode, useActionState } from 'react';
 import { TeamDataWithMembers, User } from '@/lib/db/schema';
 import { removeTeamMember, inviteTeamMember } from '@/app/(login)/actions';
-import { ownsTeam } from '@/lib/auth/team-role';
+import { isKnownNonOwner, ownsTeam } from '@/lib/auth/team-role';
 import useSWR from 'swr';
 import { Suspense } from 'react';
 import { Loader2, PlusCircle } from 'lucide-react';
@@ -230,6 +230,7 @@ function InviteTeamMember() {
 	const { data: user } = useSWR<User>('/api/user', fetcher);
 	const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', fetcher);
 	const isOwner = ownsTeam(teamData, user?.id);
+	const showsOwnerRequired = isKnownNonOwner(teamData, user);
 	const [inviteState, inviteAction, isInvitePending] = useActionState<ActionState, FormData>(inviteTeamMember, {});
 	const t = useTranslations('Dashboard.TeamPage');
 
@@ -287,7 +288,7 @@ function InviteTeamMember() {
 					</ThemedButton>
 				</form>
 			</CardContent>
-			{!isOwner && (
+			{showsOwnerRequired && (
 				<CardFooter>
 					<p className="text-sm text-muted-foreground">{t('invite.owner_required')}</p>
 				</CardFooter>
