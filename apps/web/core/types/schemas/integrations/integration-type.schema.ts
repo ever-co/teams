@@ -14,8 +14,7 @@ export const integrationTypeSchema = z
 		groupName: z.string(),
 		order: z.number()
 	})
-	.merge(baseEntitySchema)
-	.strict();
+	.merge(baseEntitySchema);
 
 // Integration type list schema (for API responses)
 // This schema matches the actual API response structure with string dates

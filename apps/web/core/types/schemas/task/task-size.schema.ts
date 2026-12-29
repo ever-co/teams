@@ -19,8 +19,7 @@ export const taskSizeSchema = z
 	})
 	.merge(basePerTenantAndOrganizationEntitySchema)
 	.merge(relationalOrganizationTeamSchema)
-	.merge(relationalOrganizationProjectSchema)
-	.strict();
+	.merge(relationalOrganizationProjectSchema);
 
 // Task size create schema
 export const taskSizeCreateSchema = z.object({

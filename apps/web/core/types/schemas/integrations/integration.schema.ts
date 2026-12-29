@@ -23,8 +23,7 @@ export const integrationSchema = z
 		integrationTypes: z.array(integrationTypeSchema),
 		fullImgUrl: z.string()
 	})
-	.merge(baseEntitySchema)
-	.strict();
+	.merge(baseEntitySchema);
 
 // Integration list schema (for API responses)
 // This schema matches the actual API response structure with string dates

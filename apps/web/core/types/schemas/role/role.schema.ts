@@ -15,7 +15,7 @@ const roleBaseSchema = z
 	.merge(basePerTenantEntityModelSchema);
 
 // Role schema
-export const roleSchema = roleBaseSchema.strict();
+export const roleSchema = roleBaseSchema;
 
 export const roleZodSchemaType: z.ZodType<{
 	name: string;

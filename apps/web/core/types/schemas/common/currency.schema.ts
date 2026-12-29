@@ -11,8 +11,7 @@ export const currencySchema = z
 		isoCode: z.string(),
 		currency: z.string()
 	})
-	.merge(baseEntitySchema)
-	.strict();
+	.merge(baseEntitySchema);
 
 // Currency list schema (for API responses)
 // This schema matches the actual API response structure with string dates
