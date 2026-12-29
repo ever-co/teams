@@ -156,3 +156,35 @@ test('an owner of the team still invites and removes', async () => {
 	assert.equal(writesTo('invitations')[0].values.teamId, 1);
 	assert.equal(writesTo('team_members')[0].kind, 'delete');
 });
+
+async function loadTeamRole() {
+	const source = fs.readFileSync(path.join(root, 'lib', 'auth', 'team-role.ts'), 'utf8');
+	const { code } = await esbuild.transform(source, { loader: 'ts', format: 'esm' });
+	return await import(`data:text/javascript,${encodeURIComponent(code)}`);
+}
+
+test('the invite form is open to an owner of the team only, whatever the account itself says', async () => {
+	const { ownsTeam } = await loadTeamRole();
+	const team = {
+		teamMembers: [
+			{ role: 'owner', user: { id: 1 } },
+			{ role: 'member', user: { id: 2 } }
+		]
+	};
+
+	assert.equal(ownsTeam(team, 1), true);
+	assert.equal(ownsTeam(team, 2), false);
+	assert.equal(ownsTeam(team, 3), false);
+	assert.equal(ownsTeam(undefined, 1), false);
+});
+
+test('nobody is told to be an owner before the team and the account have loaded', async () => {
+	const { isKnownNonOwner } = await loadTeamRole();
+	const team = { teamMembers: [{ role: 'owner', user: { id: 1 } }] };
+
+	assert.equal(isKnownNonOwner(undefined, { id: 1 }), false);
+	assert.equal(isKnownNonOwner(team, undefined), false);
+	assert.equal(isKnownNonOwner(team, { id: 1 }), false);
+	assert.equal(isKnownNonOwner(team, { id: 2 }), true);
+	assert.equal(isKnownNonOwner(null, { id: 1 }), true);
+});
