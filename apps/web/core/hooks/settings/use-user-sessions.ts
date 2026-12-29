@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useUserQuery } from '@/core/hooks/queries/user-user.query';
+import { useSignInCode } from '@/core/hooks/settings/use-sign-in-code';
 import {
 	isSessionsUnavailable,
 	sessionsInOrder,
@@ -10,7 +11,6 @@ import {
 } from '@/core/lib/auth/user-sessions';
 import { errorStatusOf } from '@/core/lib/utils/error-feedback';
 import { queryKeys } from '@/core/query/keys';
-import { authService } from '@/core/services/client/api/auth/auth.service';
 import { userSessionService } from '@/core/services/client/api/auth/user-session.service';
 
 /**
@@ -39,7 +39,8 @@ export function useUserSessions() {
 	const queryClient = useQueryClient();
 	const { data: user } = useUserQuery();
 	const userId = user?.id;
-	const email = user?.email ?? '';
+	// The code proves it is them, for an account without a password
+	const { email, sendCode } = useSignInCode();
 	const queryKey = queryKeys.users.auth.sessions(userId);
 	const [signingOutId, setSigningOutId] = useState<string | null>(null);
 
@@ -97,14 +98,6 @@ export function useUserSessions() {
 		},
 		[signOutAsync]
 	);
-
-	/**
-	 * Sends the sign-in code e-mail to the user's own address: its code proves it is them, for an account without a
-	 * password.
-	 */
-	const sendCode = useCallback(async () => {
-		await authService.signInEmail(email);
-	}, [email]);
 
 	const refetchSessions = sessionsQuery.refetch;
 	const retry = useCallback(() => {
