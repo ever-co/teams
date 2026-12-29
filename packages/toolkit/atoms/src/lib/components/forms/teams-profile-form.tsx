@@ -13,7 +13,7 @@ import { TeamsTimerFooter } from '@components/layouts/footers/component-footer';
 const TeamsProfileForm = ({ className }: { className?: string }) => {
 	const { t } = useTranslation();
 	const { authenticatedUser: user } = useTeamsContext();
-	const form = useProfileForm({ asksCurrentPassword: true });
+	const form = useProfileForm({ asksCurrentPassword: true, asksEmailCode: true });
 
 	if (!user) return null;
 
@@ -67,7 +67,9 @@ const TeamsProfileForm = ({ className }: { className?: string }) => {
 				type="email"
 				name="email"
 			/>
-			{form.currentPassword.isAsked && <CurrentPasswordField currentPassword={form.currentPassword} />}
+			{form.currentPassword.isAsked && (
+				<CurrentPasswordField currentPassword={form.currentPassword} isSaving={form.loading} />
+			)}
 
 			<label htmlFor="phone-number" className="text-slate-500 dark:text-white text-sm">
 				{t('COMMON.phone_number')} :

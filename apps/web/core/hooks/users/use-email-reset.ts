@@ -10,7 +10,7 @@ export const useEmailReset = () => {
 	// React Query mutation for email reset request
 	const emailResetRequestMutation = useMutation({
 		mutationFn: (request: EmailResetRequest) => emailResetService.resetEmail(request),
-		// With the reset below, no password stays in the mutation cache once its request is answered
+		// With the reset below, no password or code stays in the mutation cache once its request is answered
 		gcTime: 0,
 		mutationKey: queryKeys.users.emailReset.request(undefined), // Use undefined for mutation key
 		// Both callers (the settings e-mail row and EmailResetModal) show the failure where the code is typed
@@ -36,9 +36,13 @@ export const useEmailReset = () => {
 	const emailResetRequestMutate = emailResetRequestMutation.mutateAsync;
 	const forgetEmailResetRequest = emailResetRequestMutation.reset;
 	const emailResetRequestQueryCall = useCallback(
-		async (email: string, currentPassword?: string): Promise<TEmailResetSuccessResponse> => {
+		async (
+			email: string,
+			currentPassword?: string,
+			currentEmailCode?: string
+		): Promise<TEmailResetSuccessResponse> => {
 			try {
-				return await emailResetRequestMutate({ email, currentPassword });
+				return await emailResetRequestMutate({ email, currentPassword, currentEmailCode });
 			} finally {
 				forgetEmailResetRequest();
 			}

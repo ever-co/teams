@@ -42,6 +42,17 @@ describe('useAccountEmail sendChangeCode', () => {
 		expect(mockResetEmail).toHaveBeenCalledWith({ email: 'new@example.com', currentPassword: 'typed-password' });
 	});
 
+	it('sends the e-mailed code with the new address, and no current password', async () => {
+		mockResetEmail.mockResolvedValue({ status: 200 });
+		const { result } = renderHook(() => useAccountEmail(), { wrapper });
+
+		await act(async () => {
+			await result.current.sendChangeCode('new@example.com', undefined, 'ABCD1234');
+		});
+
+		expect(mockResetEmail).toHaveBeenCalledWith({ email: 'new@example.com', currentEmailCode: 'ABCD1234' });
+	});
+
 	it.each([
 		['a code went out', () => mockResetEmail.mockResolvedValue({ status: 200 })],
 		['a refusal', () => mockResetEmail.mockRejectedValue(new Error('Refused'))]

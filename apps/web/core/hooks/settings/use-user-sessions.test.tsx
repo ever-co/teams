@@ -7,7 +7,7 @@ import type { PropsWithChildren } from 'react';
 const mockList = jest.fn();
 const mockSignOutOthers = jest.fn();
 const mockSignOut = jest.fn();
-const mockSignInEmail = jest.fn();
+const mockSendCodeAlone = jest.fn();
 let mockUser: { id: string; email: string } | undefined = { id: 'user-1', email: 'marie@example.com' };
 
 jest.mock('@/core/hooks/queries/user-user.query', () => ({
@@ -21,7 +21,7 @@ jest.mock('@/core/services/client/api/auth/user-session.service', () => ({
 	}
 }));
 jest.mock('@/core/services/client/api/auth/auth.service', () => ({
-	authService: { signInEmail: (...args: unknown[]) => mockSignInEmail(...args) }
+	authService: { sendCodeAlone: (...args: unknown[]) => mockSendCodeAlone(...args) }
 }));
 
 import { useUserSessions } from './use-user-sessions';
@@ -66,7 +66,7 @@ describe('useUserSessions', () => {
 		mockList.mockReset();
 		mockSignOutOthers.mockReset();
 		mockSignOut.mockReset();
-		mockSignInEmail.mockReset();
+		mockSendCodeAlone.mockReset();
 		mockUser = { id: 'user-1', email: 'marie@example.com' };
 	});
 
@@ -189,14 +189,14 @@ describe('useUserSessions', () => {
 
 	it("sends the sign-in code e-mail to the user's own address", async () => {
 		mockList.mockResolvedValue([THIS_DEVICE]);
-		mockSignInEmail.mockResolvedValue({ data: { status: 200, message: 'sent' } });
+		mockSendCodeAlone.mockResolvedValue({ data: { status: 200, message: 'sent' } });
 		const { result } = renderSessions();
 
 		await act(async () => {
 			await result.current.sendCode();
 		});
 
-		expect(mockSignInEmail).toHaveBeenCalledWith('marie@example.com');
+		expect(mockSendCodeAlone).toHaveBeenCalledWith('marie@example.com');
 		expect(result.current.email).toBe('marie@example.com');
 	});
 });

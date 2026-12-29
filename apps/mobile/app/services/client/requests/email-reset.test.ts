@@ -17,6 +17,12 @@ describe('the request of a new address', () => {
 		expect(sentBody()).toBe('{"email":"new@example.com","currentPassword":"typed-password"}');
 	});
 
+	it('carries the e-mailed code in place of the password', () => {
+		emailResetRequest({ bearer_token: 'token', email: 'new@example.com', currentEmailCode: 'AB12CD34' });
+
+		expect(sentBody()).toBe('{"email":"new@example.com","currentEmailCode":"AB12CD34"}');
+	});
+
 	it('carries the address alone when none was typed', () => {
 		emailResetRequest({ bearer_token: 'token', email: 'new@example.com' });
 

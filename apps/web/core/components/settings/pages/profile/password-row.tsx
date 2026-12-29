@@ -60,12 +60,7 @@ export function PasswordRow() {
 		currentPassword.forget();
 	};
 
-	const sendPassword = () => {
-		if (currentPassword.isAsked) {
-			return savePassword(password, currentPassword.value);
-		}
-		return savePassword(password);
-	};
+	const sendPassword = () => currentPassword.sendWithProof((...proof) => savePassword(password, ...proof));
 
 	const startEditing = () => {
 		setStatus('');

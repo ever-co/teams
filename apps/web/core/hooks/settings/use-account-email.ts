@@ -57,8 +57,8 @@ export function useAccountEmail() {
 	}, [refetchUser, setUser]);
 
 	const sendChangeCode = useCallback(
-		async (email: string, currentPassword?: string) => {
-			await emailResetRequestQueryCall(email, currentPassword);
+		async (email: string, currentPassword?: string, currentEmailCode?: string) => {
+			await emailResetRequestQueryCall(email, currentPassword, currentEmailCode);
 		},
 		[emailResetRequestQueryCall]
 	);

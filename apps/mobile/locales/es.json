@@ -503,7 +503,16 @@
 			"currentPasswordWrong": "Esta no es tu contraseña actual. Tu correo no se cambió.",
 			"currentPasswordUnknown": "¿Aún no tienes contraseña o la olvidaste? Elige «¿Olvidaste tu contraseña?» en la página de inicio de sesión de la aplicación web y vuelve a intentarlo aquí.",
 			"currentPasswordTooMany": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
-			"emailCodeNotSent": "No se envió el código. Vuelve a intentarlo en un momento."
+			"emailCodeNotSent": "No se envió el código. Vuelve a intentarlo en un momento.",
+			"emailCode": "Código de tu correo",
+			"emailCodeUse": "Usar un código enviado a tu correo",
+			"emailCodeUsePassword": "Usar tu contraseña actual",
+			"emailCodeSend": "Enviar código",
+			"emailCodeSendAgain": "Volver a enviar",
+			"emailCodeNeeded": "Envía un código a {email} y escríbelo aquí.",
+			"emailCodeSent": "Introduce el código que enviamos a {email}.",
+			"emailCodeWrong": "Este código es incorrecto o ha caducado. Tu correo no se cambió. Envía un código nuevo y vuelve a intentarlo.",
+			"emailNotChanged": "Tu correo no se cambió. Vuelve a intentarlo en un momento."
 		},
 		"changeTimezone": {
 			"mainTitle": "Cambiar la zona horaria",

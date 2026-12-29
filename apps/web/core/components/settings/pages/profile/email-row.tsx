@@ -115,14 +115,9 @@ export function EmailRow() {
 		setStep('address');
 	};
 
-	const sendCode = (email: string) => {
-		if (currentPassword.isAsked) {
-			return sendChangeCode(email, currentPassword.value);
-		}
-		return sendChangeCode(email);
-	};
+	const sendCode = (email: string) => currentPassword.sendWithProof((...proof) => sendChangeCode(email, ...proof));
 
-	// The password is not kept once a code went out, so a new code asks for it again, where the address is typed
+	// The proof is not kept once a code went out, so a new code asks for it again, where the address is typed
 	const askForCurrentPassword = (email: string) => {
 		setDraft(email);
 		setCode('');

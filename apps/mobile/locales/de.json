@@ -503,7 +503,16 @@
 			"currentPasswordWrong": "Das ist nicht dein aktuelles Passwort. Deine E-Mail-Adresse wurde nicht geändert.",
 			"currentPasswordUnknown": "Noch kein Passwort oder vergessen? Wähle „Passwort vergessen?“ auf der Anmeldeseite der Web-App und versuche es dann hier erneut.",
 			"currentPasswordTooMany": "Zu viele Versuche. Warte einen Moment und versuche es dann erneut.",
-			"emailCodeNotSent": "Der Code wurde nicht gesendet. Versuche es gleich noch einmal."
+			"emailCodeNotSent": "Der Code wurde nicht gesendet. Versuche es gleich noch einmal.",
+			"emailCode": "Code aus deiner E-Mail",
+			"emailCodeUse": "Stattdessen einen Code per E-Mail verwenden",
+			"emailCodeUsePassword": "Stattdessen dein aktuelles Passwort verwenden",
+			"emailCodeSend": "Code senden",
+			"emailCodeSendAgain": "Erneut senden",
+			"emailCodeNeeded": "Sende einen Code an {email} und gib ihn dann hier ein.",
+			"emailCodeSent": "Gib den Code ein, den wir an {email} gesendet haben.",
+			"emailCodeWrong": "Dieser Code ist falsch oder abgelaufen. Deine E-Mail-Adresse wurde nicht geändert. Sende einen neuen Code und versuche es dann erneut.",
+			"emailNotChanged": "Deine E-Mail-Adresse wurde nicht geändert. Versuche es gleich noch einmal."
 		},
 		"changeTimezone": {
 			"mainTitle": "Zeitzone ändern",
