@@ -1,8 +1,20 @@
 import { SIGN_IN_CALLBACK_PATH } from '@/core/constants/config/constants';
 import { authFormValidate } from '@/core/lib/helpers/validations';
+import { gauzyErrorResponse } from '@/core/services/server/gauzy-error-response';
 import { signInEmailRequest } from '@/core/services/server/requests';
 import { appPublicOrigin } from '@/core/services/server/requests/account-deletion';
 import { NextResponse } from 'next/server';
+
+const TOO_MANY_REQUESTS = 429;
+
+/** Gauzy's answer when codes were asked for too often, `null` for any other refusal. */
+async function tooManyRequestsOf(error: unknown): Promise<NextResponse | null> {
+	const refusal = await gauzyErrorResponse(error, 'The code was not sent.');
+	if (refusal.status !== TOO_MANY_REQUESTS) {
+		return null;
+	}
+	return refusal;
+}
 
 export async function POST(req: Request) {
 	// The link of the e-mail opens this app's sign-in page, on the origin this deployment is configured with and never
@@ -20,18 +32,22 @@ export async function POST(req: Request) {
 		return NextResponse.json({ errors }, { status: 400 });
 	}
 
-	const codeSendRes = await signInEmailRequest(body.email, callbackUrl).catch(() => void 0);
-
-	if (!codeSendRes) {
-		return NextResponse.json(
-			{
-				errors: {
-					email: "We couldn't find any account associated to this email"
-				}
-			},
-			{ status: 400 }
-		);
+	try {
+		const codeSendRes = await signInEmailRequest(body.email, callbackUrl);
+		return NextResponse.json(codeSendRes.data);
+	} catch (error) {
+		const tooManyRequests = await tooManyRequestsOf(error);
+		if (tooManyRequests) {
+			return tooManyRequests;
+		}
 	}
 
-	return NextResponse.json(codeSendRes.data);
+	return NextResponse.json(
+		{
+			errors: {
+				email: "We couldn't find any account associated to this email"
+			}
+		},
+		{ status: 400 }
+	);
 }

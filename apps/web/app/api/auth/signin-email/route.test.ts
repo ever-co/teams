@@ -30,6 +30,13 @@ function post(body: Record<string, unknown>, url: string) {
 	});
 }
 
+/** What serverFetch rejects with for an answer that is not 2xx: a rejected promise of the API's error body. */
+function refusalOf(body: unknown): Promise<never> {
+	const rejection = Promise.reject(body);
+	rejection.catch(() => undefined);
+	return rejection;
+}
+
 afterEach(() => {
 	ORIGIN_KEYS.forEach((key, index) => {
 		const original = originalOrigins[index];
@@ -72,5 +79,25 @@ describe('POST /api/auth/signin-email', () => {
 
 		expect(res.status).toBe(400);
 		expect(mockSignInEmailRequest).not.toHaveBeenCalled();
+	});
+
+	it('passes "too many tries" on, so the page can say to wait', async () => {
+		configureOrigin({});
+		mockSignInEmailRequest.mockRejectedValue(refusalOf({ statusCode: 429, message: 'Too Many Requests' }));
+
+		const res = await POST(post({ email: 'ada@example.org' }, 'https://teams.example.org/api/auth/signin-email'));
+
+		expect(res.status).toBe(429);
+		expect(await res.json()).toMatchObject({ statusCode: 429 });
+	});
+
+	it('answers any other refusal as before', async () => {
+		configureOrigin({});
+		mockSignInEmailRequest.mockRejectedValue(refusalOf({ statusCode: 404, message: 'Not Found' }));
+
+		const res = await POST(post({ email: 'ada@example.org' }, 'https://teams.example.org/api/auth/signin-email'));
+
+		expect(res.status).toBe(400);
+		expect(await res.json()).toHaveProperty('errors.email');
 	});
 });
