@@ -3,6 +3,9 @@ import { createLogger } from '../config/logger.js';
 
 const logger = createLogger('McpProxy');
 
+/** How long the answer of one health check of the MCP server serves the next ones. */
+const HEALTH_REUSE_MS = 5_000;
+
 /**
  * MCP JSON-RPC request structure
  */
@@ -85,6 +88,7 @@ export function describeRpc(data: unknown): Record<string, unknown> {
 export class McpProxy {
 	private client: AxiosInstance;
 	private mcpServerUrl: string;
+	private health?: Promise<boolean>;
 
 	constructor(mcpServerUrl: string) {
 		this.mcpServerUrl = mcpServerUrl;
@@ -386,8 +390,23 @@ export class McpProxy {
 
 	/**
 	 * Check if MCP server is healthy
+	 *
+	 * GET /health is public and has no limit, so that a probe is never refused. The callers share one check at a time,
+	 * and its answer for a few seconds more: however many they are, the MCP server gets one.
 	 */
-	async healthCheck(): Promise<boolean> {
+	healthCheck(): Promise<boolean> {
+		this.health ??= this.checkHealth().finally(() => this.forgetHealthLater());
+		return this.health;
+	}
+
+	private forgetHealthLater(): void {
+		const timer = setTimeout(() => {
+			this.health = undefined;
+		}, HEALTH_REUSE_MS);
+		timer.unref();
+	}
+
+	private async checkHealth(): Promise<boolean> {
 		try {
 			// Public health route of the MCP server; POST /sse needs a token and has no ping method
 			await this.client.get('/health');

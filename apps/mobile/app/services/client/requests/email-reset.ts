@@ -4,18 +4,21 @@ import { serverFetch } from '../fetch';
 export function emailResetRequest({
 	bearer_token,
 	tenantId,
-	email
+	email,
+	currentPassword
 }: {
 	bearer_token: string | any;
 	tenantId?: string;
 	email: string;
+	/** Only when the person typed it: Gauzy checks any current password it receives, and refuses an empty one. */
+	currentPassword?: string;
 }) {
 	return serverFetch<any>({
 		path: `/email-reset/request-change-email`,
 		method: 'POST',
 		bearer_token,
 		tenantId,
-		body: { email }
+		body: { email, currentPassword }
 	});
 }
 

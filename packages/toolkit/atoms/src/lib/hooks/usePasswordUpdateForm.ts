@@ -66,6 +66,7 @@ export const usePasswordUpdateForm = () => {
 				{
 					body: {
 						hash: passwords.new,
+						currentPassword: passwords.current || undefined,
 						organizationId: user.employee.organizationId,
 						tenantId: user.tenantId
 					},

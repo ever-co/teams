@@ -3,18 +3,21 @@ import { serverFetch } from '../fetch';
 export function emailResetRequest({
 	bearer_token,
 	tenantId,
-	email
+	email,
+	currentPassword
 }: {
 	bearer_token: string | any;
 	tenantId?: string;
 	email: string;
+	/** Sent only when the person typed it: left out of the body otherwise. */
+	currentPassword?: string;
 }) {
 	return serverFetch<any>({
 		path: `/email-reset/request-change-email`,
 		method: 'POST',
 		bearer_token,
 		tenantId,
-		body: { email }
+		body: { email, currentPassword }
 	});
 }
 

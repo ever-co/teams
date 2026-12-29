@@ -184,11 +184,13 @@ export class ClientDetector {
 			allowedOrigins.some((allowed) => {
 				if (allowed === '*') return true;
 				if (allowed.endsWith('*')) {
-					// Wildcard subdomain matching: anchor to the prefix and require a
-					// boundary ("." for subdomains or "/" for the path) so that origins
-					// like "https://allowed.example.com.evil.tld" cannot bypass the check.
+					// The boundary after the prefix is "/" or, for the first label of a host
+					// ("https://app*"), ".". A prefix that already names a domain takes no ".":
+					// what follows it would make another domain ("https://allowed.example.com.evil.tld").
 					const domain = allowed.slice(0, -1);
-					return origin === domain || origin.startsWith(`${domain}.`) || origin.startsWith(`${domain}/`);
+					if (origin === domain || origin.startsWith(`${domain}/`)) return true;
+					const namesDomain = domain.includes('.');
+					return !namesDomain && origin.startsWith(`${domain}.`);
 				}
 				return origin === allowed;
 			});

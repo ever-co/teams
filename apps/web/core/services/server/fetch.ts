@@ -49,6 +49,30 @@ function errorBodyWithStatus(data: unknown, res: Response): unknown {
 	return { ...fields, statusCode: res.status, message: fields.message ?? res.statusText };
 }
 
+const DOT_SEGMENT = /^(?:\.|%2e){1,2}$/i;
+
+/**
+ * Whether `path` holds a dot segment. Many callers put an id of the request's address into it: `..` there would send the
+ * call, with the session's token, to another endpoint than the one the route is for. Read the way fetch reads an address,
+ * which drops tabs and line breaks and takes a backslash for a slash.
+ */
+function hasDotSegment(path: string): boolean {
+	const [pathname] = path.replace(/[\t\n\r]/g, '').split(/[?#]/);
+	const segments = pathname.split(/[/\\]/);
+	return segments.some((segment) => DOT_SEGMENT.test(segment));
+}
+
+/**
+ * Callers read Gauzy's error body with unwrapRejection(), so the rejection value stays a rejected promise. It is marked
+ * handled: left as it was, every non-2xx answer (e.g. the 400 of /invite/validate-by-code on each sign-in) was also
+ * reported as an unhandled rejection.
+ */
+function refusalOf(body: unknown): Promise<never> {
+	const rejection = Promise.reject(body);
+	rejection.catch(() => undefined);
+	return rejection;
+}
+
 export function serverFetch<T>({
 	path,
 	method,
@@ -106,8 +130,11 @@ export function serverFetch<T>({
 	// The browser's address for Gauzy's per-IP limits, when EVER_TEAMS_CLIENT_IP_SECRET is set (client-ip.ts), and its
 	// user agent for a call that signs a session in or renews it
 	return Promise.all([clientIpHeaders(), browserUserAgent ? browserUserAgentHeaders(browserUserAgent) : {}])
-		.then(([ipHeaders, agentHeaders]) =>
-			fetch(GAUZY_API_SERVER_URL + path, {
+		.then(([ipHeaders, agentHeaders]) => {
+			if (hasDotSegment(path)) {
+				throw refusalOf({ statusCode: 400, message: 'Invalid path' });
+			}
+			return fetch(GAUZY_API_SERVER_URL + path, {
 				...datas,
 				...(init || {}),
 				headers: {
@@ -117,18 +144,13 @@ export function serverFetch<T>({
 					...(init?.headers || {})
 				},
 				method
-			})
-		)
+			});
+		})
 		.then(async (res) => {
 			const data = (await res.json().catch(console.error)) as T;
 
 			if (!res.ok) {
-				// Callers read Gauzy's error body with unwrapRejection(), so the rejection value stays a rejected
-				// promise. It is marked handled: left as it was, every non-2xx answer (e.g. the 400 of
-				// /invite/validate-by-code on each sign-in) was also reported as an unhandled rejection.
-				const rejection = Promise.reject(keepsStatusOnError ? errorBodyWithStatus(data, res) : data);
-				rejection.catch(() => undefined);
-				throw rejection;
+				throw refusalOf(keepsStatusOnError ? errorBodyWithStatus(data, res) : data);
 			}
 
 			return {

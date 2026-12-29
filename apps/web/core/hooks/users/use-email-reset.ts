@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { emailResetService } from '@/core/services/client/api/users/emails/email-reset.service';
+import { type EmailResetRequest, emailResetService } from '@/core/services/client/api/users/emails/email-reset.service';
 import { queryKeys } from '@/core/query/keys';
 import { TEmailResetSuccessResponse } from '@/core/types/schemas';
 
@@ -9,7 +9,9 @@ export const useEmailReset = () => {
 
 	// React Query mutation for email reset request
 	const emailResetRequestMutation = useMutation({
-		mutationFn: (email: string) => emailResetService.resetEmail(email),
+		mutationFn: (request: EmailResetRequest) => emailResetService.resetEmail(request),
+		// With the reset below, no password stays in the mutation cache once its request is answered
+		gcTime: 0,
 		mutationKey: queryKeys.users.emailReset.request(undefined), // Use undefined for mutation key
 		// Both callers (the settings e-mail row and EmailResetModal) show the failure where the code is typed
 		meta: { handlesOwnError: true },
@@ -32,11 +34,16 @@ export const useEmailReset = () => {
 
 	// Preserve exact interface - email reset request function
 	const emailResetRequestMutate = emailResetRequestMutation.mutateAsync;
+	const forgetEmailResetRequest = emailResetRequestMutation.reset;
 	const emailResetRequestQueryCall = useCallback(
-		async (email: string): Promise<TEmailResetSuccessResponse> => {
-			return await emailResetRequestMutate(email);
+		async (email: string, currentPassword?: string): Promise<TEmailResetSuccessResponse> => {
+			try {
+				return await emailResetRequestMutate({ email, currentPassword });
+			} finally {
+				forgetEmailResetRequest();
+			}
 		},
-		[emailResetRequestMutate]
+		[emailResetRequestMutate, forgetEmailResetRequest]
 	);
 
 	// Preserve exact interface - verify change email function

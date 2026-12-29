@@ -11,13 +11,15 @@ export async function POST(req: Request) {
 	const { $res, user, access_token, tenantId, status } = await authenticatedGuard(req, res);
 	if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: status ?? 401 });
 
-	const { email } = (await req.json()) as {
+	const { email, currentPassword } = (await req.json()) as {
 		email: string;
+		currentPassword?: string;
 	};
 
 	try {
 		const response = await emailResetRequest({
 			email,
+			currentPassword,
 			tenantId,
 			bearer_token: access_token
 		});

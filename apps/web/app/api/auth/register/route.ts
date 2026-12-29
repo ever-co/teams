@@ -24,8 +24,12 @@ import { NextResponse } from 'next/server';
 import { isEverIdRegisterBody, registerWithEverId } from '@/core/services/server/ever-id/register';
 import { setSignupTeamCookie, setSignupTimeZoneCookie } from '@/core/services/server/finish-signup';
 import { saveSignupProfileTimeZone } from '@/core/services/server/signup-time-zone';
+import { refuseForeignForm } from '@/core/services/server/same-origin-request';
 
 export async function POST(req: Request) {
+	const refused = refuseForeignForm(req);
+	if (refused) return refused;
+
 	const url = new URL(req.url);
 	const response = new NextResponse();
 

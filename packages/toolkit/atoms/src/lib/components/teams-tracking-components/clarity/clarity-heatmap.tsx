@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Data } from 'clarity-decode';
 import { Visualizer } from 'clarity-visualize';
 import { ClickEvent } from 'clarity-decode/types/interaction';
+import { REPLAY_PAGE, createReplayVisualizer } from './replay-visualizer';
 
 type HeatmapMode = 'clicks' | 'scroll';
 
@@ -209,7 +210,7 @@ const ClarityHeatmapComponent: React.FC<ClarityHeatmapProps> = ({
 		if (!iframeRef.current) return;
 
 		if (!visualizerRef.current) {
-			visualizerRef.current = new Visualizer();
+			visualizerRef.current = createReplayVisualizer();
 		}
 
 		const visualizer = visualizerRef.current;
@@ -231,7 +232,7 @@ const ClarityHeatmapComponent: React.FC<ClarityHeatmapProps> = ({
 		};
 
 		// Force reload iframe to trigger onload
-		iframe.srcdoc = '<!DOCTYPE html><html><head></head><body></body></html>';
+		iframe.srcdoc = REPLAY_PAGE;
 	}, [decodedPayloads]);
 
 	// Set up scroll synchronization

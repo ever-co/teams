@@ -20,6 +20,7 @@ import {
 	twoFactorStatusRequest,
 	verifyTwoFactorRequest
 } from './requests/two-factor';
+import { refuseForeignForm } from './same-origin-request';
 import { respondWithWorkspaceSession } from './workspace-session';
 
 /**
@@ -121,6 +122,9 @@ export async function proxyResetMemberTwoFactor(req: Request, userId: string): P
  * for the session, and this route answers with the session cookies, as the workspace sign-in does.
  */
 export async function proxyTwoFactorVerify(req: Request): Promise<NextResponse> {
+	const refused = refuseForeignForm(req);
+	if (refused) return refused;
+
 	const parsed = twoFactorVerifySchema.safeParse(await bodyOf(req));
 	if (!parsed.success) return invalidBody('challenge and code or recoveryCode are required');
 	const { teamId, ...input } = parsed.data;

@@ -1,7 +1,6 @@
 'use client';
 
 import { FormEvent, KeyboardEvent, useId, useState } from 'react';
-import NextLink from 'next/link';
 import { type DottedLanguageObjectStringPaths, useTranslations } from 'next-intl';
 import { Input } from '@/core/components/common/input';
 import { Button } from '@/core/components/duplicated-components/_button';
@@ -13,14 +12,12 @@ import {
 	SETTINGS_ROW_LABEL
 } from '@/core/components/settings/kit/settings-page';
 import { useAccountPassword } from '@/core/hooks/settings/use-account-password';
+import { useCurrentPasswordAsk } from '@/core/hooks/settings/use-current-password-ask';
 import { cn } from '@/core/lib/helpers';
 import { errorReasonKeyOf } from '@/core/lib/utils/error-feedback';
 import { newPasswordProblemOf, type NewPasswordProblem } from '@/core/lib/utils/password-strength';
-
-const FORGOT_PASSWORD_PATH = '/auth/forgot-password';
-
-const TEXT_LINK =
-	'rounded-sm font-medium text-foreground underline decoration-foreground/25 underline-offset-2 outline-none transition-colors hover:decoration-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50';
+import { CurrentPasswordField } from './current-password-field';
+import { ForgotPasswordLink } from './forgot-password-link';
 
 function describedByOf(error: string | null, errorId: string) {
 	if (!error) {
@@ -40,6 +37,7 @@ export function PasswordRow() {
 	const confirmationId = `${fieldId}-confirmation`;
 	const errorId = `${fieldId}-error`;
 	const { savePassword, isSavingPassword } = useAccountPassword();
+	const currentPassword = useCurrentPasswordAsk();
 	const [isEditing, setIsEditing] = useState(false);
 	const [password, setPassword] = useState('');
 	const [confirmation, setConfirmation] = useState('');
@@ -59,6 +57,14 @@ export function PasswordRow() {
 		setPassword('');
 		setConfirmation('');
 		setError(null);
+		currentPassword.forget();
+	};
+
+	const sendPassword = () => {
+		if (currentPassword.isAsked) {
+			return savePassword(password, currentPassword.value);
+		}
+		return savePassword(password);
 	};
 
 	const startEditing = () => {
@@ -79,12 +85,18 @@ export function PasswordRow() {
 			return;
 		}
 		setError(null);
+		if (currentPassword.askIfEmpty()) {
+			return;
+		}
 		try {
-			await savePassword(password);
+			await sendPassword();
 			reset();
 			const message = t('settings.profile.PASSWORD_SAVED');
 			setStatus(message);
 		} catch (failure) {
+			if (currentPassword.askAfter(failure)) {
+				return;
+			}
 			const reasonKey = errorReasonKeyOf(failure) as DottedLanguageObjectStringPaths;
 			const reason = t(reasonKey);
 			const message = t('settings.profile.PASSWORD_SAVE_FAILED', { reason });
@@ -106,9 +118,7 @@ export function PasswordRow() {
 	const scopeLine = (
 		<span className={SETTINGS_ROW_DESCRIPTION}>
 			{t('settings.profile.PASSWORD_DESCRIPTION')}{' '}
-			<NextLink href={FORGOT_PASSWORD_PATH} className={TEXT_LINK}>
-				{t('settings.profile.PASSWORD_OTHER_WORKSPACES')}
-			</NextLink>
+			<ForgotPasswordLink>{t('settings.profile.PASSWORD_OTHER_WORKSPACES')}</ForgotPasswordLink>
 		</span>
 	);
 
@@ -155,6 +165,11 @@ export function PasswordRow() {
 						className="h-8"
 					/>
 					<PasswordChecks password={password} confirmation={confirmation} />
+					<CurrentPasswordField
+						fieldId={`${fieldId}-current`}
+						currentPassword={currentPassword}
+						isBusy={isSavingPassword}
+					/>
 					{error && (
 						<p id={errorId} role="alert" className="text-xs text-pretty text-destructive-ink">
 							{error}

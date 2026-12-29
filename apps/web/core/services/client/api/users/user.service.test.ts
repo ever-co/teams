@@ -14,6 +14,23 @@ describe('UserService.updateUserPassword', () => {
 		expect(put).toHaveBeenCalledWith('/user/user-1', { hash: 'new-password' });
 	});
 
+	it('adds the current password when the person typed it, and leaves the field out otherwise', async () => {
+		const put = jest.spyOn(userService, 'put').mockResolvedValue(answer({ id: 'user-1' }));
+
+		await userService.updateUserPassword({
+			userId: 'user-1',
+			password: 'new-password',
+			currentPassword: 'typed-password'
+		});
+		await userService.updateUserPassword({ userId: 'user-1', password: 'new-password' });
+
+		const sentBodies = put.mock.calls.map(([, body]) => JSON.stringify(body));
+		expect(sentBodies).toEqual([
+			'{"hash":"new-password","currentPassword":"typed-password"}',
+			'{"hash":"new-password"}'
+		]);
+	});
+
 	it("passes Gauzy's refusal on", async () => {
 		jest.spyOn(userService, 'put').mockRejectedValue(new Error('Forbidden'));
 

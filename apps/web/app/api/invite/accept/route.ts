@@ -10,6 +10,7 @@ import {
 	switchOrganizationServerRequest,
 	verifyInviteCodeRequest
 } from '@/core/services/server/requests';
+import { isJsonBody } from '@/core/services/server/same-origin-request';
 import { IAuthResponse } from '@/core/types/interfaces/auth/auth';
 import { IUserOrganization } from '@/core/types/interfaces/organization/user-organization';
 import { NextResponse } from 'next/server';
@@ -197,13 +198,6 @@ function appOriginOf(req: Request): string {
 function isJsonObject(body: unknown): body is object {
 	const isObject = typeof body === 'object' && body !== null;
 	return isObject && !Array.isArray(body);
-}
-
-function isJsonBody(req: Request): boolean {
-	const contentType = req.headers.get('content-type') ?? '';
-	const [mediaType] = contentType.split(';');
-	const normalized = mediaType.trim().toLowerCase();
-	return normalized === 'application/json';
 }
 
 /**

@@ -2,7 +2,7 @@
 'use client';
 
 import { marked } from 'marked';
-import { memo, useId, useMemo, type ReactNode } from 'react';
+import { createContext, memo, useContext, useId, useMemo, type ReactNode } from 'react';
 import ReactMarkdown, { type Components, type ExtraProps } from 'react-markdown';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
@@ -17,6 +17,8 @@ export type MarkdownProps = {
 };
 
 const REMARK_PLUGINS = [remarkGfm, remarkBreaks];
+
+const LinkAddress = createContext<string | null>(null);
 
 const LANGUAGE_CLASS = /language-([\w+#-]+)/;
 
@@ -83,6 +85,25 @@ const INITIAL_COMPONENTS: Partial<Components> = {
 			</CodeBlock>
 		);
 	},
+	// An answer can follow instructions hidden in a pasted text or an attached file. Loading a picture sends its address,
+	// with whatever the answer wrote into it, to a host the reader did not choose: it opens on a click instead.
+	img: function PictureLink({ src, alt }) {
+		const linkAddress = useContext(LinkAddress);
+
+		if (typeof src !== 'string' || src === '') {
+			return <>{alt}</>;
+		}
+		// A picture that is itself a link keeps the address the answer gave it: HTML allows no link inside a link. Without
+		// a description it shows that address, since the picture's own is not the one the link opens.
+		if (linkAddress !== null) {
+			return <>{alt || linkAddress}</>;
+		}
+		return (
+			<a href={src} target="_blank" rel="noopener noreferrer">
+				{alt || src}
+			</a>
+		);
+	},
 	pre: function PreComponent({ children }) {
 		return <>{children}</>;
 	},
@@ -91,7 +112,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
 	a: function LinkComponent({ children, node: _node, ...props }) {
 		return (
 			<a {...props} target="_blank" rel="noopener noreferrer">
-				{children}
+				<LinkAddress.Provider value={props.href ?? ''}>{children}</LinkAddress.Provider>
 			</a>
 		);
 	}

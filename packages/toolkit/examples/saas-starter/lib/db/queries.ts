@@ -60,7 +60,8 @@ export async function getUserWithTeam(userId: number) {
 	const result = await db
 		.select({
 			user: users,
-			teamId: teamMembers.teamId
+			teamId: teamMembers.teamId,
+			teamRole: teamMembers.role
 		})
 		.from(users)
 		.leftJoin(teamMembers, eq(users.id, teamMembers.userId))
