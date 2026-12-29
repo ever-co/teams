@@ -14,9 +14,14 @@ interface UseProfileFormOptions {
 	 * that refusal is told in `errors`, as any other.
 	 */
 	asksCurrentPassword?: boolean;
+	/**
+	 * With `asksCurrentPassword`: the form also draws the code e-mailed to the current address, which the API may take in
+	 * place of the password (`currentPassword.usesEmailCode`). Without this, only the password is asked for.
+	 */
+	asksEmailCode?: boolean;
 }
 
-const useProfileForm = ({ asksCurrentPassword = false }: UseProfileFormOptions = {}) => {
+const useProfileForm = ({ asksCurrentPassword = false, asksEmailCode = false }: UseProfileFormOptions = {}) => {
 	const { authenticatedUser: user, setAuthenticatedUser, selectedOrganization } = useTeamsContext();
 	const { api } = useKitOptions();
 	const [formData, setFormData] = useState<{
@@ -44,7 +49,7 @@ const useProfileForm = ({ asksCurrentPassword = false }: UseProfileFormOptions =
 	const [errors, setErrors] = useState<string[]>([]);
 	const { accessToken: token } = useAccessToken();
 	const { t } = useTranslation();
-	const currentPassword = useCurrentPasswordAsk();
+	const currentPassword = useCurrentPasswordAsk({ asksEmailCode, currentEmail: user?.email });
 	// The API asks for it over the address alone: with the old address back, the rest of the profile saves without it
 	const changesAddress = formData.email !== user?.email;
 	const isPasswordAsked = currentPassword.isAsked && changesAddress;
@@ -53,6 +58,16 @@ const useProfileForm = ({ asksCurrentPassword = false }: UseProfileFormOptions =
 	const typeCurrentPassword = (typed: string) => {
 		setErrors([]);
 		currentPassword.type(typed);
+	};
+
+	const switchWay = () => {
+		setErrors([]);
+		currentPassword.switchWay();
+	};
+
+	const sendEmailCode = () => {
+		setErrors([]);
+		return currentPassword.sendEmailCode();
 	};
 
 	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -124,7 +139,11 @@ const useProfileForm = ({ asksCurrentPassword = false }: UseProfileFormOptions =
 		};
 
 		if (password) body.hash = password;
-		if (isPasswordAsked) body.currentPassword = currentPassword.value;
+		if (isPasswordAsked && currentPassword.usesEmailCode) {
+			body.currentEmailCode = currentPassword.value;
+		} else if (isPasswordAsked) {
+			body.currentPassword = currentPassword.value;
+		}
 
 		try {
 			const registrationResponse = await updateUser(
@@ -205,7 +224,13 @@ const useProfileForm = ({ asksCurrentPassword = false }: UseProfileFormOptions =
 		loading,
 		handleSubmit,
 		errors,
-		currentPassword: { ...currentPassword, isAsked: isPasswordAsked, type: typeCurrentPassword }
+		currentPassword: {
+			...currentPassword,
+			isAsked: isPasswordAsked,
+			type: typeCurrentPassword,
+			switchWay,
+			sendEmailCode
+		}
 	};
 };
 

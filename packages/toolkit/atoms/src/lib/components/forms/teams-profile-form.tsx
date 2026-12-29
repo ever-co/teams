@@ -13,7 +13,7 @@ import { TeamsTimerFooter } from '@components/layouts/footers/component-footer';
 const TeamsProfileForm = ({ className }: { className?: string }) => {
 	const { t } = useTranslation();
 	const { authenticatedUser: user } = useTeamsContext();
-	const form = useProfileForm({ asksCurrentPassword: true });
+	const form = useProfileForm({ asksCurrentPassword: true, asksEmailCode: true });
 
 	if (!user) return null;
 
