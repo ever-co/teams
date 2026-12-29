@@ -46,6 +46,24 @@ describe('NoOtherWorkspace', () => {
 		expect(screen.getAllByRole('menuitem')).toHaveLength(2);
 	});
 
+	it('confirms the address from the menu for an account whose profile has nothing to confirm', () => {
+		const onConfirmAddress = jest.fn();
+		render(<NoOtherWorkspace isAddressUnconfirmed onConfirmAddress={onConfirmAddress} />);
+
+		expect(screen.queryByRole('link')).toBeNull();
+		fireEvent.click(screen.getByText('switchers.CONFIRM_ADDRESS'));
+
+		expect(onConfirmAddress).toHaveBeenCalledTimes(1);
+	});
+
+	it('leaves only the code sign-in where no confirmation e-mail can be sent', () => {
+		render(<NoOtherWorkspace isAddressUnconfirmed canConfirmAddress={false} />);
+
+		expect(screen.getByText('switchers.UNCONFIRMED_ADDRESS')).toBeTruthy();
+		expect(screen.queryByText('switchers.CONFIRM_ADDRESS')).toBeNull();
+		expect(screen.getByText('switchers.SIGN_IN_WITH_CODE')).toBeTruthy();
+	});
+
 	it('signs out on the way to a code sign-in', () => {
 		render(<NoOtherWorkspace isAddressUnconfirmed />);
 

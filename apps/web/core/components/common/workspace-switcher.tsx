@@ -38,7 +38,9 @@ import { EntityTile } from './entity-tile';
 import { commandKeycapClass } from './command';
 import { cn } from '@/core/lib/helpers';
 import { useUserQuery } from '@/core/hooks/queries/user-user.query';
+import { useConfirmAddress } from '@/core/hooks/auth/use-confirm-address';
 import { NoOtherWorkspace } from './no-other-workspace';
+import { ConfirmUserModal } from './unverified-email';
 
 const WORKSPACE_SWITCH_BLOCKED_TOAST_ID = 'workspace-switch-blocked-timer-running';
 
@@ -192,7 +194,7 @@ export function WorkspacesSwitcher() {
 	// Use the smart workspace switcher hook (based on password component logic)
 	const { switchToWorkspace, isLoading: isSwitching } = useWorkspaceSwitcher();
 	const { data: user } = useUserQuery();
-	const isAddressUnconfirmed = user?.isEmailVerified === false;
+	const confirmAddress = useConfirmAddress(user);
 
 	// Timer protection logic - similar to teams-dropdown.tsx
 	const timerStatus = useAtomValue(timerStatusState);
@@ -347,7 +349,7 @@ export function WorkspacesSwitcher() {
 		<>
 			<SidebarMenu>
 				<SidebarMenuItem>
-					<DropdownMenu>
+					<DropdownMenu onOpenChange={confirmAddress.onMenuOpenChange}>
 						<Tooltip
 							label={t('common.WORKSPACE_SWITCH_DISABLED_MESSAGE_WHEN_TIMER_RUNNING')}
 							placement="top"
@@ -420,7 +422,7 @@ export function WorkspacesSwitcher() {
 								</DropdownMenuItem>
 							))}
 
-							{hasNoOtherWorkspace && <NoOtherWorkspace isAddressUnconfirmed={isAddressUnconfirmed} />}
+							{hasNoOtherWorkspace && <NoOtherWorkspace {...confirmAddress.notice} />}
 
 							<DropdownMenuSeparator />
 							<DropdownMenuItem asChild className="h-8">
@@ -433,6 +435,8 @@ export function WorkspacesSwitcher() {
 					</DropdownMenu>
 				</SidebarMenuItem>
 			</SidebarMenu>
+
+			<ConfirmUserModal {...confirmAddress.dialog} />
 
 			{/* Workspace Switch Confirmation Modal */}
 			{isConfirmModalOpen && !timerRunningStatus && (
