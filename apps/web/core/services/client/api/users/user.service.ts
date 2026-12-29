@@ -16,6 +16,8 @@ export interface PasswordUpdate {
 	password: string;
 	/** Only when the person typed it: Gauzy checks any current password it receives, and refuses an empty one. */
 	currentPassword?: string;
+	/** The code e-mailed to the account's current address, instead of the password. */
+	currentEmailCode?: string;
 }
 
 class UserService extends APIService {
@@ -130,8 +132,13 @@ class UserService extends APIService {
 	 * Sets the signed-in account's password: Gauzy's profile route takes it in clear text as `hash` and hashes it
 	 * (`PUT /user/:id`, the body its own profile form sends). The proxy route forwards it to the same call.
 	 */
-	updateUserPassword = async ({ userId, password, currentPassword }: PasswordUpdate): Promise<void> => {
-		await this.put<TUser>(`/user/${userId}`, { hash: password, currentPassword });
+	updateUserPassword = async ({
+		userId,
+		password,
+		currentPassword,
+		currentEmailCode
+	}: PasswordUpdate): Promise<void> => {
+		await this.put<TUser>(`/user/${userId}`, { hash: password, currentPassword, currentEmailCode });
 		noteProfileSaved();
 	};
 
