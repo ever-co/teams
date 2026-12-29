@@ -168,15 +168,17 @@ try {
 }
 ```
 
-### 3. Use Strict Schemas
-All schemas use `.strict()` to prevent unexpected properties:
+### 3. Accept New Fields in Answers
+Gauzy adds fields to its records between releases, and a deployed web app reads them before it knows them. A schema that reads an answer never uses `.strict()`: one new field would refuse the whole answer and empty every list built from it. Unknown fields are left out of the result.
 
 ```typescript
 const schema = z.object({
   name: z.string(),
   id: z.string()
-}).strict(); // Rejects extra properties
+}); // Leaves unknown fields out
 ```
+
+Keep `.strict()` for what the app sends, where an unknown field is a mistake of our own.
 
 ### 4. Validate Input Data
 Validate data before sending to APIs:
