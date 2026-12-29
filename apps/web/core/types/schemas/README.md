@@ -178,7 +178,7 @@ const schema = z.object({
 }); // Leaves unknown fields out
 ```
 
-Keep `.strict()` for what the app sends, where an unknown field is a mistake of our own.
+An update often sends back a record the app has read, so its schema leaves unknown fields out as well. Keep `.strict()` for a request the app builds itself, where an unknown field is a mistake of our own.
 
 ### 4. Validate Input Data
 Validate data before sending to APIs:
