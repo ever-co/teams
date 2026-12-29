@@ -12,19 +12,19 @@ export function useAccountPassword() {
 	const passwordMutation = useMutation({
 		mutationFn: (input: PasswordUpdate) => userService.updateUserPassword(input),
 		meta: { handlesOwnError: true },
-		// With the reset below, no password stays in the mutation cache once its save is answered
+		// With the reset below, no password or code stays in the mutation cache once its save is answered
 		gcTime: 0
 	});
 	const passwordMutateAsync = passwordMutation.mutateAsync;
 	const forgetPasswords = passwordMutation.reset;
 
 	const savePassword = useCallback(
-		async (password: string, currentPassword?: string) => {
+		async (password: string, currentPassword?: string, currentEmailCode?: string) => {
 			if (!userId) {
 				throw new Error('No signed-in account');
 			}
 			try {
-				await passwordMutateAsync({ userId, password, currentPassword });
+				await passwordMutateAsync({ userId, password, currentPassword, currentEmailCode });
 			} finally {
 				forgetPasswords();
 			}
