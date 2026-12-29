@@ -5,7 +5,10 @@ import { Loader2, PlusCircle } from 'lucide-react';
 import { use, useActionState } from 'react';
 
 import { useUser } from '@/lib/auth';
+import { ownsTeam } from '@/lib/auth/team-role';
+import { TeamDataWithMembers } from '@/lib/db/schema';
 import { JSX } from 'react';
+import useSWR from 'swr';
 import { inviteTeamMember } from '../../(login)/actions';
 
 type ActionState = {
@@ -13,10 +16,13 @@ type ActionState = {
 	success?: string;
 };
 
+const fetcher = (url: string) => fetch(url).then((res) => res.json());
+
 export function InviteTeamMember(): JSX.Element {
 	const { userPromise } = useUser();
 	const user = use(userPromise);
-	const isOwner = user?.role === 'owner';
+	const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', fetcher);
+	const isOwner = ownsTeam(teamData, user?.id);
 	const [inviteState, inviteAction, isInvitePending] = useActionState<ActionState, FormData>(inviteTeamMember, {
 		error: '',
 		success: ''
