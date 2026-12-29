@@ -76,6 +76,23 @@ describe('authService, asking for a sign-in code', () => {
 		expect(post).toHaveBeenCalledTimes(1);
 		expect(post).toHaveBeenCalledWith('/auth/signin-email', { email: 'ada@example.org' });
 	});
+
+	it('asks for the code without the link in both modes when it confirms a change of the account', async () => {
+		publishApiUrl('https://api.example.org');
+		const directPost = answerPost();
+		await authService.sendCodeAlone('ada@example.org');
+
+		expect(directPost).toHaveBeenLastCalledWith(
+			'/auth/signin.email',
+			expect.objectContaining({ email: 'ada@example.org', ...mockAppBranding, codeOnly: true })
+		);
+
+		publishApiUrl('');
+		const proxyPost = answerPost();
+		await authService.sendCodeAlone('ada@example.org');
+
+		expect(proxyPost).toHaveBeenLastCalledWith('/auth/signin-email', { email: 'ada@example.org', codeOnly: true });
+	});
 });
 
 describe('authService, asking for a password reset link', () => {

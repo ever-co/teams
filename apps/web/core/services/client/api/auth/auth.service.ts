@@ -185,6 +185,19 @@ class AuthService extends APIService {
 		return this.post<{ status: number; message: string }>(`/auth/signin-email`, { email });
 	};
 
+	/**
+	 * The sign-in code without the sign-in link, to confirm a change of the account: opening the link would use the
+	 * code up. An older Gauzy does not know `codeOnly` and adds the link.
+	 */
+	sendCodeAlone = async (email: string) => {
+		if (GAUZY_API_BASE_SERVER_URL.value) {
+			const body = { ...signInCodeRequestBody(email), codeOnly: true };
+			return this.post<{ status: number; message: string }>('/auth/signin.email', body);
+		}
+
+		return this.post<{ status: number; message: string }>('/auth/signin-email', { email, codeOnly: true });
+	};
+
 	signInEmailPassword = async (email: string, password: string) => {
 		const endpoint = GAUZY_API_BASE_SERVER_URL.value
 			? '/auth/signin.email.password'

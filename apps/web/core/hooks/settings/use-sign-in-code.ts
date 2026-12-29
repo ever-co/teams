@@ -13,7 +13,7 @@ export function useSignInCode() {
 	const email = user?.email ?? '';
 
 	const sendCode = useCallback(async () => {
-		await authService.signInEmail(email);
+		await authService.sendCodeAlone(email);
 	}, [email]);
 
 	return { email, sendCode };

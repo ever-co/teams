@@ -4,7 +4,7 @@ import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
 const mockChange = jest.fn();
-const mockSignInEmail = jest.fn();
+const mockSendCodeAlone = jest.fn();
 
 jest.mock('next-intl', () => ({
 	useTranslations: () => {
@@ -32,7 +32,7 @@ jest.mock('@/core/hooks/queries/user-user.query', () => ({
 	useUserQuery: () => ({ data: { id: 'user-1', email: 'ruth@example.com' } })
 }));
 jest.mock('@/core/services/client/api/auth/auth.service', () => ({
-	authService: { signInEmail: (...args: unknown[]) => mockSignInEmail(...args) }
+	authService: { sendCodeAlone: (...args: unknown[]) => mockSendCodeAlone(...args) }
 }));
 jest.mock('@/core/hooks/settings/use-account-email', () => ({
 	useAccountEmail: () => ({
@@ -124,8 +124,8 @@ describe.each([
 
 	beforeEach(() => {
 		mockChange.mockReset();
-		mockSignInEmail.mockReset();
-		mockSignInEmail.mockResolvedValue({ data: { status: 200 } });
+		mockSendCodeAlone.mockReset();
+		mockSendCodeAlone.mockResolvedValue({ data: { status: 200 } });
 	});
 
 	it('is not offered by an API that does not say it takes one', async () => {
@@ -152,11 +152,11 @@ describe.each([
 		expect(passwordField()).toBeNull();
 		expect(document.activeElement).toBe(codeField());
 		expect(descriptionOf(codeField())).toContain('settings.sessions.CODE_HINT {"email":"ruth@example.com"}');
-		expect(mockSignInEmail).not.toHaveBeenCalled();
+		expect(mockSendCodeAlone).not.toHaveBeenCalled();
 
 		await press(SEND_CODE);
 
-		expect(mockSignInEmail.mock.calls).toEqual([['ruth@example.com']]);
+		expect(mockSendCodeAlone.mock.calls).toEqual([['ruth@example.com']]);
 		expect(descriptionOf(codeField())).toContain('settings.sessions.CODE_SENT {"email":"ruth@example.com"}');
 		expect(screen.getByText(SEND_CODE_AGAIN)).toBeTruthy();
 		expect(document.activeElement).toBe(codeField());
@@ -196,7 +196,7 @@ describe.each([
 		expect(screen.queryByRole('alert')).toBeNull();
 		expect(passwordField()).toBeNull();
 		expect(screen.queryByText(USE_PASSWORD)).toBeNull();
-		expect(mockSignInEmail).not.toHaveBeenCalled();
+		expect(mockSendCodeAlone).not.toHaveBeenCalled();
 	});
 
 	it('says a wrong or expired one changed nothing, and lets the person ask for a new one', async () => {
@@ -214,7 +214,7 @@ describe.each([
 
 		await press(SEND_CODE_AGAIN);
 
-		expect(mockSignInEmail).toHaveBeenCalledTimes(2);
+		expect(mockSendCodeAlone).toHaveBeenCalledTimes(2);
 		expect(screen.queryByRole('alert')).toBeNull();
 	});
 
@@ -229,7 +229,7 @@ describe.each([
 
 	it('says why it was not sent after too many tries', async () => {
 		await saveUntilRefused(refusal('CURRENT_EMAIL_CODE_REQUIRED', true));
-		mockSignInEmail.mockRejectedValueOnce({ response: { status: 429 } });
+		mockSendCodeAlone.mockRejectedValueOnce({ response: { status: 429 } });
 
 		await press(SEND_CODE);
 
@@ -240,7 +240,7 @@ describe.each([
 
 	it('is asked for once while it is on its way', async () => {
 		await saveUntilRefused(refusal('CURRENT_EMAIL_CODE_REQUIRED', true));
-		mockSignInEmail.mockReturnValueOnce(new Promise(() => undefined));
+		mockSendCodeAlone.mockReturnValueOnce(new Promise(() => undefined));
 
 		await press(SEND_CODE);
 
@@ -256,7 +256,7 @@ describe.each([
 		const sending = new Promise<void>((resolve) => {
 			answer = resolve;
 		});
-		mockSignInEmail.mockReturnValueOnce(sending);
+		mockSendCodeAlone.mockReturnValueOnce(sending);
 		await press(SEND_CODE);
 		await press(USE_PASSWORD);
 		const newValueField = screen.getByLabelText(fields[0]) as HTMLInputElement;
