@@ -61,4 +61,27 @@ describe('the current password of a change of address (proxy mode)', () => {
 			expect(await response.json()).toMatchObject({ code });
 		}
 	);
+
+	it('the code e-mailed to the current address goes to the API with the new address', async () => {
+		await POST(changeRequest({ email: 'new@example.com', currentEmailCode: 'ABCD1234' }));
+
+		expect(mockPOST).toHaveBeenCalledWith(
+			expect.objectContaining({ email: 'new@example.com', currentEmailCode: 'ABCD1234' })
+		);
+	});
+
+	it.each(['CURRENT_PASSWORD_REQUIRED', 'CURRENT_EMAIL_CODE_REQUIRED', 'CURRENT_EMAIL_CODE_INVALID'])(
+		'the answer %s reaches the browser with whether the API takes an e-mailed code',
+		async (code) => {
+			const refusal = { statusCode: 400, message: 'Refused', code, acceptsEmailCode: true };
+			const rejection = Promise.reject(refusal);
+			rejection.catch(() => undefined);
+			mockPOST.mockRejectedValue(rejection);
+
+			const response = (await POST(changeRequest({ email: 'new@example.com' }))) as Response;
+
+			expect(response.status).toBe(400);
+			expect(await response.json()).toMatchObject({ code, acceptsEmailCode: true });
+		}
+	);
 });

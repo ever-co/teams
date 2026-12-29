@@ -24,4 +24,10 @@ describe('emailResetRequest', () => {
 
 		expect(sentBody()).toBe('{"email":"new@example.com"}');
 	});
+
+	it('sends the code e-mailed to the current address with the new address', () => {
+		emailResetRequest({ ...SESSION, email: 'new@example.com', currentEmailCode: 'ABCD1234' });
+
+		expect(sentBody()).toBe('{"email":"new@example.com","currentEmailCode":"ABCD1234"}');
+	});
 });
