@@ -15,6 +15,19 @@ function askedAfter(failure: unknown) {
 	return hook.result;
 }
 
+type PendingSend = ReturnType<typeof pendingSend>;
+
+/** An e-mail still on its way: the test decides how sending it ends. */
+function pendingSend() {
+	let succeed: () => void = () => undefined;
+	let fail: () => void = () => undefined;
+	const promise = new Promise<void>((resolve, reject) => {
+		succeed = resolve;
+		fail = () => reject(new Error('Not sent'));
+	});
+	return { promise, succeed: () => succeed(), fail: () => fail() };
+}
+
 const sendChange = jest.fn((...proof: unknown[]) => Promise.resolve(proof));
 
 describe('useCurrentPasswordAsk', () => {
@@ -130,5 +143,41 @@ describe('useCurrentPasswordAsk', () => {
 		});
 
 		expect(result.current.isAsked).toBe(false);
+	});
+
+	it.each([
+		{ ending: 'goes out', settle: (sending: PendingSend) => sending.succeed() },
+		{ ending: 'fails', settle: (sending: PendingSend) => sending.fail() }
+	])('shows nothing in the next change when a code asked for in the last one $ending', async ({ settle }) => {
+		const result = askedAfter(refusal('CURRENT_EMAIL_CODE_REQUIRED', true));
+		const sending = pendingSend();
+		act(() => {
+			void result.current.sendCode(() => sending.promise);
+		});
+		act(() => result.current.forget());
+		act(() => {
+			result.current.askAfter(refusal('CURRENT_EMAIL_CODE_REQUIRED', true));
+		});
+		expect(result.current.isSendingCode).toBe(false);
+
+		await act(async () => settle(sending));
+
+		expect(result.current).toMatchObject({ isCodeSent: false, isSendingCode: false, sendFailure: null });
+	});
+
+	it('keeps showing the code asked for now while an older one ends', async () => {
+		const result = askedAfter(refusal('CURRENT_EMAIL_CODE_REQUIRED', true));
+		const older = pendingSend();
+		act(() => {
+			void result.current.sendCode(() => older.promise);
+		});
+		act(() => result.current.forget());
+		act(() => {
+			void result.current.sendCode(() => pendingSend().promise);
+		});
+
+		await act(async () => older.succeed());
+
+		expect(result.current).toMatchObject({ isCodeSent: false, isSendingCode: true });
 	});
 });
