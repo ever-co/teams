@@ -2,10 +2,10 @@ import { act, renderHook } from '@testing-library/react-native';
 import type { TextInput } from 'react-native';
 import { useCurrentPasswordAsk } from './use-current-password-ask';
 
-const mockSendAuthCodeRequest = jest.fn();
+const mockSendCodeAloneRequest = jest.fn();
 
 jest.mock('../../client/requests/auth', () => ({
-	sendAuthCodeRequest: (email: string) => mockSendAuthCodeRequest(email)
+	sendCodeAloneRequest: (email: string) => mockSendCodeAloneRequest(email)
 }));
 
 const CURRENT_ADDRESS = 'ruth@example.com';
@@ -76,7 +76,7 @@ describe('the current password a form asks for', () => {
 });
 
 describe('the e-mailed code in place of the current password', () => {
-	beforeEach(() => mockSendAuthCodeRequest.mockReset());
+	beforeEach(() => mockSendCodeAloneRequest.mockReset());
 
 	async function renderAskedBy(refusal: Parameters<ReturnType<typeof useCurrentPasswordAsk>['askAfter']>[0]) {
 		const rendered = await renderAsk();
@@ -99,7 +99,7 @@ describe('the e-mailed code in place of the current password', () => {
 
 		await act(async () => result.current.switchWay());
 		expect(result.current).toMatchObject({ usesEmailCode: true, value: '' });
-		expect(mockSendAuthCodeRequest).not.toHaveBeenCalled();
+		expect(mockSendCodeAloneRequest).not.toHaveBeenCalled();
 
 		await act(async () => result.current.type('AB12CD34'));
 		await act(async () => result.current.switchWay());
@@ -129,14 +129,14 @@ describe('the e-mailed code in place of the current password', () => {
 	});
 
 	it('empties the field for the new code and puts the focus in it', async () => {
-		mockSendAuthCodeRequest.mockResolvedValue(SENT);
+		mockSendCodeAloneRequest.mockResolvedValue(SENT);
 		const { result, focus } = await renderAskedBy(refusalOver('CURRENT_EMAIL_CODE_REQUIRED'));
 		await act(async () => result.current.type('OLD1CODE'));
 		focus.mockClear();
 
 		await act(async () => result.current.sendEmailCode());
 
-		expect(mockSendAuthCodeRequest.mock.calls).toEqual([[CURRENT_ADDRESS]]);
+		expect(mockSendCodeAloneRequest.mock.calls).toEqual([[CURRENT_ADDRESS]]);
 		expect(result.current).toMatchObject({ value: '', problem: null });
 		expect(result.current.emailCode.isSent).toBe(true);
 		expect(focus).toHaveBeenCalledTimes(1);
@@ -146,7 +146,7 @@ describe('the e-mailed code in place of the current password', () => {
 		[429, 'tooMany'],
 		[500, 'codeNotSent']
 	])('says why no code went out after a %i', async (status, problem) => {
-		mockSendAuthCodeRequest.mockResolvedValue({ data: {}, response: { ok: false, status } });
+		mockSendCodeAloneRequest.mockResolvedValue({ data: {}, response: { ok: false, status } });
 		const { result } = await renderAskedBy(refusalOver('CURRENT_EMAIL_CODE_REQUIRED'));
 
 		await act(async () => result.current.sendEmailCode());
@@ -156,7 +156,7 @@ describe('the e-mailed code in place of the current password', () => {
 	});
 
 	it('starts again from the password once forgotten', async () => {
-		mockSendAuthCodeRequest.mockResolvedValue(SENT);
+		mockSendCodeAloneRequest.mockResolvedValue(SENT);
 		const { result } = await renderAskedBy(refusalOver('CURRENT_EMAIL_CODE_REQUIRED'));
 		await act(async () => result.current.sendEmailCode());
 

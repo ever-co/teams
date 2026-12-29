@@ -5,13 +5,13 @@ import type { IUser } from '../../../../services/interfaces/IUserData';
 import UpdateContactForm from './contact-info-form';
 
 const mockChangeUserEmail = jest.fn();
-const mockSendAuthCodeRequest = jest.fn();
+const mockSendCodeAloneRequest = jest.fn();
 
 jest.mock('../../../../services/hooks/features/use-user', () => ({
 	useUser: () => ({ allUsers: [], changeUserEmail: (...args: unknown[]) => mockChangeUserEmail(...args) })
 }));
 jest.mock('../../../../services/client/requests/auth', () => ({
-	sendAuthCodeRequest: (email: string) => mockSendAuthCodeRequest(email)
+	sendCodeAloneRequest: (email: string) => mockSendCodeAloneRequest(email)
 }));
 jest.mock('./confirm-email-popup', () => {
 	const { Text } = jest.requireActual('react-native');
@@ -200,8 +200,8 @@ describe('the change of address of the Contact sheet', () => {
 describe('the code e-mailed to the current address, in the Contact sheet', () => {
 	beforeEach(() => {
 		mockChangeUserEmail.mockReset();
-		mockSendAuthCodeRequest.mockReset();
-		mockSendAuthCodeRequest.mockResolvedValue(CODE_SENT);
+		mockSendCodeAloneRequest.mockReset();
+		mockSendCodeAloneRequest.mockResolvedValue(CODE_SENT);
 		dismiss.mockReset();
 	});
 
@@ -221,12 +221,12 @@ describe('the code e-mailed to the current address, in the Contact sheet', () =>
 		const field = screen.getByLabelText(CODE_FIELD);
 		expect(field.props.secureTextEntry).toBe(false);
 		expect(field.props.autoComplete).toBe('one-time-code');
-		expect(mockSendAuthCodeRequest).not.toHaveBeenCalled();
+		expect(mockSendCodeAloneRequest).not.toHaveBeenCalled();
 
 		await press(SEND_CODE);
 
 		await waitFor(() => expect(screen.getByText(SEND_AGAIN)).toBeTruthy());
-		expect(mockSendAuthCodeRequest.mock.calls).toEqual([[user.email]]);
+		expect(mockSendCodeAloneRequest.mock.calls).toEqual([[user.email]]);
 	});
 
 	it('confirms the change in place of the password', async () => {
@@ -279,7 +279,7 @@ describe('the code e-mailed to the current address, in the Contact sheet', () =>
 		await press(SEND_AGAIN);
 
 		await waitFor(() => expect(screen.getByText('settingScreen.contact.emailCodeSent')).toBeTruthy());
-		expect(mockSendAuthCodeRequest).toHaveBeenCalledTimes(2);
+		expect(mockSendCodeAloneRequest).toHaveBeenCalledTimes(2);
 		expect(screen.getByLabelText(CODE_FIELD).props.value).toBe('');
 	});
 
@@ -287,7 +287,7 @@ describe('the code e-mailed to the current address, in the Contact sheet', () =>
 		[429, 'settingScreen.contact.currentPasswordTooMany'],
 		[500, 'settingScreen.contact.emailCodeNotSent']
 	])('says why no code went out after a %i', async (status, sentence) => {
-		mockSendAuthCodeRequest.mockResolvedValue(refusal(status));
+		mockSendCodeAloneRequest.mockResolvedValue(refusal(status));
 		await saveUntilRefusedWith('CURRENT_EMAIL_CODE_REQUIRED', CODE_FIELD);
 
 		await press(SEND_CODE);

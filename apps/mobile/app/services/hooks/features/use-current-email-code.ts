@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { otherProblemOf } from '../../account/current-password';
-import { sendAuthCodeRequest } from '../../client/requests/auth';
+import { sendCodeAloneRequest } from '../../client/requests/auth';
 
 /** How sending a code ended. `closed`: the form was closed before the answer, which concerns nobody any more. */
 export type EmailCodeOutcome = 'sent' | 'tooMany' | 'notSent' | 'closed';
@@ -18,7 +18,7 @@ export function useCurrentEmailCode(address: string) {
 	const send = async (): Promise<EmailCodeOutcome> => {
 		const closedBefore = closedCount.current;
 		setIsSending(true);
-		const answer = await sendAuthCodeRequest(address).catch(() => null);
+		const answer = await sendCodeAloneRequest(address).catch(() => null);
 		if (closedCount.current !== closedBefore) {
 			return 'closed';
 		}
