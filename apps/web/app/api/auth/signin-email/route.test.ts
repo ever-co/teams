@@ -4,8 +4,10 @@
  * the route's own URL followed by the invitation page's path: an address that does not exist.
  */
 const mockSignInEmailRequest = jest.fn();
+const mockSignInCodeAloneRequest = jest.fn();
 
 jest.mock('@/core/services/server/requests', () => ({
+	signInCodeAloneRequest: (...args: unknown[]) => mockSignInCodeAloneRequest(...args),
 	signInEmailRequest: (...args: unknown[]) => mockSignInEmailRequest(...args)
 }));
 
@@ -70,6 +72,21 @@ describe('POST /api/auth/signin-email', () => {
 
 		expect(mockSignInEmailRequest).toHaveBeenCalledWith('ada@example.org', undefined);
 		expect(res.status).toBe(200);
+	});
+
+	it('asks for the code without the link when the page says so', async () => {
+		configureOrigin({ NEXT_PUBLIC_WEB_APP_URL: 'https://teams.example.org' });
+		mockSignInCodeAloneRequest.mockResolvedValue({ data: { status: 200, message: 'OK' } });
+		const body = { email: 'ada@example.org', codeOnly: true };
+
+		const res = await POST(post(body, 'https://teams.example.org/api/auth/signin-email'));
+
+		expect(res.status).toBe(200);
+		expect(mockSignInCodeAloneRequest).toHaveBeenCalledWith(
+			'ada@example.org',
+			'https://teams.example.org/auth/passcode'
+		);
+		expect(mockSignInEmailRequest).not.toHaveBeenCalled();
 	});
 
 	it('refuses an address that is not one, without asking Gauzy', async () => {

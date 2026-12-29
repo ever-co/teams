@@ -1,7 +1,7 @@
 import { SIGN_IN_CALLBACK_PATH } from '@/core/constants/config/constants';
 import { authFormValidate } from '@/core/lib/helpers/validations';
 import { gauzyErrorResponse } from '@/core/services/server/gauzy-error-response';
-import { signInEmailRequest } from '@/core/services/server/requests';
+import { signInCodeAloneRequest, signInEmailRequest } from '@/core/services/server/requests';
 import { appPublicOrigin } from '@/core/services/server/requests/account-deletion';
 import { NextResponse } from 'next/server';
 
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
 	const origin = appPublicOrigin();
 	const callbackUrl = origin ? `${origin}${SIGN_IN_CALLBACK_PATH}` : undefined;
 
-	const body = (await req.json()) as unknown as { email: string };
+	const body = (await req.json()) as unknown as { email: string; codeOnly?: boolean };
 
 	const { errors, valid: formValid } = authFormValidate(['email'], body as any);
 
@@ -32,8 +32,13 @@ export async function POST(req: Request) {
 		return NextResponse.json({ errors }, { status: 400 });
 	}
 
+	let requestCode = signInEmailRequest;
+	if (body.codeOnly === true) {
+		requestCode = signInCodeAloneRequest;
+	}
+
 	try {
-		const codeSendRes = await signInEmailRequest(body.email, callbackUrl);
+		const codeSendRes = await requestCode(body.email, callbackUrl);
 		return NextResponse.json(codeSendRes.data);
 	} catch (error) {
 		const tooManyRequests = await tooManyRequestsOf(error);
