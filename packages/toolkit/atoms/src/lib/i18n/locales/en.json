@@ -192,7 +192,10 @@
 	},
 	"PROFILE": {
 		"title": "Account Information",
-		"update_profil": "Update Profile"
+		"update_profil": "Update Profile",
+		"current_password_needed": "Enter your current password to change your email.",
+		"current_password_wrong": "This is not your current password. Nothing was changed.",
+		"current_password_unknown": "No password yet, or forgot it? Choose \"Forgot password?\" on the Ever Teams sign-in page, then sign in with the new one and try again."
 	},
 	"ACCOUNT_DELETION_FORM": {
 		"title": "Delete Account",

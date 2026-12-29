@@ -497,7 +497,13 @@
 			"phonePlaceholder": "Número de Telefone",
 			"emailNotValid": "Por favor, forneça um e-mail válido",
 			"phoneNotValid": "Por favor, forneça um número de telefone válido",
-			"changeEmailTitle": "Mudar para um novo e-mail?"
+			"changeEmailTitle": "Mudar para um novo e-mail?",
+			"currentPassword": "Senha atual",
+			"currentPasswordNeeded": "Digite sua senha atual para fazer esta alteração.",
+			"currentPasswordWrong": "Esta não é a sua senha atual. Seu e-mail não foi alterado.",
+			"currentPasswordUnknown": "Ainda não tem senha ou esqueceu? Escolha “Esqueceu a senha?” na página de login do aplicativo web e tente novamente aqui.",
+			"currentPasswordTooMany": "Tentativas demais. Aguarde um momento e tente de novo.",
+			"emailCodeNotSent": "O código não foi enviado. Tente novamente em instantes."
 		},
 		"changeTimezone": {
 			"mainTitle": "Alterar Fuso Horário",

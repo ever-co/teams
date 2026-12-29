@@ -497,7 +497,13 @@
 			"phonePlaceholder": "Numero di Telefono",
 			"emailNotValid": "Fornisci un indirizzo email valido",
 			"phoneNotValid": "Fornisci un numero di telefono valido",
-			"changeEmailTitle": "Passare a una nuova email?"
+			"changeEmailTitle": "Passare a una nuova email?",
+			"currentPassword": "Password attuale",
+			"currentPasswordNeeded": "Inserisci la tua password attuale per fare questa modifica.",
+			"currentPasswordWrong": "Questa non è la tua password attuale. La tua email non è stata cambiata.",
+			"currentPasswordUnknown": "Non hai ancora una password o l'hai dimenticata? Scegli «Password dimenticata?» nella pagina di accesso dell'app web, poi riprova qui.",
+			"currentPasswordTooMany": "Troppi tentativi. Attendi un momento e riprova.",
+			"emailCodeNotSent": "Il codice non è stato inviato. Riprova tra un momento."
 		},
 		"changeTimezone": {
 			"mainTitle": "Cambia Fuso Orario",

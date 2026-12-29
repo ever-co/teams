@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { McpProxy, McpRequest, McpResponse } from './mcp-proxy.js';
 import { ClientDetector, ClientInfo } from '../middleware/client-detector.js';
 import { MetaEnhancer } from '../middleware/meta-enhancer.js';
+import { RateWindow } from '../middleware/rate-window.js';
 import { ComponentResourcesHandler } from './component-resources.js';
 import { createLogger } from '../config/logger.js';
 import { AppConfig } from '../config/environment.js';
@@ -24,6 +25,14 @@ export function rateLimitKey(
 		return header;
 	}
 	return req.ip ?? req.socket?.remoteAddress ?? 'unknown';
+}
+
+/**
+ * What the logs keep of a sign-in redirect: where it goes and which parameters it carries. Their values (the state,
+ * the code challenge, the person's e-mail as login_hint) stay out, as the bodies of /mcp do.
+ */
+export function describeAuthorizeUrl(authUrl: URL): { url: string; parameters: string[] } {
+	return { url: `${authUrl.origin}${authUrl.pathname}`, parameters: [...authUrl.searchParams.keys()] };
 }
 
 /**
@@ -121,39 +130,23 @@ export class ChatGPTAppServer {
 	 *
 	 * Keys requests by client IP and allows up to `max` requests per `windowMs`.
 	 * When the limit is exceeded, responds with HTTP 429 and a JSON-RPC error.
-	 * Stale buckets are pruned lazily to keep memory bounded. This is intended
-	 * as a basic safeguard for the authenticated /mcp proxy endpoint and is not
-	 * a substitute for an edge/CDN rate limiter in production.
+	 * The number of callers it remembers has a ceiling (RateWindow). This is
+	 * intended as a basic safeguard for the authenticated /mcp proxy endpoint and
+	 * is not a substitute for an edge/CDN rate limiter in production.
 	 */
 	private createRateLimiter(
 		options: { windowMs?: number; max?: number } = {}
 	): (req: Request, res: Response, next: NextFunction) => void {
 		const windowMs = options.windowMs ?? 60_000;
 		const max = options.max ?? 60;
-		const hits = new Map<string, { count: number; resetAt: number }>();
+		const calls = new RateWindow(windowMs, max);
 
 		return (req: Request, res: Response, next: NextFunction): void => {
-			const now = Date.now();
 			const key = rateLimitKey(req, this.config.clientIpHeader);
+			const waitMs = calls.hit(key, Date.now());
 
-			// Lazily prune expired buckets to bound memory usage.
-			if (hits.size > 10_000) {
-				for (const [k, v] of hits) {
-					if (v.resetAt <= now) {
-						hits.delete(k);
-					}
-				}
-			}
-
-			const entry = hits.get(key);
-			if (!entry || entry.resetAt <= now) {
-				hits.set(key, { count: 1, resetAt: now + windowMs });
-				next();
-				return;
-			}
-
-			if (entry.count >= max) {
-				const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+			if (waitMs !== null) {
+				const retryAfterSec = Math.max(1, Math.ceil(waitMs / 1000));
 				res.setHeader('Retry-After', String(retryAfterSec));
 				res.status(429).json({
 					jsonrpc: '2.0',
@@ -166,7 +159,6 @@ export class ChatGPTAppServer {
 				return;
 			}
 
-			entry.count += 1;
 			next();
 		};
 	}
@@ -446,9 +438,7 @@ export class ChatGPTAppServer {
 				authUrl.searchParams.set(key, String(value));
 			});
 
-			logger.info({
-				url: authUrl.toString()
-			}, 'Redirecting to OAuth server');
+			logger.info(describeAuthorizeUrl(authUrl), 'Redirecting to OAuth server');
 
 			res.redirect(authUrl.toString());
 		} catch (error) {

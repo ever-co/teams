@@ -16,8 +16,12 @@ import { pickTokenOrganization } from '@/core/lib/auth/jwt-utils';
 import { twoFactorChallengeOf } from '@/core/lib/auth/two-factor';
 import { unwrapRejection } from '@/core/services/server/fetch';
 import { respondWithWorkspaceSession } from '@/core/services/server/workspace-session';
+import { refuseForeignForm } from '@/core/services/server/same-origin-request';
 
 export async function POST(req: Request) {
+	const refused = refuseForeignForm(req);
+	if (refused) return refused;
+
 	try {
 		const body = (await req.json()) as unknown as {
 			email: string;

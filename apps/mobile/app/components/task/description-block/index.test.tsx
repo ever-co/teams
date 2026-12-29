@@ -28,7 +28,8 @@ jest.mock('../../accordion', () => ({
 }));
 // Stable objects, as the stores give: the block draws its editor again whenever the theme's colors change
 jest.mock('../../../models', () => {
-	const stores = { TaskStore: { detailedTask: { id: 'task-har-3', description: '<p>Bring the green paint</p>' } } };
+	const description = '<p>Bring the <strong>green</strong> paint</p><img src="can.png" onerror="run()">';
+	const stores = { TaskStore: { detailedTask: { id: 'task-har-3', description } } };
 	return { useStores: () => stores };
 });
 jest.mock('../../../theme', () => {
@@ -66,6 +67,14 @@ describe("the task screen's description", () => {
 		await render(<DescriptionBlock />);
 
 		expect(mockWebViewProps.at(-1)?.allowsLinkPreview).toBe(true);
+	});
+
+	it('gives the editor the formatting of the description, and nothing in it that runs', async () => {
+		await render(<DescriptionBlock />);
+
+		const { html } = mockWebViewProps.at(-1)?.source as { html: string };
+		expect(html).toContain('<p>Bring the <strong>green</strong> paint</p><img src="can.png">');
+		expect(html).not.toContain('run()');
 	});
 
 	it("draws the line above the toolbar in the theme's border color, never a fixed light grey", async () => {

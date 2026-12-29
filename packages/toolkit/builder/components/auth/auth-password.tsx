@@ -6,6 +6,7 @@ import { AuthLayout } from './auth-layout';
 import { LoginForm } from './login-form';
 import { LoginTeamsTokenLoginForm } from './login-token-form';
 import { LoadingScreen } from './loading-screen';
+import { returnPathOf } from '../../libs/return-path';
 import { cn } from '@ever-teams/toolkit-ui';
 
 const NAVIGATION_DELAY = 800;
@@ -13,7 +14,7 @@ const NAVIGATION_DELAY = 800;
 export function AuthPassword() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
-	const returnUrl = searchParams.get('returnUrl') || '/';
+	const returnUrl = searchParams.get('returnUrl');
 	const [isNavigating, setIsNavigating] = useState(false);
 
 	const [screen, setScreen] = useState<'login' | 'token'>('login');
@@ -26,7 +27,7 @@ export function AuthPassword() {
 	function handleNavigation() {
 		setIsNavigating(true);
 		setTimeout(() => {
-			router.push(returnUrl);
+			router.push(returnPathOf(returnUrl, window.location.origin));
 		}, NAVIGATION_DELAY);
 	}
 

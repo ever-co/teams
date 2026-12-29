@@ -2,6 +2,7 @@
 
 import { Data } from 'clarity-decode';
 import { Visualizer } from 'clarity-visualize';
+import { REPLAY_PAGE, createReplayVisualizer } from './replay-visualizer';
 import React, { useRef, useEffect } from 'react';
 
 interface ClarityReplayProps {
@@ -24,7 +25,11 @@ const BasicClarityReplay: React.FC<ClarityReplayProps> = ({ decodedData, onReady
 				const contentWindow = iframeRef.current?.contentWindow;
 				if (!contentWindow) return;
 
-				const visualizer = new Visualizer();
+				contentWindow.document.open();
+				contentWindow.document.write(REPLAY_PAGE);
+				contentWindow.document.close();
+
+				const visualizer = createReplayVisualizer();
 				visualizerRef.current = visualizer;
 
 				// Setup the visualizer
