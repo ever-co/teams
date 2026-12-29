@@ -1,10 +1,18 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-/** The strings of the current password a change of address or password asks for, in the 13 languages of the app. */
+/** The strings of the proof a change of address or password asks for, in the 13 languages of the app. */
 const LOCALES_DIRECTORY = resolve(__dirname, '../../locales');
 
-const KEYS = ['CURRENT_PASSWORD', 'CURRENT_PASSWORD_NEEDED', 'CURRENT_PASSWORD_WRONG', 'CURRENT_PASSWORD_UNKNOWN'];
+const KEYS = [
+	'CURRENT_PASSWORD',
+	'CURRENT_PASSWORD_NEEDED',
+	'CURRENT_PASSWORD_WRONG',
+	'CURRENT_PASSWORD_UNKNOWN',
+	'CURRENT_PASSWORD_OR_CODE_NEEDED',
+	'CURRENT_EMAIL_CODE_NEEDED',
+	'CURRENT_EMAIL_CODE_WRONG'
+];
 
 function profileStringsOf(file: string): Record<string, string | undefined> {
 	return JSON.parse(readFileSync(resolve(LOCALES_DIRECTORY, file), 'utf8')).settings.profile;

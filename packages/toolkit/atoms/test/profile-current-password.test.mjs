@@ -29,9 +29,15 @@ const NEW_ADDRESS = 'ayla.new@example.com';
 const REQUIRED = { statusCode: 400, error: 'Bad Request', message: 'Required', code: 'CURRENT_PASSWORD_REQUIRED' };
 const INVALID = { statusCode: 400, error: 'Bad Request', message: 'Invalid', code: 'CURRENT_PASSWORD_INVALID' };
 
+// An API that takes the code e-mailed to the current address in place of the password
+const REQUIRED_OR_CODE = { ...REQUIRED, acceptsEmailCode: true };
+const CODE_REQUIRED = { ...REQUIRED_OR_CODE, message: 'Enter the code', code: 'CURRENT_EMAIL_CODE_REQUIRED' };
+const CODE_INVALID = { ...REQUIRED_OR_CODE, message: 'Invalid code', code: 'CURRENT_EMAIL_CODE_INVALID' };
+
 const nothing = 'export const Nothing = () => null;';
 const standIns = {
-	'@ever-teams/api': `export const updateUser = async (input) => globalThis.saveUser(input);
+	'@ever-teams/api': `export const ApiCall = async (request) => globalThis.callApi(request);
+		export const updateUser = async (input) => globalThis.saveUser(input);
 		export const uploadFile = async () => ({});`,
 	'@ever-teams/toolkit-ui': `import { createElement } from 'react';
 		export const cn = (...names) => names.filter(Boolean).join(' ');
@@ -70,6 +76,8 @@ let root;
 let container;
 let saved;
 let answers;
+let calls;
+let callAnswers;
 
 before(async () => {
 	const bundle = await bundleKit({
@@ -91,7 +99,13 @@ after(() => removeBundle?.());
 beforeEach(async () => {
 	saved = [];
 	answers = [];
+	calls = [];
+	callAnswers = [];
 	globalThis.signedInUser = USER;
+	globalThis.callApi = (request) => {
+		calls.push(request);
+		return callAnswers.shift() ?? { data: { status: 200, message: 'OK' } };
+	};
 	globalThis.saveUser = ({ body }) => {
 		saved.push({ ...body });
 		return answers.shift() ?? USER;
@@ -125,11 +139,19 @@ async function save() {
 	});
 }
 
-async function changeAddressUntilAsked() {
-	answers.push(REQUIRED);
+const buttonNamed = (label) => [...container.querySelectorAll('button')].find((button) => button.textContent === label);
+
+async function press(label) {
+	await act(async () => buttonNamed(label).click());
+}
+
+async function changeAddressUntilRefusedWith(refusal) {
+	answers.push(refusal);
 	await type('email', NEW_ADDRESS);
 	await save();
 }
+
+const changeAddressUntilAsked = () => changeAddressUntilRefusedWith(REQUIRED);
 
 test('a change of address the API takes shows no field and sends none', async () => {
 	await type('email', NEW_ADDRESS);
@@ -209,6 +231,153 @@ test("a site's own form on the hook still gets the refusal in its errors", async
 
 	assert.deepEqual(form.errors, [REQUIRED.message]);
 	assert.equal(form.currentPassword.isAsked, false);
+});
+
+test('the e-mailed code is not offered by an API that does not say it takes one', async () => {
+	await changeAddressUntilAsked();
+
+	assert.equal(buttonNamed('PROFILE.email_code_use'), undefined);
+	assert.equal(buttonNamed('PROFILE.email_code_send'), undefined);
+});
+
+test('the e-mailed code is offered under the password and goes to the current address once asked for', async () => {
+	await changeAddressUntilRefusedWith(REQUIRED_OR_CODE);
+	assert.equal(inputNamed('currentPassword').type, 'password');
+	await type('currentPassword', 'typed-password');
+	await press('PROFILE.email_code_use');
+
+	const field = inputNamed('currentEmailCode');
+	assert.equal(inputNamed('currentPassword'), null);
+	assert.equal(document.activeElement, field);
+	assert.equal(field.type, 'text');
+	assert.equal(field.getAttribute('autocomplete'), 'one-time-code');
+	assert.equal(field.value, '');
+	assert.match(container.textContent, /PROFILE\.email_code_needed/);
+	assert.deepEqual(calls, []);
+
+	await press('PROFILE.email_code_send');
+	assert.deepEqual(calls, [
+		{ path: '/auth/signin.email', method: 'POST', body: { email: USER.email, codeOnly: true } }
+	]);
+	assert.match(container.textContent, /PROFILE\.email_code_sent/);
+	assert.ok(buttonNamed('PROFILE.email_code_send_again'));
+	assert.equal(saved.length, 1, 'neither button saves the form');
+});
+
+test('the same save goes again with the code in place of the password', async () => {
+	await changeAddressUntilRefusedWith(REQUIRED_OR_CODE);
+	await press('PROFILE.email_code_use');
+	await press('PROFILE.email_code_send');
+	await type('currentEmailCode', ' ab12cd34 ');
+	await save();
+
+	assert.deepEqual(saved[1], { ...saved[0], currentEmailCode: 'AB12CD34' });
+	assert.equal(inputNamed('currentEmailCode'), null);
+});
+
+test('the way back to the password sends the password alone', async () => {
+	await changeAddressUntilRefusedWith(REQUIRED_OR_CODE);
+	await press('PROFILE.email_code_use');
+	await type('currentEmailCode', 'AB12CD34');
+	await press('PROFILE.email_code_use_password');
+	assert.equal(inputNamed('currentPassword').value, '');
+	await type('currentPassword', 'typed-password');
+	await save();
+
+	assert.deepEqual(saved[1], { ...saved[0], currentPassword: 'typed-password' });
+});
+
+test('an account without a password is asked for the code only', async () => {
+	await changeAddressUntilRefusedWith(CODE_REQUIRED);
+
+	assert.ok(inputNamed('currentEmailCode'));
+	assert.ok(buttonNamed('PROFILE.email_code_send'));
+	assert.equal(buttonNamed('PROFILE.email_code_use_password'), undefined);
+});
+
+test('a wrong or expired code is said at the field, and a new one empties it', async () => {
+	await changeAddressUntilRefusedWith(CODE_REQUIRED);
+	await press('PROFILE.email_code_send');
+	answers.push(CODE_INVALID);
+	await type('currentEmailCode', 'WRONG123');
+	await save();
+	const alert = container.querySelector('[role="alert"]');
+	assert.equal(alert.textContent, 'PROFILE.email_code_wrong');
+	assert.equal(inputNamed('currentEmailCode').getAttribute('aria-describedby'), alert.id);
+	assert.equal(buttonNamed('PROFILE.email_code_use_password'), undefined);
+
+	await press('PROFILE.email_code_send_again');
+	assert.equal(calls.length, 2);
+	assert.equal(container.querySelector('[role="alert"]'), null);
+	assert.equal(inputNamed('currentEmailCode').value, '');
+});
+
+test('a new code typed before the answer about sending it stays', async () => {
+	await changeAddressUntilRefusedWith(CODE_REQUIRED);
+	const sending = Promise.withResolvers();
+	callAnswers.push(sending.promise);
+	await type('currentEmailCode', 'OLD1CODE');
+	await press('PROFILE.email_code_send');
+	await type('currentEmailCode', 'NEW1CODE');
+
+	await act(async () => sending.resolve({ data: { status: 200, message: 'OK' } }));
+
+	assert.equal(inputNamed('currentEmailCode').value, 'NEW1CODE');
+	assert.ok(buttonNamed('PROFILE.email_code_send_again'));
+});
+
+test('the proof that was sent stays on screen until the answer comes', async () => {
+	await changeAddressUntilRefusedWith(REQUIRED_OR_CODE);
+	await press('PROFILE.email_code_use');
+	await type('currentEmailCode', 'WRONG123');
+	const saving = Promise.withResolvers();
+	answers.push(saving.promise);
+	await save();
+
+	await press('PROFILE.email_code_use_password');
+	await press('PROFILE.email_code_send');
+	await act(async () => saving.resolve(CODE_INVALID));
+
+	assert.ok(inputNamed('currentEmailCode'));
+	assert.equal(container.querySelector('[role="alert"]').textContent, 'PROFILE.email_code_wrong');
+	assert.deepEqual(calls, []);
+});
+
+for (const [name, answer, sentence] of [
+	['too many requests', { statusCode: 429, message: 'Too Many Requests' }, 'PROFILE.email_code_too_many'],
+	['a refusal', { statusCode: 500, message: 'Internal Server Error' }, 'PROFILE.email_code_not_sent'],
+	['no answer', Promise.reject.bind(Promise, new Error('offline')), 'PROFILE.email_code_not_sent']
+]) {
+	test(`a code that was not sent is said at the field: ${name}`, async () => {
+		await changeAddressUntilRefusedWith(CODE_REQUIRED);
+		globalThis.callApi = () => (typeof answer === 'function' ? answer() : answer);
+		await press('PROFILE.email_code_send');
+
+		assert.equal(container.querySelector('[role="alert"]').textContent, sentence);
+		assert.ok(buttonNamed('PROFILE.email_code_send'), 'and it can be asked for again');
+		await type('currentEmailCode', 'AB12CD34');
+		assert.equal(container.querySelector('[role="alert"]'), null);
+	});
+}
+
+test("a site's own form that draws the password alone is not asked for a code", async () => {
+	let form;
+	const OwnForm = () => {
+		form = kit.useProfileForm({ asksCurrentPassword: true });
+		return null;
+	};
+	await act(async () => root.render(React.createElement(OwnForm)));
+	await act(async () => form.handleInputChange({ target: { name: 'email', value: NEW_ADDRESS } }));
+	answers.push(REQUIRED_OR_CODE, CODE_REQUIRED);
+	await act(async () => form.handleSubmit({ preventDefault() {} }));
+	assert.equal(form.currentPassword.isAsked, true);
+	assert.equal(form.currentPassword.hasChoice, false);
+
+	await act(async () => form.currentPassword.type('typed-password'));
+	await act(async () => form.handleSubmit({ preventDefault() {} }));
+	assert.equal(saved[1].currentPassword, 'typed-password');
+	assert.deepEqual(form.errors, [CODE_REQUIRED.message]);
+	assert.equal(form.currentPassword.usesEmailCode, false);
 });
 
 test('with the old address back, the rest of the profile saves without the password', async () => {

@@ -5,20 +5,23 @@ export function emailResetRequest({
 	bearer_token,
 	tenantId,
 	email,
-	currentPassword
+	currentPassword,
+	currentEmailCode
 }: {
 	bearer_token: string | any;
 	tenantId?: string;
 	email: string;
 	/** Only when the person typed it: Gauzy checks any current password it receives, and refuses an empty one. */
 	currentPassword?: string;
+	/** In place of the password: the sign-in code e-mailed to the address the account has now. It works once. */
+	currentEmailCode?: string;
 }) {
 	return serverFetch<any>({
 		path: `/email-reset/request-change-email`,
 		method: 'POST',
 		bearer_token,
 		tenantId,
-		body: { email, currentPassword }
+		body: { email, currentPassword, currentEmailCode }
 	});
 }
 

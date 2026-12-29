@@ -53,6 +53,21 @@ describe('useAccountPassword', () => {
 		});
 	});
 
+	it('sends the e-mailed code with the new password, and no current password', async () => {
+		mockUpdateUserPassword.mockResolvedValue(undefined);
+		const { result } = renderHook(() => useAccountPassword(), { wrapper });
+
+		await act(async () => {
+			await result.current.savePassword('new-password', undefined, 'ABCD1234');
+		});
+
+		expect(mockUpdateUserPassword).toHaveBeenCalledWith({
+			userId: 'user-1',
+			password: 'new-password',
+			currentEmailCode: 'ABCD1234'
+		});
+	});
+
 	it.each([
 		['a save', () => mockUpdateUserPassword.mockResolvedValue(undefined)],
 		['a refused save', () => mockUpdateUserPassword.mockRejectedValue(new Error('Refused'))]

@@ -194,5 +194,6 @@
 	"myWorkScreen.taskFieldPlaceholder": "form.TASK_INPUT_PLACEHOLDER",
 	"settingScreen.contact.currentPassword": "settings.profile.CURRENT_PASSWORD",
 	"settingScreen.contact.currentPasswordNeeded": "settings.profile.CURRENT_PASSWORD_NEEDED",
-	"settingScreen.contact.currentPasswordTooMany": "toasts.REASONS.TOO_MANY"
+	"settingScreen.contact.currentPasswordTooMany": "toasts.REASONS.TOO_MANY",
+	"settingScreen.contact.emailCodeSend": "settings.sessions.SEND_CODE"
 }

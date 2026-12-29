@@ -99,6 +99,15 @@ export function sendAuthCodeRequest(email: string) {
 	});
 }
 
+/** The sign-in code without the sign-in link, to confirm a change of the account: the link would use the code up. */
+export function sendCodeAloneRequest(email: string) {
+	return serverFetch<{ status: number; message: string | 'ok' }>({
+		path: '/auth/signin.email',
+		method: 'POST',
+		body: { email, codeOnly: true }
+	});
+}
+
 // auth/signin.email/confirm Gives response with tenantId's
 export function verifyAuthCodeRequest(email: string, code: string) {
 	return serverFetch<IEmailAndCodeConfirmResponse>({

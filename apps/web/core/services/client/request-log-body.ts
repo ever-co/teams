@@ -1,13 +1,15 @@
 /**
  * Body fields that carry a secret in clear text: a password (`hash` is the new password of `PUT /user/:id`,
- * `currentPassword` the one a change of address or password is confirmed with), a sign-in code or a two-factor proof
- * (`code`, `recoveryCode`), the challenge a two-factor sign-in sends back, and the refresh token that renews a session.
+ * `currentPassword` the one a change of address or password is confirmed with), a sign-in code (`code`, and
+ * `currentEmailCode` where it confirms such a change) or a two-factor proof (`code`, `recoveryCode`), the challenge a
+ * two-factor sign-in sends back, and the refresh token that renews a session.
  */
 const SECRET_BODY_FIELDS = new Set([
 	'hash',
 	'password',
 	'confirmPassword',
 	'currentPassword',
+	'currentEmailCode',
 	'code',
 	'recoveryCode',
 	'challenge',

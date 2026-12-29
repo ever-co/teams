@@ -192,7 +192,18 @@
 		"update_profil": "Mettre à jour le profil",
 		"current_password_needed": "Entrez votre mot de passe actuel pour changer d'adresse e-mail.",
 		"current_password_wrong": "Ce n'est pas votre mot de passe actuel. Rien n'a été modifié.",
-		"current_password_unknown": "Pas encore de mot de passe, ou oublié ? Choisissez « Mot de passe oublié ? » sur la page de connexion d'Ever Teams, puis connectez-vous avec le nouveau et réessayez."
+		"current_password_unknown": "Pas encore de mot de passe, ou oublié ? Choisissez « Mot de passe oublié ? » sur la page de connexion d'Ever Teams, puis connectez-vous avec le nouveau et réessayez.",
+		"email_code": "Code reçu par e-mail",
+		"enter_email_code": "Entrez le code",
+		"email_code_use": "Utiliser plutôt un code envoyé par e-mail",
+		"email_code_use_password": "Utiliser plutôt votre mot de passe actuel",
+		"email_code_send": "Envoyer le code",
+		"email_code_send_again": "Renvoyer",
+		"email_code_needed": "Envoyez un code à {{email}}, puis entrez-le ici.",
+		"email_code_sent": "Entrez le code envoyé à {{email}}.",
+		"email_code_wrong": "Ce code est incorrect ou expiré. Rien n'a été modifié. Envoyez un nouveau code, puis réessayez.",
+		"email_code_not_sent": "Le code n'a pas été envoyé. Réessayez dans un instant.",
+		"email_code_too_many": "Trop de tentatives. Patientez un instant, puis réessayez."
 	},
 	"ACCOUNT_DELETION_FORM": {
 		"title": "Supprimer le compte",

@@ -3,10 +3,9 @@
 import { type FormEvent, useId, useState } from 'react';
 import { toast } from 'sonner';
 import { type DottedLanguageObjectStringPaths, useTranslations } from 'next-intl';
-import { Button } from '@/core/components/duplicated-components/_button';
-import { Input } from '@/core/components/common/input';
-import { LogOut, Shield, Spinner } from '@/core/components/icons';
+import { LogOut, Shield } from '@/core/components/icons';
 import { ConfirmDestructiveDialog } from '@/core/components/settings/kit/danger';
+import { useCodeSending } from '@/core/hooks/settings/use-code-sending';
 import {
 	type IUserSessionSignOutOthersInput,
 	nextProofAfter,
@@ -14,7 +13,9 @@ import {
 	USER_SESSION_REFUSAL
 } from '@/core/lib/auth/user-sessions';
 import { errorReasonKeyOf, errorStatusOf, gauzyErrorCodeOf } from '@/core/lib/utils/error-feedback';
+import { CodeField } from './code-field';
 import { CurrentPasswordInput } from './current-password-input';
+import { ProofSwitch } from './proof-switch';
 
 type Translate = ReturnType<typeof useTranslations>;
 
@@ -76,66 +77,6 @@ function otherProofOf(proof: TSessionProof): TSessionProof {
 	return 'password';
 }
 
-type CodeFieldProps = {
-	fieldId: string;
-	/** The id of the sentence that says why the last try failed, when there is one. */
-	errorId?: string;
-	email: string;
-	value: string;
-	isCodeSent: boolean;
-	isSendingCode: boolean;
-	onChange: (value: string) => void;
-	onSendCode: () => void;
-};
-
-function CodeField({
-	fieldId,
-	errorId,
-	email,
-	value,
-	isCodeSent,
-	isSendingCode,
-	onChange,
-	onSendCode
-}: Readonly<CodeFieldProps>) {
-	const t = useTranslations();
-	let hint = t('settings.sessions.CODE_HINT', { email });
-	let sendLabel = t('settings.sessions.SEND_CODE');
-	if (isCodeSent) {
-		hint = t('settings.sessions.CODE_SENT', { email });
-		sendLabel = t('settings.sessions.SEND_CODE_AGAIN');
-	}
-	return (
-		<div className="flex flex-col gap-1.5">
-			<p className="text-xs text-pretty text-muted-foreground">{hint}</p>
-			<Button
-				type="button"
-				variant="outline"
-				size="sm"
-				disabled={isSendingCode}
-				onClick={onSendCode}
-				className="self-start"
-			>
-				{isSendingCode && <Spinner className="size-3.5 animate-spin" />}
-				{sendLabel}
-			</Button>
-			<label htmlFor={fieldId} className="mt-1 text-xs text-muted-foreground">
-				{t('settings.sessions.CODE_LABEL')}
-			</label>
-			<Input
-				id={fieldId}
-				value={value}
-				onChange={(event) => onChange(event.target.value)}
-				autoComplete="one-time-code"
-				spellCheck={false}
-				aria-invalid={Boolean(errorId)}
-				aria-describedby={errorId}
-				className="h-8"
-			/>
-		</div>
-	);
-}
-
 /**
  * Confirms "Sign out other sessions": the person proves it is them with the account's password, or for an account
  * without one with the code of the sign-in code e-mail. Gauzy tells which of the two the account needs when the other
@@ -157,8 +98,7 @@ export function SignOutOthersDialog({
 	/** Why the dialog now asks for the other proof, after Gauzy refused the one sent. */
 	const [notice, setNotice] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
-	const [isCodeSent, setIsCodeSent] = useState(false);
-	const [isSendingCode, setIsSendingCode] = useState(false);
+	const { isCodeSent, isSendingCode, send, forget: forgetSending } = useCodeSending();
 	const [isPending, setIsPending] = useState(false);
 	const [wasOpen, setWasOpen] = useState(open);
 	if (open !== wasOpen) {
@@ -168,7 +108,7 @@ export function SignOutOthersDialog({
 		setCode('');
 		setNotice(null);
 		setError(null);
-		setIsCodeSent(false);
+		forgetSending();
 	}
 
 	const isPassword = proof === 'password';
@@ -177,7 +117,7 @@ export function SignOutOthersDialog({
 	if (error) {
 		fieldErrorId = errorId;
 	}
-	const typedCode = code.trim();
+	const typedCode = code.trim().toUpperCase();
 	let hasProof = typedCode.length > 0;
 	let input: IUserSessionSignOutOthersInput = { code: typedCode };
 	let switchLabel = t('settings.sessions.USE_PASSWORD');
@@ -195,14 +135,10 @@ export function SignOutOthersDialog({
 
 	const sendCode = async () => {
 		setError(null);
-		setIsSendingCode(true);
 		try {
-			await onSendCode();
-			setIsCodeSent(true);
+			await send(onSendCode);
 		} catch (failure) {
 			setError(t('settings.sessions.CODE_NOT_SENT', { reason: reasonOf(failure, t) }));
-		} finally {
-			setIsSendingCode(false);
 		}
 	};
 
@@ -278,16 +214,11 @@ export function SignOutOthersDialog({
 					</p>
 				)}
 				{/* Kept while a sign-out is pending: its refusal names the proof it sent, under that proof's field */}
-				<Button
-					type="button"
-					variant="link"
-					size="sm"
+				<ProofSwitch
+					label={switchLabel}
 					disabled={isPending}
-					onClick={() => switchTo(otherProofOf(proof), null)}
-					className="h-auto self-start px-0 text-xs"
-				>
-					{switchLabel}
-				</Button>
+					onSwitch={() => switchTo(otherProofOf(proof), null)}
+				/>
 			</form>
 		</ConfirmDestructiveDialog>
 	);

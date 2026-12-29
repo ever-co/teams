@@ -105,6 +105,20 @@ export function gauzyErrorCodeOf(error: unknown): string | null {
 	return code;
 }
 
+/** A field Gauzy's refusal carries beside its code: in its body, or in the details `ApiErrorService` keeps of it. */
+export function gauzyErrorFieldOf(error: unknown, field: string): unknown {
+	if (!isRecord(error)) {
+		return undefined;
+	}
+	const body = bodyOf(error);
+	const details = body.details;
+	if (isRecord(details) && field in details) {
+		return details[field];
+	}
+
+	return body[field];
+}
+
 function refusedFieldOf(error: Record<string, unknown>): unknown {
 	const details = bodyOf(error).details;
 	if (!isRecord(details)) {

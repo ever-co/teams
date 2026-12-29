@@ -4,20 +4,23 @@ export function emailResetRequest({
 	bearer_token,
 	tenantId,
 	email,
-	currentPassword
+	currentPassword,
+	currentEmailCode
 }: {
 	bearer_token: string | any;
 	tenantId?: string;
 	email: string;
 	/** Sent only when the person typed it: left out of the body otherwise. */
 	currentPassword?: string;
+	/** Sent only when the person confirms with the code e-mailed to their current address. */
+	currentEmailCode?: string;
 }) {
 	return serverFetch<any>({
 		path: `/email-reset/request-change-email`,
 		method: 'POST',
 		bearer_token,
 		tenantId,
-		body: { email, currentPassword }
+		body: { email, currentPassword, currentEmailCode }
 	});
 }
 

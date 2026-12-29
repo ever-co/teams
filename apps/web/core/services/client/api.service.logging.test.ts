@@ -233,6 +233,13 @@ describe('requestBodyForLog', () => {
 		});
 	});
 
+	it('hides the e-mailed code a change of address or password is confirmed with', () => {
+		expect(requestBodyForLog({ email: 'new@example.com', currentEmailCode: 'ABCD1234' })).toEqual({
+			email: 'new@example.com',
+			currentEmailCode: '[hidden]'
+		});
+	});
+
 	it('hides a refresh token, which renews a session as a password would open one', () => {
 		expect(requestBodyForLog({ refresh_token: 'r', organizationId: 'o' })).toEqual({
 			refresh_token: '[hidden]',
