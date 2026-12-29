@@ -503,7 +503,16 @@
 			"currentPasswordWrong": "Esta não é a sua senha atual. Seu e-mail não foi alterado.",
 			"currentPasswordUnknown": "Ainda não tem senha ou esqueceu? Escolha “Esqueceu a senha?” na página de login do aplicativo web e tente novamente aqui.",
 			"currentPasswordTooMany": "Tentativas demais. Aguarde um momento e tente de novo.",
-			"emailCodeNotSent": "O código não foi enviado. Tente novamente em instantes."
+			"emailCodeNotSent": "O código não foi enviado. Tente novamente em instantes.",
+			"emailCode": "Código do seu e-mail",
+			"emailCodeUse": "Usar um código enviado ao seu e-mail",
+			"emailCodeUsePassword": "Usar sua senha atual",
+			"emailCodeSend": "Enviar código",
+			"emailCodeSendAgain": "Enviar de novo",
+			"emailCodeNeeded": "Envie um código para {email} e digite-o aqui.",
+			"emailCodeSent": "Digite o código que enviamos para {email}.",
+			"emailCodeWrong": "Este código está errado ou expirou. Seu e-mail não foi alterado. Envie um novo código e tente de novo.",
+			"emailNotChanged": "Seu e-mail não foi alterado. Tente novamente em instantes."
 		},
 		"changeTimezone": {
 			"mainTitle": "Alterar Fuso Horário",

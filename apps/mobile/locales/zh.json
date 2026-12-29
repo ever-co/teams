@@ -503,7 +503,16 @@
 			"currentPasswordWrong": "这不是你的当前密码。邮箱未更改。",
 			"currentPasswordUnknown": "还没有密码，或忘记了密码？请在网页应用的登录页选择“忘记密码？”，然后回到这里重试。",
 			"currentPasswordTooMany": "尝试次数过多，请稍候再试。",
-			"emailCodeNotSent": "验证码未发送。请稍后重试。"
+			"emailCodeNotSent": "验证码未发送。请稍后重试。",
+			"emailCode": "邮件中的验证码",
+			"emailCodeUse": "改用发送到邮箱的验证码",
+			"emailCodeUsePassword": "改用当前密码",
+			"emailCodeSend": "发送验证码",
+			"emailCodeSendAgain": "重新发送",
+			"emailCodeNeeded": "将验证码发送至 {email}，然后在此输入。",
+			"emailCodeSent": "请输入我们发送至 {email} 的验证码。",
+			"emailCodeWrong": "验证码错误或已过期。邮箱未更改。请发送新的验证码后重试。",
+			"emailNotChanged": "邮箱未更改。请稍后重试。"
 		},
 		"changeTimezone": {
 			"mainTitle": "更改时区",

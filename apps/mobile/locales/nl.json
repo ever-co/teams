@@ -503,7 +503,16 @@
 			"currentPasswordWrong": "Dit is niet je huidige wachtwoord. Je e-mailadres is niet gewijzigd.",
 			"currentPasswordUnknown": "Nog geen wachtwoord, of vergeten? Kies “Wachtwoord vergeten?” op de inlogpagina van de webapp en probeer het hier opnieuw.",
 			"currentPasswordTooMany": "Te veel pogingen. Wacht even en probeer het dan opnieuw.",
-			"emailCodeNotSent": "De code is niet verzonden. Probeer het zo opnieuw."
+			"emailCodeNotSent": "De code is niet verzonden. Probeer het zo opnieuw.",
+			"emailCode": "Code uit je e-mail",
+			"emailCodeUse": "Gebruik in plaats daarvan een code per e-mail",
+			"emailCodeUsePassword": "Gebruik in plaats daarvan je huidige wachtwoord",
+			"emailCodeSend": "Code versturen",
+			"emailCodeSendAgain": "Opnieuw versturen",
+			"emailCodeNeeded": "Verstuur een code naar {email} en vul die hier in.",
+			"emailCodeSent": "Vul de code in die we naar {email} hebben gestuurd.",
+			"emailCodeWrong": "Deze code is onjuist of verlopen. Je e-mailadres is niet gewijzigd. Verstuur een nieuwe code en probeer het dan opnieuw.",
+			"emailNotChanged": "Je e-mailadres is niet gewijzigd. Probeer het zo opnieuw."
 		},
 		"changeTimezone": {
 			"mainTitle": "Tijdzone wijzigen",
