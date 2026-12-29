@@ -113,6 +113,10 @@ function detailsOf(data: ApiErrorResponse | undefined): ApiErrorResponse['detail
 	// A sign-in that asks for a second factor answers its challenge, and a refusal for too many codes says how long
 	// to wait: both are kept so the sign-in can ask for the code, or say when to try again.
 	Object.assign(kept, twoFactorFieldsOf(data));
+	// A refused change of address or password says whether an e-mailed code can confirm it instead of the password
+	if ((data as { acceptsEmailCode?: unknown } | undefined)?.acceptsEmailCode === true) {
+		kept.acceptsEmailCode = true;
+	}
 	const details = data?.details;
 	if (details) {
 		return { ...details, ...kept };
