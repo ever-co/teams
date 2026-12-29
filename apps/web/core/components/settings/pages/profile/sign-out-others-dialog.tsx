@@ -14,6 +14,7 @@ import {
 	USER_SESSION_REFUSAL
 } from '@/core/lib/auth/user-sessions';
 import { errorReasonKeyOf, errorStatusOf, gauzyErrorCodeOf } from '@/core/lib/utils/error-feedback';
+import { CurrentPasswordInput } from './current-password-input';
 
 type Translate = ReturnType<typeof useTranslations>;
 
@@ -73,35 +74,6 @@ function otherProofOf(proof: TSessionProof): TSessionProof {
 		return 'code';
 	}
 	return 'password';
-}
-
-type PasswordFieldProps = {
-	fieldId: string;
-	/** The id of the sentence that says why the last try failed, when there is one. */
-	errorId?: string;
-	value: string;
-	onChange: (value: string) => void;
-};
-
-function PasswordField({ fieldId, errorId, value, onChange }: Readonly<PasswordFieldProps>) {
-	const t = useTranslations();
-	return (
-		<div className="flex flex-col gap-1.5">
-			<label htmlFor={fieldId} className="text-xs text-muted-foreground">
-				{t('settings.sessions.PASSWORD_LABEL')}
-			</label>
-			<Input
-				id={fieldId}
-				type="password"
-				value={value}
-				onChange={(event) => onChange(event.target.value)}
-				autoComplete="current-password"
-				aria-invalid={Boolean(errorId)}
-				aria-describedby={errorId}
-				className="h-8"
-			/>
-		</div>
-	);
 }
 
 type CodeFieldProps = {
@@ -279,7 +251,14 @@ export function SignOutOthersDialog({
 			<form onSubmit={submit} className="flex flex-col gap-2">
 				{notice && <p className="text-[13px] text-pretty text-foreground">{notice}</p>}
 				{isPassword && (
-					<PasswordField fieldId={fieldId} errorId={fieldErrorId} value={password} onChange={setPassword} />
+					<CurrentPasswordInput
+						fieldId={fieldId}
+						label={t('settings.sessions.PASSWORD_LABEL')}
+						describedBy={fieldErrorId}
+						isInvalid={Boolean(fieldErrorId)}
+						value={password}
+						onChange={setPassword}
+					/>
 				)}
 				{!isPassword && (
 					<CodeField

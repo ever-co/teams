@@ -14,11 +14,13 @@ import {
 } from '@/core/components/settings/kit/settings-page';
 import { AUTH_CODE_LENGTH } from '@/core/constants/config/constants';
 import { useAccountEmail } from '@/core/hooks/settings/use-account-email';
+import { useCurrentPasswordAsk } from '@/core/hooks/settings/use-current-password-ask';
 import { useEmailVerificationStatus } from '@/core/hooks/auth/use-email-verification-status';
 import { asksForEmailVerification, wasVerificationEmailSent } from '@/core/lib/auth/email-verification';
 import { cn } from '@/core/lib/helpers';
 import { errorReasonKeyOf } from '@/core/lib/utils/error-feedback';
 import { emailChangeProblemOf, EmailChangeProblem } from '@/core/lib/utils/settings-profile';
+import { CurrentPasswordField } from './current-password-field';
 import { EmailVerificationPanel } from './email-verification-panel';
 
 type EmailStep = 'read' | 'address' | 'code';
@@ -75,6 +77,7 @@ export function EmailRow() {
 		confirmVerification,
 		isConfirmingVerification
 	} = useAccountEmail();
+	const currentPassword = useCurrentPasswordAsk();
 	const [step, setStep] = useState<EmailStep>('read');
 	const [draft, setDraft] = useState('');
 	const [requestedEmail, setRequestedEmail] = useState('');
@@ -102,6 +105,7 @@ export function EmailRow() {
 		setDraft('');
 		setCode('');
 		setError(null);
+		currentPassword.forget();
 	};
 
 	const startChange = () => {
@@ -111,15 +115,35 @@ export function EmailRow() {
 		setStep('address');
 	};
 
+	const sendCode = (email: string) => {
+		if (currentPassword.isAsked) {
+			return sendChangeCode(email, currentPassword.value);
+		}
+		return sendChangeCode(email);
+	};
+
+	// The password is not kept once a code went out, so a new code asks for it again, where the address is typed
+	const askForCurrentPassword = (email: string) => {
+		setDraft(email);
+		setCode('');
+		setStatus('');
+		setStep('address');
+	};
+
 	const requestCode = async (email: string) => {
 		setError(null);
 		try {
-			await sendChangeCode(email);
+			await sendCode(email);
+			currentPassword.forget();
 			setRequestedEmail(email);
 			setCode('');
 			setStep('code');
 			return true;
 		} catch (failure) {
+			if (currentPassword.askAfter(failure)) {
+				askForCurrentPassword(email);
+				return false;
+			}
 			const reason = reasonOf(failure);
 			const message = t('settings.profile.EMAIL_SEND_FAILED', { reason });
 			setError(message);
@@ -137,6 +161,9 @@ export function EmailRow() {
 		if (problem) {
 			const message = t(problemKeyOf(problem));
 			setError(message);
+			return;
+		}
+		if (currentPassword.askIfEmpty()) {
 			return;
 		}
 		await requestCode(email);
@@ -214,6 +241,11 @@ export function EmailRow() {
 							setError(null);
 						}}
 						className="h-8"
+					/>
+					<CurrentPasswordField
+						fieldId={`${fieldId}-current`}
+						currentPassword={currentPassword}
+						isBusy={isSendingChangeCode}
 					/>
 					{errorLine}
 					<div className="flex justify-end gap-2">

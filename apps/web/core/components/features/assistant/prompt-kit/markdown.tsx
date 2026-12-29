@@ -83,6 +83,18 @@ const INITIAL_COMPONENTS: Partial<Components> = {
 			</CodeBlock>
 		);
 	},
+	// An answer can follow instructions hidden in a pasted text or an attached file. Loading a picture sends its address,
+	// with whatever the answer wrote into it, to a host the reader did not choose: it opens on a click instead.
+	img: function PictureLink({ src, alt }) {
+		if (typeof src !== 'string' || src === '') {
+			return <>{alt}</>;
+		}
+		return (
+			<a href={src} target="_blank" rel="noopener noreferrer">
+				{alt || src}
+			</a>
+		);
+	},
 	pre: function PreComponent({ children }) {
 		return <>{children}</>;
 	},

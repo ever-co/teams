@@ -7,11 +7,18 @@ import {
 	TEmailResetSuccessResponse
 } from '@/core/types/schemas';
 
+export interface EmailResetRequest {
+	email: string;
+	/** Only when the person typed it: Gauzy checks any current password it receives, and refuses an empty one. */
+	currentPassword?: string;
+}
+
 class EmailResetService extends APIService {
-	resetEmail = async (email: string): Promise<TEmailResetSuccessResponse> => {
+	resetEmail = async ({ email, currentPassword }: EmailResetRequest): Promise<TEmailResetSuccessResponse> => {
 		try {
 			const response = await this.post<TEmailResetSuccessResponse>(`/email-reset/request-change-email`, {
-				email
+				email,
+				currentPassword
 			});
 
 			// Validate API response using utility function

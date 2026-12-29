@@ -497,7 +497,13 @@
 			"phonePlaceholder": "Número de teléfono",
 			"emailNotValid": "Por favor provea un Email válido",
 			"phoneNotValid": "Por favor provea un Número de Teléfono válido",
-			"changeEmailTitle": "¿Cambiar a un nuevo correo?"
+			"changeEmailTitle": "¿Cambiar a un nuevo correo?",
+			"currentPassword": "Contraseña actual",
+			"currentPasswordNeeded": "Introduce tu contraseña actual para hacer este cambio.",
+			"currentPasswordWrong": "Esta no es tu contraseña actual. Tu correo no se cambió.",
+			"currentPasswordUnknown": "¿Aún no tienes contraseña o la olvidaste? Elige «¿Olvidaste tu contraseña?» en la página de inicio de sesión de la aplicación web y vuelve a intentarlo aquí.",
+			"currentPasswordTooMany": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
+			"emailCodeNotSent": "No se envió el código. Vuelve a intentarlo en un momento."
 		},
 		"changeTimezone": {
 			"mainTitle": "Cambiar la zona horaria",

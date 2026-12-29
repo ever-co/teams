@@ -3,11 +3,20 @@ import { IUserUpdateInput } from '@ever-teams/toolkit-types';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccessToken } from './useAccessToken';
+import { useCurrentPasswordAsk } from './useCurrentPasswordAsk';
 import { getErrorMessage, reportError, toast } from '@ever-teams/toolkit-ui';
 import { useTeamsContext } from '@lib/context/teams-context';
 import { useKitOptions } from '@components/teams-provider/kit-options';
 
-const useProfileForm = () => {
+interface UseProfileFormOptions {
+	/**
+	 * The form draws `currentPassword`, the field for a change of address the API refused without it. Without this,
+	 * that refusal is told in `errors`, as any other.
+	 */
+	asksCurrentPassword?: boolean;
+}
+
+const useProfileForm = ({ asksCurrentPassword = false }: UseProfileFormOptions = {}) => {
 	const { authenticatedUser: user, setAuthenticatedUser, selectedOrganization } = useTeamsContext();
 	const { api } = useKitOptions();
 	const [formData, setFormData] = useState<{
@@ -35,6 +44,16 @@ const useProfileForm = () => {
 	const [errors, setErrors] = useState<string[]>([]);
 	const { accessToken: token } = useAccessToken();
 	const { t } = useTranslation();
+	const currentPassword = useCurrentPasswordAsk();
+	// The API asks for it over the address alone: with the old address back, the rest of the profile saves without it
+	const changesAddress = formData.email !== user?.email;
+	const isPasswordAsked = currentPassword.isAsked && changesAddress;
+	const canAskPassword = asksCurrentPassword && changesAddress;
+
+	const typeCurrentPassword = (typed: string) => {
+		setErrors([]);
+		currentPassword.type(typed);
+	};
 
 	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setErrors([]);
@@ -72,6 +91,12 @@ const useProfileForm = () => {
 			return;
 		}
 
+		if (isPasswordAsked && !currentPassword.value) {
+			currentPassword.askAgain();
+			setLoading(false);
+			return;
+		}
+
 		// if (formData.password !== formData.confirmPassword) {
 		// 	setErrors([t('ERROR.passwords_not_match')]);
 		// 	setLoading(false);
@@ -99,6 +124,7 @@ const useProfileForm = () => {
 		};
 
 		if (password) body.hash = password;
+		if (isPasswordAsked) body.currentPassword = currentPassword.value;
 
 		try {
 			const registrationResponse = await updateUser(
@@ -124,6 +150,11 @@ const useProfileForm = () => {
 				return;
 			}
 
+			if (canAskPassword && currentPassword.askAfter(registrationResponse)) {
+				setLoading(false);
+				return;
+			}
+
 			if ('error' in registrationResponse) {
 				setErrors([
 					typeof registrationResponse.message == 'string'
@@ -142,6 +173,7 @@ const useProfileForm = () => {
 				variant: 'default'
 			});
 
+			currentPassword.forget();
 			setAuthenticatedUser({ data: registrationResponse, loading: false });
 		} catch (error) {
 			reportError(getErrorMessage(error));
@@ -172,7 +204,8 @@ const useProfileForm = () => {
 		handleSelectChange,
 		loading,
 		handleSubmit,
-		errors
+		errors,
+		currentPassword: { ...currentPassword, isAsked: isPasswordAsked, type: typeCurrentPassword }
 	};
 };
 

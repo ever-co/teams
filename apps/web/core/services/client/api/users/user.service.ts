@@ -11,6 +11,13 @@ import {
 	TDeleteResponse
 } from '@/core/types/schemas';
 
+export interface PasswordUpdate {
+	userId: string;
+	password: string;
+	/** Only when the person typed it: Gauzy checks any current password it receives, and refuses an empty one. */
+	currentPassword?: string;
+}
+
 class UserService extends APIService {
 	deleteUser = async (userId: string): Promise<TDeleteResponse> => {
 		try {
@@ -123,8 +130,8 @@ class UserService extends APIService {
 	 * Sets the signed-in account's password: Gauzy's profile route takes it in clear text as `hash` and hashes it
 	 * (`PUT /user/:id`, the body its own profile form sends). The proxy route forwards it to the same call.
 	 */
-	updateUserPassword = async ({ userId, password }: { userId: string; password: string }): Promise<void> => {
-		await this.put<TUser>(`/user/${userId}`, { hash: password });
+	updateUserPassword = async ({ userId, password, currentPassword }: PasswordUpdate): Promise<void> => {
+		await this.put<TUser>(`/user/${userId}`, { hash: password, currentPassword });
 		noteProfileSaved();
 	};
 

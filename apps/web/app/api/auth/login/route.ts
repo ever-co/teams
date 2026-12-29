@@ -16,8 +16,12 @@ import { pickTokenOrganization } from '@/core/lib/auth/jwt-utils';
 import { invitedPersonNames } from '@/core/lib/auth/invited-person-names';
 import { inviteAcceptRefusalAnswer } from '@/core/lib/auth/invite-sign-in-first';
 import { unwrapRejection } from '@/core/services/server/fetch';
+import { refuseForeignForm } from '@/core/services/server/same-origin-request';
 
 export async function POST(req: Request) {
+	const refused = refuseForeignForm(req);
+	if (refused) return refused;
+
 	const body = (await req.json()) as unknown as ILoginDataAPI;
 	let loginResponse: IAuthResponse | null = null;
 

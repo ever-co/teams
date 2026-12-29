@@ -12,32 +12,57 @@ export interface RateLimitVerdict {
 	retryAfterSeconds: number;
 }
 
-interface RateLimitStore {
-	__everTeamsAiCalls?: Map<string, number[]>;
+interface CountedCalls {
+	times: number[];
+	/** When the latest of these calls leaves its window: from then on the entry counts for nothing. */
+	expiresAt: number;
 }
+
+interface RateLimitStore {
+	__everTeamsAiCalls?: Map<string, CountedCalls>;
+	__everTeamsAiCallsSweepAt?: number;
+}
+
+const SWEEP_INTERVAL_MS = 60_000;
 
 const store = globalThis as RateLimitStore;
 
 /** Kept in process memory, like the provider pauses: each instance counts its own calls, no database write. */
 function callsByKey() {
-	store.__everTeamsAiCalls ??= new Map<string, number[]>();
+	store.__everTeamsAiCalls ??= new Map<string, CountedCalls>();
 	return store.__everTeamsAiCalls;
+}
+
+/** Each surface has its own window, so an entry goes by its own expiry, never by the window of the call being made. */
+function dropExpiredCalls(now: number) {
+	const sweepAt = store.__everTeamsAiCallsSweepAt ?? 0;
+	if (now < sweepAt) {
+		return;
+	}
+	store.__everTeamsAiCallsSweepAt = now + SWEEP_INTERVAL_MS;
+	for (const [key, counted] of callsByKey()) {
+		if (counted.expiresAt <= now) {
+			callsByKey().delete(key);
+		}
+	}
 }
 
 function take(key: string, limit: number, windowMs: number): RateLimitVerdict {
 	const now = Date.now();
+	dropExpiredCalls(now);
 	const windowStart = now - windowMs;
-	const calls = callsByKey().get(key) ?? [];
+	const expiresAt = now + windowMs;
+	const calls = callsByKey().get(key)?.times ?? [];
 	const recent = calls.filter((time) => time > windowStart);
 	if (recent.length >= limit) {
 		const oldest = recent[0];
 		const waitMs = oldest + windowMs - now;
 		const retryAfterSeconds = Math.max(Math.ceil(waitMs / 1000), 1);
-		callsByKey().set(key, recent);
+		callsByKey().set(key, { times: recent, expiresAt });
 		return { allowed: false, retryAfterSeconds };
 	}
 	recent.push(now);
-	callsByKey().set(key, recent);
+	callsByKey().set(key, { times: recent, expiresAt });
 	return { allowed: true, retryAfterSeconds: 0 };
 }
 

@@ -810,5 +810,25 @@
 	{
 		"id": "removed:testNames:apps/cli/test/login.test.mjs::a token typed as an argument, as with ever-teams login \"$EVER_TEAMS_TOKEN\", is never printed::#1",
 		"reason": "Renamed to 'a token typed as an argument, as with teams login \"$EVER_TEAMS_TOKEN\", is never printed' with the CLI's short command (#6014): the same check."
+	},
+	{
+		"id": "removed:navigation:apps/web/core/components/settings/pages/profile/password-row.tsx::FORGOT_PASSWORD_PATH=/auth/forgot-password::#1",
+		"reason": "Moved unchanged to forgot-password-link.tsx beside it, which the password row and the current password field both show."
+	},
+	{
+		"id": "removed:navigation:apps/web/core/components/settings/pages/profile/password-row.tsx::constant=FORGOT_PASSWORD_PATH::#1",
+		"reason": "Moved unchanged to forgot-password-link.tsx beside it, which the password row and the current password field both show."
+	},
+	{
+		"id": "removed:navigation:apps/web/core/components/settings/pages/profile/password-row.tsx::href=/auth/forgot-password::#1",
+		"reason": "Moved unchanged to forgot-password-link.tsx beside it, which the password row and the current password field both show."
+	},
+	{
+		"id": "removed:navigation:packages/toolkit/builder/components/auth/auth-password.tsx::router.push=<dynamic:returnUrl>::#1",
+		"reason": "The return address comes from the URL, so it goes through returnPathOf first. The push stays: router.push(returnPathOf(returnUrl, window.location.origin))."
+	},
+	{
+		"id": "removed:navigation:packages/toolkit/builder/components/auth/authentication.tsx::router.push=<dynamic:returnUrl>::#1",
+		"reason": "The return address comes from the URL, so it goes through returnPathOf first. The push stays: router.push(returnPathOf(returnUrl, window.location.origin))."
 	}
 ]

@@ -219,6 +219,8 @@ export interface IUserUpdateInput extends IUserCreateInput {
 	id?: string;
 	organizationId?: string;
 	tenantId?: string;
+	/** The password the account has now, for a change of its password or address. The API refuses an empty one. */
+	currentPassword?: string;
 }
 
 export interface IRelationalImageAsset {

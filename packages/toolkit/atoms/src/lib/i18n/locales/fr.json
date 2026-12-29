@@ -189,7 +189,10 @@
 	},
 	"PROFILE": {
 		"title": "Information sur le compte",
-		"update_profil": "Mettre à jour le profil"
+		"update_profil": "Mettre à jour le profil",
+		"current_password_needed": "Entrez votre mot de passe actuel pour changer d'adresse e-mail.",
+		"current_password_wrong": "Ce n'est pas votre mot de passe actuel. Rien n'a été modifié.",
+		"current_password_unknown": "Pas encore de mot de passe, ou oublié ? Choisissez « Mot de passe oublié ? » sur la page de connexion d'Ever Teams, puis connectez-vous avec le nouveau et réessayez."
 	},
 	"ACCOUNT_DELETION_FORM": {
 		"title": "Supprimer le compte",
