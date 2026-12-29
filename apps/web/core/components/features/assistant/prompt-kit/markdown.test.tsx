@@ -73,6 +73,14 @@ describe('Markdown of an assistant answer', () => {
 		expect(links[0].textContent).toBe('Quarterly chart');
 	});
 
+	it('names a linked picture without a description by the address the link opens', () => {
+		render(<Markdown>{`[![](${PICTURE})](https://example.com/report)`}</Markdown>);
+
+		const link = screen.getByRole('link');
+		expect(link.getAttribute('href')).toBe('https://example.com/report');
+		expect(link.textContent).toBe('https://example.com/report');
+	});
+
 	it('still draws the text of an answer', () => {
 		render(<Markdown>Two tasks are due today.</Markdown>);
 

@@ -18,7 +18,7 @@ export type MarkdownProps = {
 
 const REMARK_PLUGINS = [remarkGfm, remarkBreaks];
 
-const InsideLink = createContext(false);
+const LinkAddress = createContext<string | null>(null);
 
 const LANGUAGE_CLASS = /language-([\w+#-]+)/;
 
@@ -88,14 +88,15 @@ const INITIAL_COMPONENTS: Partial<Components> = {
 	// An answer can follow instructions hidden in a pasted text or an attached file. Loading a picture sends its address,
 	// with whatever the answer wrote into it, to a host the reader did not choose: it opens on a click instead.
 	img: function PictureLink({ src, alt }) {
-		const isInsideLink = useContext(InsideLink);
+		const linkAddress = useContext(LinkAddress);
 
 		if (typeof src !== 'string' || src === '') {
 			return <>{alt}</>;
 		}
-		// A picture that is itself a link keeps the address the answer gave it: HTML allows no link inside a link.
-		if (isInsideLink) {
-			return <>{alt || src}</>;
+		// A picture that is itself a link keeps the address the answer gave it: HTML allows no link inside a link. Without
+		// a description it shows that address, since the picture's own is not the one the link opens.
+		if (linkAddress !== null) {
+			return <>{alt || linkAddress}</>;
 		}
 		return (
 			<a href={src} target="_blank" rel="noopener noreferrer">
@@ -111,7 +112,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
 	a: function LinkComponent({ children, node: _node, ...props }) {
 		return (
 			<a {...props} target="_blank" rel="noopener noreferrer">
-				<InsideLink.Provider value={true}>{children}</InsideLink.Provider>
+				<LinkAddress.Provider value={props.href ?? ''}>{children}</LinkAddress.Provider>
 			</a>
 		);
 	}
