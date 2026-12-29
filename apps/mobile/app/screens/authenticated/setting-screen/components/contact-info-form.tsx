@@ -373,9 +373,12 @@ const styles = StyleSheet.create({
 		fontFamily: typography.primary.semiBold,
 		fontSize: 24
 	},
-	// 0 would fold the block to nothing when the app runs in a browser.
+	// flex: 0 alone would fold the block to nothing when the app runs in a browser.
 	sizedByContent: {
-		flex: -1
+		flex: 0,
+		flexBasis: 'auto',
+		flexGrow: 0,
+		flexShrink: 0
 	},
 	styleInput: {
 		alignItems: 'center',

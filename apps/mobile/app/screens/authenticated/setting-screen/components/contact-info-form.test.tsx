@@ -49,11 +49,11 @@ async function openNewAddress() {
 	await fireEvent.press(screen.getByText('common.save'));
 }
 
-function flexAbove(element: ReturnType<typeof screen.getByText>) {
+function flexBasisAbove(element: ReturnType<typeof screen.getByText>) {
 	const values: unknown[] = [];
 	let parent = element.parent;
 	while (parent) {
-		values.push(StyleSheet.flatten(parent.props.style)?.flex);
+		values.push(StyleSheet.flatten(parent.props.style)?.flexBasis);
 		parent = parent.parent;
 	}
 	return values;
@@ -104,8 +104,8 @@ describe('the change of address of the Contact sheet', () => {
 	it('keeps the fields and the buttons as tall as their content, in a browser too', async () => {
 		await saveUntilAsked();
 
-		expect(flexAbove(screen.getByLabelText(PASSWORD_FIELD))).toContain(-1);
-		expect(flexAbove(screen.getByText('common.save'))).toContain(-1);
+		expect(flexBasisAbove(screen.getByLabelText(PASSWORD_FIELD))).toContain('auto');
+		expect(flexBasisAbove(screen.getByText('common.save'))).toContain('auto');
 	});
 
 	it('sends the same change again with the password', async () => {
