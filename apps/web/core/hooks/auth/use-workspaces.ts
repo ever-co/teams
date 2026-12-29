@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo } from 'react';
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { workspaceService } from '@/core/services/client/api/auth';
 import {
 	workspacesState,
+	workspacesAddressConfirmationState,
 	activeWorkspaceIdState,
 	workspacesLoadingState,
 	workspacesErrorState,
@@ -25,6 +26,7 @@ import { useUserQuery } from '../queries/user-user.query';
  */
 export function useWorkspaces() {
 	const [workspaces, setWorkspaces] = useAtom(workspacesState);
+	const setAddressConfirmation = useSetAtom(workspacesAddressConfirmationState);
 	const [activeWorkspaceId, setActiveWorkspaceId] = useAtom(activeWorkspaceIdState);
 	const [isLoading, setIsLoading] = useAtom(workspacesLoadingState);
 	const [error, setError] = useAtom(workspacesErrorState);
@@ -49,7 +51,7 @@ export function useWorkspaces() {
 			setIsLoading(true);
 			setError(null);
 			try {
-				const result = await workspaceService.getUserWorkspaces(user!);
+				const result = await workspaceService.getUserWorkspaceList(user!);
 				return result;
 			} catch (err: any) {
 				setError(err.message || 'Error retrieving workspaces');
@@ -81,14 +83,15 @@ export function useWorkspaces() {
 	// Update the store when the data changes
 	useEffect(() => {
 		if (workspacesQuery.data) {
-			setWorkspaces(workspacesQuery.data);
+			setWorkspaces(workspacesQuery.data.workspaces);
+			setAddressConfirmation(workspacesQuery.data.addressConfirmation);
 
 			// Sync activeWorkspaceId with the smart-detected current workspace
 			syncActiveWorkspaceId();
 
 			setIsInitialized(true);
 		}
-	}, [workspacesQuery.data, setWorkspaces, setIsInitialized, syncActiveWorkspaceId]);
+	}, [workspacesQuery.data, setWorkspaces, setAddressConfirmation, setIsInitialized, syncActiveWorkspaceId]);
 
 	// Update the loading state
 	useEffect(() => {
