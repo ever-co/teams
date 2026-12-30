@@ -192,7 +192,7 @@ export const workspaceUserSchema = z.object({
 	id: z.string(),
 	email: z.string().email(),
 	name: z.string(),
-	imageUrl: z.string().optional(),
+	imageUrl: z.string().optional().nullable(),
 	lastTeamId: z.string().nullable(),
 	lastLoginAt: z.string().optional().nullable(),
 	tenant: workspaceTenantSchema
@@ -226,7 +226,10 @@ export const workspaceResponseSchema = z.object({
 	workspaces: z.array(workspaceDataSchema),
 	confirmed_email: z.string().email(),
 	show_popup: z.boolean(),
-	total_workspaces: z.number()
+	total_workspaces: z.number(),
+	// Sent only while the list holds the caller's own workspace alone, until they confirm their address
+	awaitsAddressConfirmation: z.boolean().optional(),
+	canSendConfirmationLink: z.boolean().optional()
 });
 
 // Export types for the new schemas
@@ -237,3 +240,14 @@ export type TWorkspaceResponse = z.infer<typeof workspaceResponseSchema>;
 
 // TWorkspace type based on real data structure (workspace-data.json)
 export type TWorkspace = z.infer<typeof workspaceDataSchema>;
+
+/** Whether the list is incomplete until the address is confirmed, and whether Gauzy sends the e-mail that confirms it. */
+export interface TWorkspaceAddressConfirmation {
+	isAwaited: boolean;
+	canSendLink: boolean;
+}
+
+export interface TWorkspaceList {
+	workspaces: TWorkspace[];
+	addressConfirmation: TWorkspaceAddressConfirmation;
+}

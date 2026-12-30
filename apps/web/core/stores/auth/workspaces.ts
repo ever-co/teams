@@ -1,6 +1,6 @@
 import { atom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
-import { TWorkspace } from '@/core/types/schemas/team/organization-team.schema';
+import { TWorkspace, TWorkspaceAddressConfirmation } from '@/core/types/schemas/team/organization-team.schema';
 import { getActiveTeamIdCookie } from '@/core/lib/helpers/cookies';
 import { LAST_WORKSPACE_AND_TEAM } from '@/core/constants/config/constants';
 
@@ -8,6 +8,15 @@ import { LAST_WORKSPACE_AND_TEAM } from '@/core/constants/config/constants';
  * Store for the list of all workspaces available for the user
  */
 export const workspacesState = atom<TWorkspace[]>([]);
+
+/**
+ * Whether that list is incomplete until the user confirms their address. An invited user counts as verified in the
+ * inviting workspace, so `user.isEmailVerified` does not tell.
+ */
+export const workspacesAddressConfirmationState = atom<TWorkspaceAddressConfirmation>({
+	isAwaited: false,
+	canSendLink: false
+});
 
 /**
  * Store for the currently active workspace
