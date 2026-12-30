@@ -2,7 +2,7 @@ import { getAccessTokenCookie } from '@/core/lib/helpers/cookies';
 import { APIService, getFallbackAPI } from '../../api.service';
 import { GAUZY_API_BASE_SERVER_URL } from '@/core/constants/config/constants';
 import { TUser } from '@/core/types/schemas/user/user.schema';
-import { TWorkspace, TWorkspaceResponse, workspaceResponseSchema } from '@/core/types/schemas';
+import { TWorkspace, TWorkspaceList, TWorkspaceResponse, workspaceResponseSchema } from '@/core/types/schemas';
 import QueryString from 'qs';
 import { validateApiResponse } from '@/core/types/schemas/utils/validation';
 import { IAuthResponse } from '@/core/types/interfaces/auth/auth';
@@ -25,9 +25,10 @@ interface CreatedWorkspace {
  */
 class WorkspaceService extends APIService {
 	/**
-	 * Retrieves all available workspaces for the authenticated user
+	 * Retrieves all available workspaces for the authenticated user, and whether the list waits for their address to be
+	 * confirmed
 	 */
-	getUserWorkspaces = async (user: TUser | null): Promise<TWorkspace[]> => {
+	getUserWorkspaceList = async (user: TUser | null): Promise<TWorkspaceList> => {
 		try {
 			const accessToken = getAccessTokenCookie();
 			const userId = user?.id;
@@ -49,12 +50,14 @@ class WorkspaceService extends APIService {
 				'getUserWorkspaces'
 			) as TWorkspaceResponse;
 
-			if (!validatedData.workspaces?.length) {
-				return [];
-			}
-
-			// Return workspaces directly - TWorkspace now matches API structure
-			return validatedData.workspaces;
+			return {
+				// TWorkspace matches the API structure
+				workspaces: validatedData.workspaces ?? [],
+				addressConfirmation: {
+					isAwaited: validatedData.awaitsAddressConfirmation === true,
+					canSendLink: validatedData.canSendConfirmationLink === true
+				}
+			};
 		} catch (error) {
 			this.logger.error(
 				'Error retrieving workspaces:',
@@ -65,6 +68,14 @@ class WorkspaceService extends APIService {
 			);
 			throw error;
 		}
+	};
+
+	/**
+	 * Retrieves all available workspaces for the authenticated user
+	 */
+	getUserWorkspaces = async (user: TUser | null): Promise<TWorkspace[]> => {
+		const { workspaces } = await this.getUserWorkspaceList(user);
+		return workspaces;
 	};
 
 	/**

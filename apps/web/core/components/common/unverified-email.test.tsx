@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 
 import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const mockVerify = jest.fn();
@@ -99,8 +99,8 @@ async function settle() {
 	});
 }
 
-async function confirmWith(code: string) {
-	renderWithQueries(<ConfirmUserModal open user={user} closeModal={jest.fn()} />);
+async function confirmWith(code: string, onConfirmed?: () => void) {
+	renderWithQueries(<ConfirmUserModal open user={user} closeModal={jest.fn()} onConfirmed={onConfirmed} />);
 	fireEvent.change(screen.getByLabelText('code'), { target: { value: code } });
 	await act(async () => {
 		fireEvent.submit(screen.getByText('common.CONFIRM').closest('form') as HTMLFormElement);
@@ -124,6 +124,18 @@ describe('ConfirmUserModal', () => {
 		expect(mockVerify).toHaveBeenCalledWith({ code: 'ABC123', email: 'marie@acme.test' });
 		expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ['users', 'me'] });
 		expect(mockRefresh).toHaveBeenCalled();
+	});
+
+	it('tells its caller a code was taken, and says nothing for a refused one', async () => {
+		const onConfirmed = jest.fn();
+		mockVerify.mockRejectedValueOnce({ response: { status: 400 } });
+		await confirmWith('ABC123', onConfirmed);
+		expect(onConfirmed).not.toHaveBeenCalled();
+		cleanup();
+
+		mockVerify.mockResolvedValueOnce({ data: { status: 200 } });
+		await confirmWith('ABC123', onConfirmed);
+		expect(onConfirmed).toHaveBeenCalledTimes(1);
 	});
 
 	it('says a refused code was not taken, without reading the user again', async () => {

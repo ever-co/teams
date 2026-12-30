@@ -37,7 +37,7 @@ function resendFailureMessageOf(error: unknown, t: ReturnType<typeof useTranslat
  * Sends the signed-in user a new verification code, and says on screen whether it went out. Once sent, the status is
  * read again, so the notice says a code was sent.
  */
-function useResendVerificationCode(user: TUser | null | undefined) {
+export function useResendVerificationCode(user: TUser | null | undefined) {
 	const t = useTranslations();
 	const queryClient = useQueryClient();
 	const { loading, queryCall } = useQueryCall(authService.resendVerifyUserLink);
@@ -177,11 +177,14 @@ function confirmationFailureMessageOf(error: unknown, t: ReturnType<typeof useTr
 export function ConfirmUserModal({
 	open,
 	user,
-	closeModal
+	closeModal,
+	onConfirmed
 }: {
 	open: boolean;
 	user?: TUser | null;
 	closeModal: () => void;
+	/** Called once a code was taken, where the user's own state does not show it. */
+	onConfirmed?: () => void;
 }) {
 	const { loading, queryCall } = useQueryCall(emailVerificationService.verifyUserEmailByCode);
 	const { isSending: resendLinkLoading, resendCode } = useResendVerificationCode(user);
@@ -197,7 +200,10 @@ export function ConfirmUserModal({
 			if (code.length < AUTH_CODE_LENGTH || !user) return;
 
 			void queryCall({ code, email: user.email || '' })
-				.then(() => queryClient.invalidateQueries({ queryKey: queryKeys.users.me }))
+				.then(() => {
+					onConfirmed?.();
+					return queryClient.invalidateQueries({ queryKey: queryKeys.users.me });
+				})
 				// A refused code leaves the address unconfirmed: say so, and leave no unhandled rejection
 				.catch((error: unknown) => {
 					logErrorInDev('ConfirmUserModal: address confirmation failed', error);
@@ -207,7 +213,7 @@ export function ConfirmUserModal({
 					router.refresh();
 				});
 		},
-		[code, queryCall, queryClient, router, t, user]
+		[code, onConfirmed, queryCall, queryClient, router, t, user]
 	);
 
 	return (

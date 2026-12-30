@@ -36,7 +36,7 @@ import { tenantService } from '@/core/services/client/api/tenants/tenant.service
 import { currentOrganizationState } from '@/core/stores/user/user-organizations';
 import type { EWeekDays } from '@/core/types/generics/enums/date';
 import type { TOrganization } from '@/core/types/schemas';
-import type { TWorkspace } from '@/core/types/schemas/team/organization-team.schema';
+import type { TWorkspace, TWorkspaceList } from '@/core/types/schemas/team/organization-team.schema';
 
 type WorkspaceChanges = Pick<
 	TOrganizationChanges,
@@ -207,13 +207,14 @@ export function useWorkspaceSettings() {
 				}
 				throw error;
 			}
-			const renamed = (list: TWorkspace[] | undefined) => {
+			const renamed = (list: TWorkspaceList | undefined) => {
 				if (!list) {
 					return list;
 				}
-				return workspacesAfterRename(list, scope.tenantId, newName);
+				const workspaces = workspacesAfterRename(list.workspaces, scope.tenantId, newName);
+				return { ...list, workspaces };
 			};
-			queryClient.setQueryData<TWorkspace[]>(scope.workspacesKey, renamed);
+			queryClient.setQueryData<TWorkspaceList>(scope.workspacesKey, renamed);
 			void queryClient.invalidateQueries({ queryKey: scope.workspacesKey });
 			// The forms that create a project or a team take the workspace's name from the signed-in user
 			void queryClient.invalidateQueries({ queryKey: queryKeys.users.me });
