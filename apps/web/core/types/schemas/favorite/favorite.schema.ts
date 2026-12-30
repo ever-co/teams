@@ -27,11 +27,7 @@ export const basePerEntityTypeSchema = z
 	.merge(basePerTenantAndOrganizationEntitySchema);
 
 // Main favorite schema
-export const favoriteSchema = z
-	.object({})
-	.merge(favoriteRelationalEmployeeSchema)
-	.merge(basePerEntityTypeSchema)
-	.strict();
+export const favoriteSchema = z.object({}).merge(favoriteRelationalEmployeeSchema).merge(basePerEntityTypeSchema);
 
 // Favorite create schema
 /**

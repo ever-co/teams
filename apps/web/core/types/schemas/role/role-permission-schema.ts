@@ -11,8 +11,7 @@ export const rolePermissionSchema = z
 		enabled: z.boolean(),
 		description: z.string().nullable().optional()
 	})
-	.merge(basePerTenantEntityModelSchema)
-	.strict();
+	.merge(basePerTenantEntityModelSchema);
 
 // Inferred TypeScript types from Zod schemas
 export type TRolePermission = z.infer<typeof rolePermissionSchema>;

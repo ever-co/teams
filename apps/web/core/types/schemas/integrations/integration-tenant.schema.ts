@@ -13,8 +13,7 @@ export const integrationTenantSchema = z
 		name: z.string(),
 		integrationId: z.string()
 	})
-	.merge(baseEntitySchema)
-	.strict();
+	.merge(baseEntitySchema);
 
 // Integration tenant list schema (for API responses)
 // This schema matches the actual API response structure with string dates

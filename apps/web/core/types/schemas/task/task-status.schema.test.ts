@@ -26,6 +26,15 @@ const customStatus = {
 	value: 'qa'
 };
 
+// Gauzy added these to every status, and the strict schema refused the whole task metadata answer: the
+// Kanban board showed an error and the status, priority, size and label lists stayed empty.
+const newerStatus = {
+	...standardStatus,
+	isWaiting: false,
+	isClosed: false,
+	customerLabels: null
+};
+
 describe('taskStatusSchema (API response shapes)', () => {
 	it('accepts a custom name such as "QA" (Gauzy stores the name as free text)', () => {
 		const result = taskStatusSchema.safeParse(customStatus);
@@ -56,9 +65,9 @@ describe('taskStatusSchema (API response shapes)', () => {
 		expect(result.success).toBe(false);
 	});
 
-	it('control: still rejects an unknown field (the schema stays strict)', () => {
-		const unknownField = { ...customStatus, unexpectedField: true };
-		const result = taskStatusSchema.safeParse(unknownField);
-		expect(result.success).toBe(false);
+	it('accepts a status with fields a newer Gauzy added, and leaves them out', () => {
+		const result = taskStatusSchema.safeParse(newerStatus);
+		expect(result.success).toBe(true);
+		expect(result.data).toEqual(standardStatus);
 	});
 });

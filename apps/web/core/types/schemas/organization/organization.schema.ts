@@ -38,8 +38,7 @@ export const organizationLanguageSchema = z
 		level: z.string(),
 		name: z.string()
 	})
-	.merge(basePerTenantEntityModelSchema)
-	.strict();
+	.merge(basePerTenantEntityModelSchema);
 
 // Main organization schema
 export const organizationSchema = z
