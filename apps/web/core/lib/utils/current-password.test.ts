@@ -14,7 +14,7 @@ jest.mock('@/core/services/logs/logger-adapter.service', () => ({
 
 import { APIService } from '@/core/services/client/api.service';
 import { getAPI } from '@/core/services/client/axios';
-import { currentPasswordProblemOf } from './current-password';
+import { accountChangeRefusalOf, currentPasswordProblemOf } from './current-password';
 
 const GAUZY_URL = 'https://api.example.test';
 
@@ -74,5 +74,45 @@ describe('currentPasswordProblemOf', () => {
 	it('says nothing of a failure without a code', () => {
 		expect(currentPasswordProblemOf(new Error('Network Error'))).toBeNull();
 		expect(currentPasswordProblemOf(undefined)).toBeNull();
+	});
+});
+
+describe('accountChangeRefusalOf', () => {
+	describe.each([
+		['direct mode', GAUZY_URL],
+		['proxy mode', '']
+	])('in %s', (_mode, baseUrl) => {
+		it.each([
+			['CURRENT_PASSWORD_REQUIRED', 'password', 'missing'],
+			['CURRENT_PASSWORD_INVALID', 'password', 'wrong'],
+			['CURRENT_EMAIL_CODE_REQUIRED', 'code', 'missing'],
+			['CURRENT_EMAIL_CODE_INVALID', 'code', 'wrong']
+		])('reads the proof %s asks for, and that a code is accepted', async (code, proof, problem) => {
+			const body = { statusCode: 400, message: 'Refused', code, acceptsEmailCode: true };
+
+			const client = await refusingClient(baseUrl, body);
+			const failure = await failureOf(client);
+
+			expect(accountChangeRefusalOf(failure)).toEqual({ proof, problem, acceptsEmailCode: true });
+		});
+
+		it('reads that an older API takes no code', async () => {
+			const body = { statusCode: 400, message: 'Refused', code: 'CURRENT_PASSWORD_REQUIRED' };
+
+			const client = await refusingClient(baseUrl, body);
+			const failure = await failureOf(client);
+
+			expect(accountChangeRefusalOf(failure)).toEqual({
+				proof: 'password',
+				problem: 'missing',
+				acceptsEmailCode: false
+			});
+		});
+	});
+
+	it('says nothing of any other failure', () => {
+		expect(accountChangeRefusalOf({ response: { status: 409, data: { statusCode: 409 } } })).toBeNull();
+		expect(accountChangeRefusalOf(new Error('Network Error'))).toBeNull();
+		expect(accountChangeRefusalOf(undefined)).toBeNull();
 	});
 });

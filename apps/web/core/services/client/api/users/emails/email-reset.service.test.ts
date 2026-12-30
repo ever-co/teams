@@ -16,4 +16,13 @@ describe('EmailResetService.resetEmail', () => {
 			['/email-reset/request-change-email', '{"email":"new@example.com"}']
 		]);
 	});
+
+	it('adds the e-mailed code, without a password, when the person confirms with it', async () => {
+		const answer = { config: {}, data: { status: 200, message: 'OK' }, headers: {}, status: 201, statusText: '' };
+		const post = jest.spyOn(emailResetService, 'post').mockResolvedValue(answer as never);
+
+		await emailResetService.resetEmail({ email: 'new@example.com', currentEmailCode: 'ABCD1234' });
+
+		expect(JSON.stringify(post.mock.calls[0][1])).toBe('{"email":"new@example.com","currentEmailCode":"ABCD1234"}');
+	});
 });

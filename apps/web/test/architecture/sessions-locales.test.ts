@@ -4,7 +4,8 @@ import { resolve } from 'node:path';
 const LOCALES_DIRECTORY = resolve(__dirname, '../../locales');
 const SOURCES = [
 	resolve(__dirname, '../../core/components/settings/pages/profile/sessions-section.tsx'),
-	resolve(__dirname, '../../core/components/settings/pages/profile/sign-out-others-dialog.tsx')
+	resolve(__dirname, '../../core/components/settings/pages/profile/sign-out-others-dialog.tsx'),
+	resolve(__dirname, '../../core/components/settings/pages/profile/code-field.tsx')
 ];
 /** ICU arguments: `{name}` and the counted argument of a plural, `{count, plural, ...}`. */
 const ARGUMENT_PATTERN = /\{(\w+)[,}]/g;

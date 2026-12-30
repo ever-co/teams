@@ -34,8 +34,7 @@ export const taskStatusSchema = z
 	.merge(basePerTenantAndOrganizationEntitySchema)
 	.merge(relationalOrganizationTeamSchema)
 	.merge(relationalOrganizationProjectSchema)
-	.merge(taskStatusWorkFlowSchema)
-	.strict();
+	.merge(taskStatusWorkFlowSchema);
 
 // Task status create schema
 export const taskStatusCreateSchema = z.object({

@@ -76,6 +76,30 @@ it.each(['CURRENT_PASSWORD_REQUIRED', 'CURRENT_PASSWORD_INVALID'])(
 	}
 );
 
+it('forwards the code e-mailed to the current address with the new password', async () => {
+	mockUpdateUser.mockResolvedValue({ data: { id: 'user-1' } });
+
+	await putUser({ hash: 'new-password', currentEmailCode: 'ABCD1234' });
+
+	expect(mockUpdateUser).toHaveBeenCalledWith(
+		expect.objectContaining({ data: { hash: 'new-password', currentEmailCode: 'ABCD1234' } }),
+		'access-token'
+	);
+});
+
+it.each(['CURRENT_PASSWORD_REQUIRED', 'CURRENT_EMAIL_CODE_REQUIRED', 'CURRENT_EMAIL_CODE_INVALID'])(
+	'passes %s on with whether the API takes an e-mailed code',
+	async (code) => {
+		const refusal = { statusCode: 400, message: 'Refused', code, acceptsEmailCode: true };
+		mockUpdateUser.mockImplementation(() => gauzyRefusal(refusal));
+
+		const response = await putUser({ hash: 'new-password' });
+
+		expect(response.status).toBe(400);
+		expect(await response.json()).toMatchObject({ code, acceptsEmailCode: true });
+	}
+);
+
 it("passes Gauzy's refusal on with its status", async () => {
 	mockUpdateUser.mockImplementation(() => gauzyRefusal({ statusCode: 403, message: 'Forbidden' }));
 

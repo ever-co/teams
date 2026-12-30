@@ -12,16 +12,14 @@ export const baseUserOrganizationSchema = z
 		userId: uuIdSchema.optional(),
 		isDefault: z.boolean()
 	})
-	.merge(basePerTenantAndOrganizationEntitySchema)
-	.strict();
+	.merge(basePerTenantAndOrganizationEntitySchema);
 
 // User organization schema
 export const userOrganizationSchema = z
 	.object({
 		user: z.any().optional() // Will be properly typed when user schema is created
 	})
-	.merge(baseUserOrganizationSchema)
-	.strict();
+	.merge(baseUserOrganizationSchema);
 // Export TypeScript types
 export type BaseUserOrganization = z.infer<typeof baseUserOrganizationSchema>;
 export type UserOrganization = z.infer<typeof userOrganizationSchema>;

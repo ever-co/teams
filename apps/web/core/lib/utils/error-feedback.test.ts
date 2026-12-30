@@ -1,5 +1,11 @@
 import { ApiErrorService } from '@/core/services/client/api-error.service';
-import { errorReasonKeyOf, errorReasonOf, gauzyErrorCodeOf, isNameTakenError } from './error-feedback';
+import {
+	errorReasonKeyOf,
+	errorReasonOf,
+	gauzyErrorCodeOf,
+	gauzyErrorFieldOf,
+	isNameTakenError
+} from './error-feedback';
 
 /** Gauzy's answer to a team label named like another label of the team (ever-co/ever-gauzy#11782). */
 const NAME_TAKEN_BODY = {
@@ -108,5 +114,20 @@ describe('errorReasonOf, for a sign-in that asks for a second factor', () => {
 		const error = ApiErrorService.fromAxiosError(axiosErrorOf(403, { statusCode: 403, message: 'Forbidden' }));
 
 		expect(errorReasonOf(error)).toBe('permission');
+	});
+});
+
+describe('gauzyErrorFieldOf', () => {
+	it('reads the field from the body of the answer, or from the details ApiErrorService keeps', () => {
+		const answered = { response: { data: { code: 'REFUSED', acceptsEmailCode: true } } };
+		const boxed = new ApiErrorService('Refused', 400, 'REFUSED', { acceptsEmailCode: true });
+
+		expect(gauzyErrorFieldOf(answered, 'acceptsEmailCode')).toBe(true);
+		expect(gauzyErrorFieldOf(boxed, 'acceptsEmailCode')).toBe(true);
+	});
+
+	it('answers undefined when the refusal does not carry it', () => {
+		expect(gauzyErrorFieldOf({ response: { data: { code: 'REFUSED' } } }, 'acceptsEmailCode')).toBeUndefined();
+		expect(gauzyErrorFieldOf(null, 'acceptsEmailCode')).toBeUndefined();
 	});
 });

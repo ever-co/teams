@@ -254,4 +254,25 @@ describe('ApiErrorService keeps what a two-factor answer needs', () => {
 
 		expect(error.details).toEqual({ retryAfter: 900 });
 	});
+
+	it('keeps whether an e-mailed code can confirm a refused change of address or password', () => {
+		const error = ApiErrorService.fromAxiosError({
+			message: 'Request failed with status code 400',
+			status: 400,
+			response: {
+				data: {
+					statusCode: 400,
+					message: 'Enter your current password.',
+					code: 'CURRENT_PASSWORD_REQUIRED',
+					acceptsEmailCode: true
+				},
+				headers: {},
+				status: 400,
+				statusText: 'Bad Request'
+			}
+		});
+
+		expect(error.errorCode).toBe('CURRENT_PASSWORD_REQUIRED');
+		expect(error.details).toEqual({ acceptsEmailCode: true });
+	});
 });

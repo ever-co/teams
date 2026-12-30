@@ -30,7 +30,7 @@ const UpdateContactForm = ({
 }) => {
 	const { colors, dark } = useAppTheme();
 	const { allUsers, changeUserEmail } = useUser();
-	const currentPassword = useCurrentPasswordAsk();
+	const currentPassword = useCurrentPasswordAsk(user?.email);
 	const [userEmail, setUserEmail] = useState('');
 	const [userPhoneNumber, setUserPhoneNumber] = useState('');
 	const [isLoading, setIsLoading] = useState(false);
@@ -112,10 +112,13 @@ const UpdateContactForm = ({
 	};
 
 	const sendNewEmail = () => {
-		if (currentPassword.isAsked) {
-			return changeUserEmail(userEmail, currentPassword.value);
+		if (!currentPassword.isAsked) {
+			return changeUserEmail(userEmail);
 		}
-		return changeUserEmail(userEmail);
+		if (currentPassword.usesEmailCode) {
+			return changeUserEmail(userEmail, undefined, currentPassword.value);
+		}
+		return changeUserEmail(userEmail, currentPassword.value);
 	};
 
 	const onSaveNewEmail = async () => {
@@ -130,6 +133,7 @@ const UpdateContactForm = ({
 				});
 			}
 
+			setIsLoading(true);
 			await sendNewEmail()
 				.then((answer) => {
 					if (currentPassword.askAfter(answer)) {
@@ -139,7 +143,11 @@ const UpdateContactForm = ({
 					setShowConfirmPopup(true);
 					onDismiss();
 				})
-				.catch((e) => console.log(JSON.stringify(e)));
+				.catch((e) => {
+					console.log(JSON.stringify(e));
+					currentPassword.askAfter(null);
+				});
+			setIsLoading(false);
 		}
 	};
 
@@ -204,7 +212,11 @@ const UpdateContactForm = ({
 							{translate('settingScreen.contact.emailNotValid')}
 						</Text>
 					) : null}
-					<CurrentPasswordField currentPassword={currentPassword} inputStyle={styles.styleInput} />
+					<CurrentPasswordField
+						currentPassword={currentPassword}
+						inputStyle={styles.styleInput}
+						isSaving={isLoading}
+					/>
 				</View>
 
 				<View style={[styles.wrapButtons, currentPassword.isAsked && styles.sizedByContent]}>
@@ -217,6 +229,7 @@ const UpdateContactForm = ({
 							backgroundColor: dark ? '#6755C9' : '#3826A6',
 							opacity: isLoading ? 0.7 : 1
 						}}
+						disabled={isLoading}
 						onPress={() => onSaveNewEmail()}
 					>
 						{isLoading ? (

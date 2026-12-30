@@ -503,7 +503,16 @@
 			"currentPasswordWrong": "To nie jest twoje obecne hasło. Adres e-mail nie został zmieniony.",
 			"currentPasswordUnknown": "Nie masz jeszcze hasła lub go nie pamiętasz? Wybierz „Nie pamiętasz hasła?” na stronie logowania aplikacji internetowej, a potem spróbuj ponownie tutaj.",
 			"currentPasswordTooMany": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
-			"emailCodeNotSent": "Kod nie został wysłany. Spróbuj ponownie za chwilę."
+			"emailCodeNotSent": "Kod nie został wysłany. Spróbuj ponownie za chwilę.",
+			"emailCode": "Kod z e-maila",
+			"emailCodeUse": "Użyj zamiast tego kodu wysłanego e-mailem",
+			"emailCodeUsePassword": "Użyj zamiast tego obecnego hasła",
+			"emailCodeSend": "Wyślij kod",
+			"emailCodeSendAgain": "Wyślij ponownie",
+			"emailCodeNeeded": "Wyślij kod na adres {email}, a potem wpisz go tutaj.",
+			"emailCodeSent": "Wpisz kod wysłany na adres {email}.",
+			"emailCodeWrong": "Ten kod jest błędny lub wygasł. Adres e-mail nie został zmieniony. Wyślij nowy kod i spróbuj ponownie.",
+			"emailNotChanged": "Adres e-mail nie został zmieniony. Spróbuj ponownie za chwilę."
 		},
 		"changeTimezone": {
 			"mainTitle": "Zmień strefę czasową",

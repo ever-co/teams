@@ -16,8 +16,7 @@ export const tagTypeSchema = z
 		z.object({
 			tags: z.array(z.lazy(() => tagSchema)).optional() // Taggable interface
 		})
-	)
-	.strict();
+	);
 
 // Main tag schema
 export const tagSchema = z
@@ -62,8 +61,7 @@ export const tagSchema = z
 		proposals_counter: z.number().optional()
 	})
 	.merge(basePerTenantAndOrganizationEntitySchema)
-	.merge(relationalOrganizationTeamSchema)
-	.strict();
+	.merge(relationalOrganizationTeamSchema);
 
 export const tagZodSchemaType: z.ZodType<TTag> = z.lazy(() => tagSchema);
 

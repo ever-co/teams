@@ -55,8 +55,24 @@ export function signInEmailRequest(email: string, callbackUrl?: string) {
 	return serverFetch<{ status: number; message: string | 'ok' }>({
 		path: '/auth/signin.email',
 		method: 'POST',
-		body: { email, ...appEmailBranding(), ...(callbackUrl ? { appMagicSignUrl: callbackUrl } : {}) }
+		body: signInEmailBody(email, callbackUrl)
 	});
+}
+
+/**
+ * Asks Gauzy for the sign-in code without the sign-in link, to confirm a change of the account: opening the link would
+ * use the code up. An older Gauzy does not know `codeOnly` and adds the link, so it is named here too.
+ */
+export function signInCodeAloneRequest(email: string, callbackUrl?: string) {
+	return serverFetch<{ status: number; message: string | 'ok' }>({
+		path: '/auth/signin.email',
+		method: 'POST',
+		body: { ...signInEmailBody(email, callbackUrl), codeOnly: true }
+	});
+}
+
+function signInEmailBody(email: string, callbackUrl?: string) {
+	return { email, ...appEmailBranding(), ...(callbackUrl ? { appMagicSignUrl: callbackUrl } : {}) };
 }
 
 export function signInEmailPasswordRequest(email: string, password: string) {

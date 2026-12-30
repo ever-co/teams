@@ -503,7 +503,16 @@
 			"currentPasswordWrong": "Questa non è la tua password attuale. La tua email non è stata cambiata.",
 			"currentPasswordUnknown": "Non hai ancora una password o l'hai dimenticata? Scegli «Password dimenticata?» nella pagina di accesso dell'app web, poi riprova qui.",
 			"currentPasswordTooMany": "Troppi tentativi. Attendi un momento e riprova.",
-			"emailCodeNotSent": "Il codice non è stato inviato. Riprova tra un momento."
+			"emailCodeNotSent": "Il codice non è stato inviato. Riprova tra un momento.",
+			"emailCode": "Codice ricevuto via email",
+			"emailCodeUse": "Usa invece un codice inviato alla tua email",
+			"emailCodeUsePassword": "Usa invece la tua password attuale",
+			"emailCodeSend": "Invia codice",
+			"emailCodeSendAgain": "Invia di nuovo",
+			"emailCodeNeeded": "Invia un codice a {email}, poi inseriscilo qui.",
+			"emailCodeSent": "Inserisci il codice che abbiamo inviato a {email}.",
+			"emailCodeWrong": "Questo codice è errato o scaduto. La tua email non è stata cambiata. Invia un nuovo codice e riprova.",
+			"emailNotChanged": "La tua email non è stata cambiata. Riprova tra un momento."
 		},
 		"changeTimezone": {
 			"mainTitle": "Cambia Fuso Orario",

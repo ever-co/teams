@@ -195,7 +195,18 @@
 		"update_profil": "Update Profile",
 		"current_password_needed": "Enter your current password to change your email.",
 		"current_password_wrong": "This is not your current password. Nothing was changed.",
-		"current_password_unknown": "No password yet, or forgot it? Choose \"Forgot password?\" on the Ever Teams sign-in page, then sign in with the new one and try again."
+		"current_password_unknown": "No password yet, or forgot it? Choose \"Forgot password?\" on the Ever Teams sign-in page, then sign in with the new one and try again.",
+		"email_code": "Code from your email",
+		"enter_email_code": "Enter the code",
+		"email_code_use": "Use a code sent to your email instead",
+		"email_code_use_password": "Use your current password instead",
+		"email_code_send": "Send code",
+		"email_code_send_again": "Send again",
+		"email_code_needed": "Send a code to {{email}}, then enter it here.",
+		"email_code_sent": "Enter the code we sent to {{email}}.",
+		"email_code_wrong": "This code is wrong or expired. Nothing was changed. Send a new code, then try again.",
+		"email_code_not_sent": "The code was not sent. Try again in a moment.",
+		"email_code_too_many": "Too many attempts. Wait a moment, then try again."
 	},
 	"ACCOUNT_DELETION_FORM": {
 		"title": "Delete Account",

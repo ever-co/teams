@@ -4,8 +4,10 @@
  * the route's own URL followed by the invitation page's path: an address that does not exist.
  */
 const mockSignInEmailRequest = jest.fn();
+const mockSignInCodeAloneRequest = jest.fn();
 
 jest.mock('@/core/services/server/requests', () => ({
+	signInCodeAloneRequest: (...args: unknown[]) => mockSignInCodeAloneRequest(...args),
 	signInEmailRequest: (...args: unknown[]) => mockSignInEmailRequest(...args)
 }));
 
@@ -28,6 +30,13 @@ function post(body: Record<string, unknown>, url: string) {
 		headers: { 'content-type': 'application/json' },
 		body: JSON.stringify(body)
 	});
+}
+
+/** What serverFetch rejects with for an answer that is not 2xx: a rejected promise of the API's error body. */
+function refusalOf(body: unknown): Promise<never> {
+	const rejection = Promise.reject(body);
+	rejection.catch(() => undefined);
+	return rejection;
 }
 
 afterEach(() => {
@@ -65,6 +74,21 @@ describe('POST /api/auth/signin-email', () => {
 		expect(res.status).toBe(200);
 	});
 
+	it('asks for the code without the link when the page says so', async () => {
+		configureOrigin({ NEXT_PUBLIC_WEB_APP_URL: 'https://teams.example.org' });
+		mockSignInCodeAloneRequest.mockResolvedValue({ data: { status: 200, message: 'OK' } });
+		const body = { email: 'ada@example.org', codeOnly: true };
+
+		const res = await POST(post(body, 'https://teams.example.org/api/auth/signin-email'));
+
+		expect(res.status).toBe(200);
+		expect(mockSignInCodeAloneRequest).toHaveBeenCalledWith(
+			'ada@example.org',
+			'https://teams.example.org/auth/passcode'
+		);
+		expect(mockSignInEmailRequest).not.toHaveBeenCalled();
+	});
+
 	it('refuses an address that is not one, without asking Gauzy', async () => {
 		configureOrigin({ NEXT_PUBLIC_WEB_APP_URL: 'https://teams.example.org' });
 
@@ -72,5 +96,25 @@ describe('POST /api/auth/signin-email', () => {
 
 		expect(res.status).toBe(400);
 		expect(mockSignInEmailRequest).not.toHaveBeenCalled();
+	});
+
+	it('passes "too many tries" on, so the page can say to wait', async () => {
+		configureOrigin({});
+		mockSignInEmailRequest.mockRejectedValue(refusalOf({ statusCode: 429, message: 'Too Many Requests' }));
+
+		const res = await POST(post({ email: 'ada@example.org' }, 'https://teams.example.org/api/auth/signin-email'));
+
+		expect(res.status).toBe(429);
+		expect(await res.json()).toMatchObject({ statusCode: 429 });
+	});
+
+	it('answers any other refusal as before', async () => {
+		configureOrigin({});
+		mockSignInEmailRequest.mockRejectedValue(refusalOf({ statusCode: 404, message: 'Not Found' }));
+
+		const res = await POST(post({ email: 'ada@example.org' }, 'https://teams.example.org/api/auth/signin-email'));
+
+		expect(res.status).toBe(400);
+		expect(await res.json()).toHaveProperty('errors.email');
 	});
 });

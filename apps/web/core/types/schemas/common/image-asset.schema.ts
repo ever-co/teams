@@ -26,8 +26,7 @@ export const imageAssetSchema = z
 		fullUrl: z.string().optional().nullable(),
 		thumbUrl: z.string().optional().nullable()
 	})
-	.merge(basePerTenantAndOrganizationEntitySchema)
-	.strict();
+	.merge(basePerTenantAndOrganizationEntitySchema);
 
 // Create image assets schema
 export const createImageAssetsSchema = z.object({

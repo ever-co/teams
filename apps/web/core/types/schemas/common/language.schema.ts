@@ -14,8 +14,7 @@ export const languageSchema = z
 		color: z.string().optional(),
 		isSelected: z.boolean().optional()
 	})
-	.merge(basePerTenantEntityModelSchema)
-	.strict();
+	.merge(basePerTenantEntityModelSchema);
 
 export const languageZodSchemaType: z.ZodType<{
 	name?: string;

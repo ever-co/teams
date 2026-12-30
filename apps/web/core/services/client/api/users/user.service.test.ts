@@ -31,6 +31,18 @@ describe('UserService.updateUserPassword', () => {
 		]);
 	});
 
+	it('adds the e-mailed code, without a password, when the person confirms with it', async () => {
+		const put = jest.spyOn(userService, 'put').mockResolvedValue(answer({ id: 'user-1' }));
+
+		await userService.updateUserPassword({
+			userId: 'user-1',
+			password: 'new-password',
+			currentEmailCode: 'ABCD1234'
+		});
+
+		expect(JSON.stringify(put.mock.calls[0][1])).toBe('{"hash":"new-password","currentEmailCode":"ABCD1234"}');
+	});
+
 	it("passes Gauzy's refusal on", async () => {
 		jest.spyOn(userService, 'put').mockRejectedValue(new Error('Forbidden'));
 
