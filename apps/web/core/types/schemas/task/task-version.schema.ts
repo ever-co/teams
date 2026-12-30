@@ -19,8 +19,7 @@ export const taskVersionSchema = z
 	})
 	.merge(basePerTenantAndOrganizationEntitySchema)
 	.merge(relationalOrganizationProjectSchema)
-	.merge(relationalOrganizationTeamSchema)
-	.strict();
+	.merge(relationalOrganizationTeamSchema);
 
 export const taskVersionCreateSchema = z.object({
 	name: z.string(),

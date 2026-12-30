@@ -19,8 +19,7 @@ export const taskPrioritySchema = z
 	})
 	.merge(basePerTenantAndOrganizationEntitySchema)
 	.merge(relationalOrganizationTeamSchema)
-	.merge(relationalOrganizationProjectSchema)
-	.strict();
+	.merge(relationalOrganizationProjectSchema);
 
 // Task priority create schema
 export const taskPriorityCreateSchema = z.object({

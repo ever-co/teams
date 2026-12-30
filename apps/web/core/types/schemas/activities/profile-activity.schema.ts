@@ -47,32 +47,26 @@ export const profileActivityRequestSchema = profileActivityScopeSchema
 		}
 	});
 
-const profileActivityPeriodSchema = z
-	.object({
-		startDate: localDateSchema,
-		endDate: localDateSchema,
-		timeZone: ianaTimeZoneSchema
-	})
-	.strict();
+const profileActivityPeriodSchema = z.object({
+	startDate: localDateSchema,
+	endDate: localDateSchema,
+	timeZone: ianaTimeZoneSchema
+});
 
-const profileActivityDaySchema = z
-	.object({
-		date: localDateSchema,
-		duration: z.number().finite().nonnegative()
-	})
-	.strict();
+const profileActivityDaySchema = z.object({
+	date: localDateSchema,
+	duration: z.number().finite().nonnegative()
+});
 
-export const profileActivityResponseSchema = z
-	.object({
-		employeeId: uuIdSchema,
-		activeDays: z.number().int().nonnegative(),
-		totalDuration: z.number().finite().nonnegative(),
-		firstActiveOn: localDateSchema.nullable(),
-		lastActiveOn: localDateSchema.nullable(),
-		period: profileActivityPeriodSchema,
-		daily: z.array(profileActivityDaySchema).optional()
-	})
-	.strict();
+export const profileActivityResponseSchema = z.object({
+	employeeId: uuIdSchema,
+	activeDays: z.number().int().nonnegative(),
+	totalDuration: z.number().finite().nonnegative(),
+	firstActiveOn: localDateSchema.nullable(),
+	lastActiveOn: localDateSchema.nullable(),
+	period: profileActivityPeriodSchema,
+	daily: z.array(profileActivityDaySchema).optional()
+});
 
 export type TProfileActivityScope = z.infer<typeof profileActivityScopeSchema>;
 export type TProfileActivityRequest = z.infer<typeof profileActivityRequestSchema>;

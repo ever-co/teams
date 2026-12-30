@@ -131,7 +131,7 @@ describe('strict profile activity contract', () => {
 		expect(profileActivityRequestSchema.safeParse({ ...request, extra: true }).success).toBe(false);
 	});
 
-	it('rejects malformed or widened responses while accepting summary and daily modes', () => {
+	it('rejects malformed responses and leaves unknown fields out while accepting summary and daily modes', () => {
 		expect(profileActivityResponseSchema.parse(summaryResponse)).toEqual(summaryResponse);
 		expect(
 			profileActivityResponseSchema.parse({
@@ -149,7 +149,7 @@ describe('strict profile activity contract', () => {
 			]
 		});
 		expect(profileActivityResponseSchema.safeParse({ ...summaryResponse, activeDays: -1 }).success).toBe(false);
-		expect(profileActivityResponseSchema.safeParse({ ...summaryResponse, unknown: true }).success).toBe(false);
+		expect(profileActivityResponseSchema.parse({ ...summaryResponse, unknown: true })).toEqual(summaryResponse);
 	});
 
 	it('normalizes IANA zones and creates local-calendar half-open month/year boundaries', () => {
