@@ -18,7 +18,7 @@ const USER = {
 	id: 'user-1',
 	tenantId: 'tenant-1',
 	email: 'ayla@example.com',
-	firstName: 'Ayla',
+	firstName: 'Maria',
 	lastName: 'Brandt',
 	phoneNumber: '',
 	preferredLanguage: 'en',
@@ -383,10 +383,10 @@ test("a site's own form that draws the password alone is not asked for a code", 
 test('with the old address back, the rest of the profile saves without the password', async () => {
 	await changeAddressUntilAsked();
 	await type('email', USER.email);
-	await type('firstName', 'Aylin');
+	await type('firstName', 'Marie');
 	assert.equal(inputNamed('currentPassword'), null);
 	await save();
 
-	assert.equal(saved[1].firstName, 'Aylin');
+	assert.equal(saved[1].firstName, 'Marie');
 	assert.equal('currentPassword' in saved[1], false);
 });
