@@ -50,7 +50,7 @@ export async function sendSignInCode(apiUrl: string, email: string): Promise<voi
 export async function confirmSignInCode(apiUrl: string, email: string, code: string): Promise<WorkspaceChoice[]> {
 	const answer = await publicRequest<unknown>(apiUrl, '/auth/signin.email/confirm', {
 		method: 'POST',
-		body: { email, code, includeTeams: true }
+		body: { email, code: code.trim().toUpperCase(), includeTeams: true }
 	});
 	return workspacesOf(answer);
 }

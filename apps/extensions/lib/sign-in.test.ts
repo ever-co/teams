@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { installFakeFetch } from '../test/fake-chrome.ts';
-import { enterWorkspace } from './gauzy.ts';
+import { confirmSignInCode, enterWorkspace } from './gauzy.ts';
 import type { WorkspaceChoice } from './workspaces.ts';
 
 const API_URL = 'https://api.example.test';
@@ -22,6 +22,39 @@ const TEAMS = [
 	{ id: 'team-1', name: 'Research' },
 	{ id: 'team-2', name: 'Lab' }
 ];
+
+describe('confirmSignInCode', () => {
+	it('trims and uppercases a code typed in lower case', async () => {
+		const calls = installFakeFetch(() => ({ status: 200, body: { workspaces: [] } }));
+
+		await confirmSignInCode(API_URL, 'marie@example.test', '  ab12cd34  ');
+
+		assert.equal(calls[0].url, `${API_URL}/api/auth/signin.email/confirm`);
+		assert.deepEqual(calls[0].body, {
+			email: 'marie@example.test',
+			code: 'AB12CD34',
+			includeTeams: true
+		});
+	});
+
+	it('keeps an already uppercase code and handles an empty code', async () => {
+		const calls = installFakeFetch(() => ({ status: 200, body: { workspaces: [] } }));
+
+		await confirmSignInCode(API_URL, 'marie@example.test', 'XY98ZW76');
+		await confirmSignInCode(API_URL, 'marie@example.test', '   ');
+
+		assert.deepEqual(calls[0].body, {
+			email: 'marie@example.test',
+			code: 'XY98ZW76',
+			includeTeams: true
+		});
+		assert.deepEqual(calls[1].body, {
+			email: 'marie@example.test',
+			code: '',
+			includeTeams: true
+		});
+	});
+});
 
 describe('enterWorkspace', () => {
 	// Gauzy's `POST /auth/signin.workspace` reads email, token, lastOrganizationId and lastTeamId and drops any other
