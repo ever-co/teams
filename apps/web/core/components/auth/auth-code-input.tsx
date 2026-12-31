@@ -149,7 +149,7 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 			e.target.value = value.toUpperCase();
 
 			if (value.length > 1) {
-				e.target.value = value.charAt(0);
+				e.target.value = value.charAt(0).toUpperCase();
 
 				if (nextElementSibling !== null) {
 					(nextElementSibling as HTMLInputElement).focus();
@@ -210,7 +210,7 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 			for (let i = 0; i < pastedValue.length; i++) {
 				const pastedCharacter = pastedValue.charAt(i);
 				if (pastedCharacter.match(inputProps.pattern)) {
-					inputsRef.current[currentInput].value = pastedCharacter;
+					inputsRef.current[currentInput].value = pastedCharacter.toUpperCase();
 					if (inputsRef.current[currentInput].nextElementSibling !== null) {
 						(inputsRef.current[currentInput].nextElementSibling as HTMLInputElement).focus();
 						currentInput++;
@@ -228,7 +228,7 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 				const currentValue = inputsRef.current[currentInput].value;
 				if (pastedCharacter.match(inputProps.pattern)) {
 					if (!currentValue) {
-						inputsRef.current[currentInput].value = pastedCharacter;
+						inputsRef.current[currentInput].value = pastedCharacter.toUpperCase();
 						if (inputsRef.current[currentInput].nextElementSibling !== null) {
 							(inputsRef.current[currentInput].nextElementSibling as HTMLInputElement).focus();
 							currentInput++;
@@ -255,7 +255,7 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 
 		const inputs = [];
 		for (let i = 0; i < length; i++) {
-			const dvalue = validDefaultValue ? defaultValue?.charAt(i) : undefined;
+			const dvalue = validDefaultValue ? defaultValue?.charAt(i).toUpperCase() : undefined;
 
 			inputs.push(
 				<InputField

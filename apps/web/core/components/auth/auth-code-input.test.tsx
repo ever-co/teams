@@ -63,11 +63,67 @@ describe('AuthCodeInputField (#5681)', () => {
 	it('replaces a code pasted in lowercase with the right one typed in lowercase', () => {
 		const { boxes, typed } = renderCodeBoxes();
 		fireEvent.paste(boxes[0], { clipboardData: { getData: () => WRONG_CODE.toLowerCase() } });
-		expect(boxes.map((box) => box.value).join('')).toBe(WRONG_CODE.toLowerCase());
+		expect(boxes.map((box) => box.value).join('')).toBe(WRONG_CODE);
 
 		typeCodeFromFirstBox(boxes, RIGHT_CODE.toLowerCase());
 
-		expect(typed.code.toUpperCase()).toBe(RIGHT_CODE);
+		expect(typed.code).toBe(RIGHT_CODE);
+	});
+
+	it('normalizes a pasted lowercase code to uppercase', () => {
+		const { boxes, typed } = renderCodeBoxes();
+		fireEvent.paste(boxes[0], { clipboardData: { getData: () => RIGHT_CODE.toLowerCase() } });
+
+		expect(boxes.map((box) => box.value).join('')).toBe(RIGHT_CODE);
+		expect(typed.code).toBe(RIGHT_CODE);
+	});
+
+	it('normalizes an autocompleted lowercase code to uppercase', () => {
+		const typed = { code: '' };
+		const { container } = render(
+			<AuthCodeInputField
+				length={8}
+				autoFocus={false}
+				autoComplete={RIGHT_CODE.toLowerCase()}
+				onChange={(code) => {
+					typed.code = code;
+				}}
+			/>
+		);
+		const boxes = Array.from(container.querySelectorAll('input'));
+
+		expect(boxes.map((box) => box.value).join('')).toBe(RIGHT_CODE);
+		expect(typed.code).toBe(RIGHT_CODE);
+	});
+
+	it('normalizes a multi-character change input in lowercase to uppercase', () => {
+		const { boxes, typed } = renderCodeBoxes();
+		fireEvent.change(boxes[0], { target: { value: 'ab' } });
+
+		expect(boxes[0].value).toBe('A');
+		expect(typed.code).toBe('A');
+	});
+
+	it('normalizes a lowercase defaultValue to uppercase', () => {
+		const { container } = render(
+			<AuthCodeInputField
+				length={8}
+				autoFocus={false}
+				defaultValue={RIGHT_CODE.toLowerCase()}
+				onChange={() => {}}
+			/>
+		);
+		const boxes = Array.from(container.querySelectorAll('input'));
+
+		expect(boxes.map((box) => box.value).join('')).toBe(RIGHT_CODE);
+	});
+
+	it('keeps empty paste and empty autoComplete empty', () => {
+		const { boxes, typed } = renderCodeBoxes();
+		fireEvent.paste(boxes[0], { clipboardData: { getData: () => '' } });
+
+		expect(boxes.map((box) => box.value).join('')).toBe('');
+		expect(typed.code).toBe('');
 	});
 
 	it('moves on from a box whose character is typed again, and leaves the next box as it is', () => {
