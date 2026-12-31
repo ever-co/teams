@@ -13,9 +13,9 @@ export function isCompleteEmailedCode(code: string | null | undefined): boolean 
 	return currentLength || earlierLength;
 }
 
-/** What a code field keeps of a typed or pasted text: no spaces, and no more characters than it has cells. */
+/** What a code field keeps of a typed or pasted text: no spaces, upper-cased, and no more characters than it has cells. */
 export function normalizeEmailedCode(text: string | null | undefined, cellCount = EMAILED_CODE_LENGTH): string {
-	return (text ?? '').replace(/\s/g, '').slice(0, cellCount);
+	return (text ?? '').replace(/\s/g, '').slice(0, cellCount).toUpperCase();
 }
 
 /** The code in a pasted text, upper-cased, when it is a whole code that fits the cells; null otherwise. */

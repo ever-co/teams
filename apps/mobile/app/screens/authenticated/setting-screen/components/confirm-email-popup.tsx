@@ -71,7 +71,7 @@ const ConfirmEmailPopup: FC<Props> = function ConfirmEmailPopup({ visible, onDis
 	const onVerifyEmail = useCallback(() => {
 		if (isCompleteEmailedCode(confirmCode)) {
 			setLoading(true);
-			verifyChangeEmail(confirmCode).then(async (e) => {
+			verifyChangeEmail(confirmCode.trim().toUpperCase()).then(async (e) => {
 				const { response } = e;
 				if (response.ok && response.status === 202) {
 					updateUserFromAPI();

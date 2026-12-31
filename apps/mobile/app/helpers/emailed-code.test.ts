@@ -35,6 +35,11 @@ describe('a typed or pasted code', () => {
 		expect(normalizeEmailedCode('7F016A5O\n')).toBe('7F016A5O');
 	});
 
+	it('normalizes a lowercase code to uppercase', () => {
+		expect(normalizeEmailedCode(' 7f016a5o ')).toBe('7F016A5O');
+		expect(normalizeEmailedCode('ab12cd34')).toBe('AB12CD34');
+	});
+
 	it('keeps no more characters than the field has cells', () => {
 		expect(normalizeEmailedCode('7F016A5O99')).toBe('7F016A5O');
 		expect(normalizeEmailedCode('7F016A5O', 6)).toBe('7F016A');

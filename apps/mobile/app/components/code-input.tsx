@@ -60,7 +60,7 @@ export const CodeInput: FC<IInput> = (props) => {
 		if (inputCode.match(/^[0-9a-zA-Z]*$/)) {
 			// Allow alphanumeric characters
 			const codes = [...inviteCode];
-			codes[inputIndex] = inputCode;
+			codes[inputIndex] = inputCode.toUpperCase();
 			setInviteCode(codes);
 			onChange(codes.join('')); // Call the onChange prop with the updated code
 		}
