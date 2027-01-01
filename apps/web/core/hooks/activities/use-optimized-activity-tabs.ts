@@ -117,8 +117,13 @@ export const useOptimizedActivityTabs = ({
 		const now = Date.now();
 		const cache = cacheRef.current.screenshots;
 
-		// Return cached data if still valid
-		if (cache.data.length > 0 && now - cache.timestamp < cacheTimeout) {
+		// Return cached data if still valid and the list is the same one: the first render can still hold the
+		// previous member's slots, and deleting a slot creates a new list
+		if (
+			cache.data === screenshotsHook.timeSlots &&
+			screenshotsHook.timeSlots.length > 0 &&
+			now - cache.timestamp < cacheTimeout
+		) {
 			return {
 				timeSlots: cache.data,
 				loading: cache.loading
