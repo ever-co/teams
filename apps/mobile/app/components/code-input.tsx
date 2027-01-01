@@ -39,7 +39,7 @@ export const CodeInput: FC<IInput> = (props) => {
 					onChange(updatedCode.join(''));
 				}
 				// Current input has value
-				else if (inviteCode[active] && nativeEvent.key !== inviteCode[active]) {
+				else if (inviteCode[active] && nativeEvent.key.toUpperCase() !== inviteCode[active]) {
 					const updatedCode = [...inviteCode];
 					updatedCode[active + 1] = nativeEvent.key.toUpperCase();
 					setInviteCode(updatedCode);

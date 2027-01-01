@@ -53,4 +53,22 @@ describe('CodeInput', () => {
 		await fireEvent.changeText(inputs[1], '');
 		expect(onChange).toHaveBeenLastCalledWith('X');
 	});
+
+	it('does not copy a lowercase character into the next cell when it is retyped after Backspace', async () => {
+		const onChange = jest.fn();
+		await render(<CodeInput editable onChange={onChange} length={4} />);
+		const inputs = screen.getAllByDisplayValue('');
+		const pressKey = (index: number, key: string) => fireEvent(inputs[index], 'keyPress', { nativeEvent: { key } });
+
+		await pressKey(0, 'a');
+		await fireEvent.changeText(inputs[0], 'a');
+		await pressKey(1, 'b');
+		await fireEvent.changeText(inputs[1], 'b');
+		await pressKey(2, 'Backspace');
+		await pressKey(1, 'b');
+		expect(onChange).toHaveBeenLastCalledWith('AB');
+
+		await pressKey(2, 'c');
+		expect(onChange).toHaveBeenLastCalledWith('ABC');
+	});
 });
