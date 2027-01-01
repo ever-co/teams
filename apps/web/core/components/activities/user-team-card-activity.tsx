@@ -69,8 +69,8 @@ const UserTeamActivity = ({
 						<LazyOptimizedTasksTab member={member} canSeeActivity={canSeeActivity} />
 					)}
 					{activityTab === ActivityFilters.SCREENSHOOTS && <LazyOptimizedScreenshotsTab />}
-					{activityTab === ActivityFilters.APPS && <LazyOptimizedAppsTab />}
-					{activityTab === ActivityFilters.VISITED_SITES && <LazyOptimizedVisitedSitesTab />}
+					{activityTab === ActivityFilters.APPS && <LazyOptimizedAppsTab member={member} />}
+					{activityTab === ActivityFilters.VISITED_SITES && <LazyOptimizedVisitedSitesTab member={member} />}
 				</div>
 			</div>
 		</Transition>

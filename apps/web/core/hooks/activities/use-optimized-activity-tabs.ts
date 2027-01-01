@@ -34,7 +34,7 @@ interface ActivityTabCache {
 }
 
 interface UseOptimizedActivityTabsOptions {
-	member?: any; // Member data for tasks
+	member?: any; // Member whose tasks, apps and visited sites are shown
 	cacheTimeout?: number; // Cache timeout in milliseconds (default: 5 minutes)
 }
 
@@ -141,7 +141,7 @@ export const useOptimizedActivityTabs = ({
 	}, [screenshotsHook.timeSlots, screenshotsHook.loading, cacheTimeout]);
 
 	// Apps data with caching
-	const appsHook = useTimeDailyActivity('APP');
+	const appsHook = useTimeDailyActivity('APP', member);
 	const appsData = useMemo(() => {
 		const now = Date.now();
 		const cache = cacheRef.current.apps;
@@ -174,7 +174,7 @@ export const useOptimizedActivityTabs = ({
 	}, [appsHook.visitedApps, appsHook.loading, cacheTimeout]);
 
 	// Visited Sites data with caching
-	const visitedSitesHook = useTimeDailyActivity('SITE');
+	const visitedSitesHook = useTimeDailyActivity('SITE', member);
 	const visitedSitesData = useMemo(() => {
 		const now = Date.now();
 		const cache = cacheRef.current.visitedSites;

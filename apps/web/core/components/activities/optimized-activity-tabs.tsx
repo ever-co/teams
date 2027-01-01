@@ -1,5 +1,6 @@
 import { memo, useCallback, useMemo } from 'react';
 import { useOptimizedActivityTabs } from '@/core/hooks/activities/use-optimized-activity-tabs';
+import type { TDailyActivityMember } from '@/core/hooks/activities/use-time-daily-activity';
 import { LazyTaskCard } from '@/core/components/optimized-components';
 import { Spinner } from '@/core/components/icons';
 import {
@@ -33,8 +34,8 @@ OptimizedScreenshotsTab.displayName = 'OptimizedScreenshotsTab';
  * Optimized Apps Tab Component
  * Uses intelligent caching to prevent recalculation on tab switches
  */
-export const OptimizedAppsTab = memo(() => {
-	const { apps } = useOptimizedActivityTabs();
+export const OptimizedAppsTab = memo(({ member }: { member?: TDailyActivityMember | null }) => {
+	const { apps } = useOptimizedActivityTabs({ member });
 	const { visitedApps, loading } = apps;
 	const t = useTranslations();
 	const appsGrouped = groupAppsByHour(visitedApps ?? []);
@@ -93,8 +94,8 @@ OptimizedAppsTab.displayName = 'OptimizedAppsTab';
  * Optimized Visited Sites Tab Component
  * Uses intelligent caching to prevent recalculation on tab switches
  */
-export const OptimizedVisitedSitesTab = memo(() => {
-	const { visitedSites } = useOptimizedActivityTabs();
+export const OptimizedVisitedSitesTab = memo(({ member }: { member?: TDailyActivityMember | null }) => {
+	const { visitedSites } = useOptimizedActivityTabs({ member });
 	const { visitedSites: sites, loading } = visitedSites;
 	const t = useTranslations();
 	const sitesGrouped = groupAppsByHour(sites ?? []);

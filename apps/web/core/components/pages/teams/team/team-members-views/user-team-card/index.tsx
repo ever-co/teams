@@ -522,10 +522,10 @@ function MemberActivityPanel({
 				/>
 			),
 			Screenshots: <ScreenshootTab />,
-			Apps: <AppsTab />,
-			'Visited Sites': <VisitedSitesTab />
+			Apps: <AppsTab member={member} />,
+			'Visited Sites': <VisitedSitesTab member={member} />
 		};
-	}, [activityScope, profile, hook, member?.employee?.user, member?.employeeId]);
+	}, [activityScope, profile, hook, member]);
 
 	const activityTabItems = (Object.keys(activityScreens) as FilterTab[]).map((filter) => ({
 		value: filter,

@@ -9,6 +9,7 @@ import { useOptimizedActivityTabs } from './use-optimized-activity-tabs';
 
 let mockRole: string;
 let mockPermissions: string[];
+let mockPermissionsLoading: boolean;
 let mockMember: { employeeId: string } | null;
 const mockDaily = jest.fn();
 
@@ -18,7 +19,7 @@ jest.mock('../auth', () => ({
 	})
 }));
 jest.mock('@/core/hooks/roles/use-my-role-permissions-query', () => ({
-	useMyRolePermissionsQuery: () => ({ myPermissions: mockPermissions })
+	useMyRolePermissionsQuery: () => ({ myPermissions: mockPermissions, isLoading: mockPermissionsLoading })
 }));
 jest.mock('@/core/services/client/api/activities', () => ({
 	activityService: { getDailyActivities: (params: unknown) => mockDaily(params) }
@@ -48,6 +49,7 @@ function setup<T>(hook: () => T) {
 beforeEach(() => {
 	mockRole = 'ADMIN';
 	mockPermissions = ['CHANGE_SELECTED_EMPLOYEE'];
+	mockPermissionsLoading = false;
 	mockMember = { employeeId: 'other' };
 	mockDaily.mockResolvedValue([{ employeeId: 'self' }, { employeeId: 'other' }]);
 });
@@ -106,4 +108,38 @@ it('clears the previous employee while the next request is pending', async () =>
 		store.set(activityTypeState, filter({ employeeId: 'next' }));
 	});
 	expect(result.current.visitedApps).toEqual([]);
+});
+
+it.each([
+	['APP', 'visitedApps'],
+	['SITE', 'visitedSites']
+] as const)('reads the %s rows of the card’s member when the page filter has none', async (type, field) => {
+	mockMember = null;
+	const { result } = setup(() => useTimeDailyActivity(type, { employeeId: 'other' }));
+	await waitFor(() => expect(result.current[field]).toEqual([{ employeeId: 'other' }]));
+});
+
+it('keeps loading another member’s rows until the permissions are read', async () => {
+	mockPermissions = [];
+	mockPermissionsLoading = true;
+	const { result, rerender } = setup(() => useTimeDailyActivity('APP'));
+	expect(result.current).toMatchObject({ visitedApps: [], loading: true });
+	expect(mockDaily).not.toHaveBeenCalled();
+
+	mockPermissionsLoading = false;
+	rerender();
+	expect(result.current.loading).toBe(false);
+
+	mockPermissions = ['CHANGE_SELECTED_EMPLOYEE'];
+	rerender();
+	await waitFor(() => expect(result.current.visitedApps).toEqual([{ employeeId: 'other' }]));
+});
+
+it('does not wait for the permissions to show the viewer’s own rows', async () => {
+	mockPermissions = [];
+	mockPermissionsLoading = true;
+	mockMember = { employeeId: 'self' };
+	const { result } = setup(() => useTimeDailyActivity('APP'));
+	await waitFor(() => expect(result.current.visitedApps).toEqual([{ employeeId: 'self' }]));
+	expect(result.current.loading).toBe(false);
 });

@@ -11,19 +11,29 @@ import { useMyRolePermissionsQuery } from '@/core/hooks/roles/use-my-role-permis
 import { activityService } from '@/core/services/client/api/activities';
 import { useAuthenticateUser } from '../auth';
 import { queryKeys } from '@/core/query/keys';
-import type { TDailyActivity } from '@/core/types/schemas';
+import type { TActivityFilter, TDailyActivity } from '@/core/types/schemas';
 
 const NO_ACTIVITIES: TDailyActivity[] = [];
 
-export function useTimeDailyActivity(type?: string) {
+export type TDailyActivityMember = Pick<NonNullable<TActivityFilter['member']>, 'employeeId'>;
+
+/**
+ * Today's apps (type `APP`) or visited sites of one employee.
+ *
+ * @param cardMember - The member whose card shows the rows. Several cards can be open at once, so they cannot share
+ * the page-wide filter. Without it, the member of that filter is read (profile page), or else the viewer.
+ */
+export function useTimeDailyActivity(type?: string, cardMember?: TDailyActivityMember | null) {
 	const { user } = useAuthenticateUser();
-	const { myPermissions } = useMyRolePermissionsQuery();
+	const { myPermissions, isLoading: isLoadingPermissions } = useMyRolePermissionsQuery();
 	const activityFilter = useAtomValue(activityTypeState);
 
 	// State to track current title filter for dynamic queries
 	const [currentTitle, setCurrentTitle] = useState<string | undefined>(undefined);
 
-	const employeeId = activityFilter.member ? activityFilter.member.employeeId : user?.employee?.id;
+	const member = cardMember ?? activityFilter.member;
+	const employeeId = member ? member.employeeId : user?.employee?.id;
+	const isOwnActivity = employeeId === user?.employee?.id;
 	const baseParams = useMemo(() => {
 		if (!user?.tenantId || !user?.employee?.organizationId || !employeeId) return null;
 
@@ -38,8 +48,9 @@ export function useTimeDailyActivity(type?: string) {
 		};
 	}, [user?.tenantId, user?.employee?.organizationId, employeeId, type]);
 
-	const isEnabled =
-		!!baseParams && (employeeId === user?.employee?.id || myPermissions.includes('CHANGE_SELECTED_EMPLOYEE'));
+	const isEnabled = !!baseParams && (isOwnActivity || myPermissions.includes('CHANGE_SELECTED_EMPLOYEE'));
+	// Until the permissions are read, another member's activity is unknown, not empty
+	const isWaitingForPermissions = !!baseParams && !isOwnActivity && isLoadingPermissions;
 
 	// React Query for daily activities data with dynamic title
 	const dailyActivitiesQuery = useQuery({
@@ -84,7 +95,7 @@ export function useTimeDailyActivity(type?: string) {
 		visitedApps: type === 'APP' ? activities : NO_ACTIVITIES,
 		visitedSites: type !== 'APP' ? activities : NO_ACTIVITIES,
 		getVisitedApps,
-		loading: dailyActivitiesQuery.isLoading,
+		loading: dailyActivitiesQuery.isLoading || isWaitingForPermissions,
 		isError: dailyActivitiesQuery.isError,
 		refetch: dailyActivitiesQuery.refetch
 	};
