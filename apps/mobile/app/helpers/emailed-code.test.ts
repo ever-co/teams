@@ -1,3 +1,4 @@
+// cspell:ignore abcdefgß ABCDEFGS ßßßß
 import { EMAILED_CODE_LENGTH, isCompleteEmailedCode, normalizeEmailedCode, pastedEmailedCode } from './emailed-code';
 
 describe('emailed codes', () => {
