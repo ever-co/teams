@@ -539,6 +539,19 @@ export function teamsForProject(
 	return [...availableTeams, ...projectTeams];
 }
 
+/**
+ * The tags the dialog can show: the workspace's, plus the ones the project already has, so saving a project never
+ * drops its tags while the tag list is loading or could not be read.
+ */
+export function tagsForProject(availableTags: TTag[], project: TOrganizationProject | null | undefined): TTag[] {
+	const knownIds = new Set(availableTags.map((tag) => tag.id));
+	const projectTags: TTag[] = (project?.tags ?? []).filter((tag) => Boolean(tag?.id) && !knownIds.has(tag.id));
+	if (projectTags.length === 0) {
+		return availableTags;
+	}
+	return [...availableTags, ...projectTags];
+}
+
 export interface ProjectPersonOption extends ProjectPerson {
 	teamNames: string[];
 }
