@@ -439,6 +439,15 @@ function clientFieldOf(draft: Pick<ProjectDraft, 'clientId'>, base: TOrganizatio
 	return {};
 }
 
+/** A cleared budget is sent as 0, which is how the API stores none: it keeps the budget a request leaves out. */
+function budgetToSend(draft: Pick<ProjectDraft, 'budget'>, base: TOrganizationProject | null | undefined) {
+	const isCleared = draft.budget === null && budgetOf(base?.budget) !== null;
+	if (isCleared) {
+		return 0;
+	}
+	return draft.budget ?? undefined;
+}
+
 /** The request body the previous wizard's review step sent, built from one draft. */
 export function buildProjectRequest(draft: ProjectDraft, context: ProjectRequestContext) {
 	const { base, teams, tags, currentEmployeeId, uploadedImage } = context;
@@ -461,7 +470,7 @@ export function buildProjectRequest(draft: ProjectDraft, context: ProjectRequest
 		color: draft.color ?? undefined,
 		memberIds: roles.memberIds,
 		managerIds: roles.managerIds,
-		budget: draft.budget ?? undefined,
+		budget: budgetToSend(draft, base),
 		currency: draft.currency ?? undefined,
 		budgetType: draft.budgetType,
 		billing: draft.billing,
