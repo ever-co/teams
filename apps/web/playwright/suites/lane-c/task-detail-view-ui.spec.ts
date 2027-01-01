@@ -101,9 +101,8 @@ import { MOCK_ORIGIN } from '../../test-servers';
  *   the nearest vertically scrolling ancestor (`:20-28`, `:40-46`).
  * - `core/components/tasks/detail/task-detail-timesheet.tsx`: `useState(false)` `:41` and `{isOpen &&
  *   <TimesheetEntries />}` `:62-66`, so the read only exists while the section is open; the empty copy
- *   `pages.taskDetails.NO_ACTIVITY` `:21`; `useTaskTimeSheets` `core/hooks/tasks/use-task-activity.ts:24-31` — the
- *   read is `enabled` only when `activityFilter.member?.employeeId === user?.employee?.id` **or**
- *   `user?.role?.name?.toUpperCase() === 'MANAGER'`, and this lane's fixture role is `ADMIN`.
+ *   `pages.taskDetails.NO_ACTIVITY` `:21`; `useTaskTimeSheets` `core/hooks/tasks/use-task-activity.ts` — the read is
+ *   `enabled` for every role once the tenant, the organization and the task id are known.
  *   `core/components/tasks/user-task-activity.tsx:37-38` prints the entry's `duration` as the number it was served
  *   with, and `:56-75` gives every entry its own `Screenshots / Apps / Visited Sites` tab group.
  * - `core/stores/timer/active-timer.ts:26-35` `isTrackingEnabledState` over
@@ -138,9 +137,8 @@ import { MOCK_ORIGIN } from '../../test-servers';
  *    one.
  * 6. A `404` on the Files read leaves no section at all (`state === 'unavailable'`, `:142`): not an error message,
  *    not an empty drop target — the element is gone (count 0).
- * 7. The Timesheet section reads nothing while closed, and with this lane's `ADMIN` role it prints
- *    `pages.taskDetails.NO_ACTIVITY` even when the lane has time logs to give, because the read is not enabled for
- *    that role (`use-task-activity.ts:24-31`). Test 12 arms `roleName: 'MANAGER'` to see the rows at all.
+ * 7. The Timesheet section reads nothing while closed. Open, it asks for the task's entries whatever the role is
+ *    (`use-task-activity.ts`): test 12 sees the rows with this lane's `ADMIN` role and with `roleName: 'EMPLOYEE'`.
  * 8. A timesheet entry prints its duration as the raw number it was served with (`user-task-activity.tsx:38`
  *    `<span className="… tabular-nums …">{timesheet.duration}</span>`, measured `5400` and `1200`) — no `1h 30m`
  *    formatting on this page.
@@ -2090,7 +2088,7 @@ test('11 · tracking off for this member: either switch taken away prints the tr
 
 // --------------------------------------------------------------------------- 12. the Timesheet section (last: it arms a lane role)
 
-test('12 · the Timesheet section: closed it reads nothing, open on this lane as ADMIN it says there is no activity, and only a MANAGER read gets the rows, with each duration printed as the number it was served with', async ({
+test('12 · the Timesheet section: closed it reads nothing, open it asks for the entries of this task as ADMIN and as EMPLOYEE, with each duration printed as the number it was served with', async ({
 	page,
 	fixture,
 	mock,
@@ -2112,45 +2110,44 @@ test('12 · the Timesheet section: closed it reads nothing, open on this lane as
 		ariaExpanded: await toggle().getAttribute('aria-expanded')
 	});
 
-	// open it on this lane as it is started (the fixture role is ADMIN): `use-task-activity.ts:24-31` keeps the read off
+	// open it on this lane as it is started: the fixture role is ADMIN
 	await toggle().click();
 	await expect(toggle()).toHaveAttribute('aria-expanded', 'true');
-	await expect(section).toContainText(PAGE.NO_ACTIVITY);
-	// 2 s quiet window, on purpose: opening the section as ADMIN started no read at all
-	await page.waitForTimeout(2_000);
-	expect(served.countOf('/api/timesheet/activity'), 'ADMIN never asks for the task timesheet').toBe(0);
+	await expect.poll(() => served.countOf('/api/timesheet/activity'), { timeout: 20_000 }).toBeGreaterThan(0);
+	await expect(section).toContainText('Fixture Manager');
+	await expect(section).toContainText('Fixture Teammate');
+	// user-task-activity.tsx:38 — the duration is printed as the number it was served with, not as `1h 30m`
+	await expect(section).toContainText('5400');
+	await expect(section).toContainText('1200');
+	// user-task-activity.tsx:58-77 — every entry carries its own tab group, named straight from `ActivityFilters`
+	await expect(section.locator('text=Screenshots')).toHaveCount(2);
+	await expect(section.locator('text=Apps')).toHaveCount(2);
+	await expect(section.locator('text=Visited Sites')).toHaveCount(2);
+
+	const read = served.calls.find((call) => call.path === '/api/timesheet/activity');
+	expect(queryPairs(read?.search ?? ''), 'the timesheet read names this task and this tenant').toEqual(
+		[`organizationId=${ids.organizationA}`, `taskIds[0]=${ids.task}`, `tenantId=${ids.tenantA}`].sort()
+	);
+	const readsAsAdmin = served.countOf('/api/timesheet/activity');
 	report('timesheet open as ADMIN', {
 		sectionText: await section.innerText().then(flat),
-		reads: served.countOf('/api/timesheet/activity')
+		reads: readsAsAdmin,
+		query: queryPairs(read?.search ?? '')
 	});
 
-	// the rows are only reachable for a role the hook enables; this is the one place this file arms a lane scenario
-	await mock.scenario({ roleName: 'MANAGER' });
+	// the role does not decide whether the section asks; this is the one place this file arms a lane role
+	await mock.scenario({ roleName: 'EMPLOYEE' });
 	try {
 		await signInAndLoad(page, fixture, taskPage(ids.task));
 		await expect(toggle()).toHaveAttribute('aria-expanded', 'false');
 		await toggle().click();
-		await expect.poll(() => served.countOf('/api/timesheet/activity'), { timeout: 20_000 }).toBeGreaterThan(0);
-
-		const opened = sectionByHeading(page, EN.common.timesheets.SINGULAR);
-		await expect(opened).toContainText('Fixture Manager');
-		await expect(opened).toContainText('Fixture Teammate');
-		// user-task-activity.tsx:38 — the duration is printed as the number it was served with, not as `1h 30m`
-		await expect(opened).toContainText('5400');
-		await expect(opened).toContainText('1200');
-		// user-task-activity.tsx:58-77 — every entry carries its own tab group, named straight from `ActivityFilters`
-		await expect(opened.locator('text=Screenshots')).toHaveCount(2);
-		await expect(opened.locator('text=Apps')).toHaveCount(2);
-		await expect(opened.locator('text=Visited Sites')).toHaveCount(2);
-
-		const read = served.calls.find((call) => call.path === '/api/timesheet/activity');
-		expect(queryPairs(read?.search ?? ''), 'the timesheet read names this task and this tenant').toEqual(
-			[`organizationId=${ids.organizationA}`, `taskIds[0]=${ids.task}`, `tenantId=${ids.tenantA}`].sort()
-		);
-		report('timesheet open as MANAGER', {
-			sectionText: await opened.innerText().then(flat),
-			reads: served.countOf('/api/timesheet/activity'),
-			query: queryPairs(read?.search ?? '')
+		await expect
+			.poll(() => served.countOf('/api/timesheet/activity'), { timeout: 20_000 })
+			.toBeGreaterThan(readsAsAdmin);
+		await expect(section).toContainText('5400');
+		report('timesheet open as EMPLOYEE', {
+			sectionText: await section.innerText().then(flat),
+			reads: served.countOf('/api/timesheet/activity')
 		});
 	} finally {
 		await mockReset();
