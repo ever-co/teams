@@ -6,7 +6,7 @@ const mockStreamError = jest.fn();
 function mockSwitch(stage: string) {
 	if (mockStage === stage) process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED = 'true';
 }
-const mockDispatch = jest.fn((_options: unknown) => ({
+const mockDispatch = jest.fn<{ toUIMessageStream(): ReadableStream }, [unknown]>(() => ({
 	toUIMessageStream: () =>
 		new ReadableStream({
 			start(controller) {
