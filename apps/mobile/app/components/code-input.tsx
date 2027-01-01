@@ -39,7 +39,7 @@ export const CodeInput: FC<IInput> = (props) => {
 					onChange(updatedCode.join(''));
 				}
 				// Current input has value
-				else if (inviteCode[active] && nativeEvent.key !== inviteCode[active]) {
+				else if (inviteCode[active] && nativeEvent.key.toUpperCase() !== inviteCode[active]) {
 					const updatedCode = [...inviteCode];
 					updatedCode[active + 1] = nativeEvent.key.toUpperCase();
 					setInviteCode(updatedCode);
@@ -60,7 +60,7 @@ export const CodeInput: FC<IInput> = (props) => {
 		if (inputCode.match(/^[0-9a-zA-Z]*$/)) {
 			// Allow alphanumeric characters
 			const codes = [...inviteCode];
-			codes[inputIndex] = inputCode;
+			codes[inputIndex] = inputCode.toUpperCase();
 			setInviteCode(codes);
 			onChange(codes.join('')); // Call the onChange prop with the updated code
 		}
