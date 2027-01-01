@@ -115,9 +115,29 @@ describe('scoped query keys', () => {
 			false
 		]);
 		expect(queryKeys.currencies.byScope('tenant-1', 'org-1')).toEqual(['currencies', 'scope', 'tenant-1', 'org-1']);
+		expect(queryKeys.activities.byTaskByScope('tenant-1', 'org-1', 'task-1', 'user-1', 'role-1', 'own')).toEqual([
+			'activities',
+			'by-task-scope',
+			'tenant-1',
+			'org-1',
+			'task-1',
+			'user-1',
+			'role-1',
+			'own'
+		]);
 	});
 
 	it('uses null placeholders instead of collapsing incomplete scopes', () => {
+		expect(queryKeys.activities.byTaskByScope(null, null, null, null, null, null)).toEqual([
+			'activities',
+			'by-task-scope',
+			null,
+			null,
+			null,
+			null,
+			null,
+			null
+		]);
 		expect(queryKeys.organizationTeams.detailByScope(null, null, null, null)).toEqual([
 			'organization-teams',
 			'detail-scope',

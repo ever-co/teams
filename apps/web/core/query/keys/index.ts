@@ -647,6 +647,24 @@ export const queryKeys = {
 	// Keys related to activities
 	activities: {
 		all: ['activities'] as const,
+		byTaskByScope: (
+			tenantId: string | undefined | null,
+			organizationId: string | undefined | null,
+			taskId: string | undefined | null,
+			userId: string | undefined | null,
+			roleKey: string | undefined | null,
+			permissionScope: string | undefined | null
+		) =>
+			[
+				'activities',
+				'by-task-scope',
+				tenantId ?? null,
+				organizationId ?? null,
+				taskId ?? null,
+				userId ?? null,
+				roleKey ?? null,
+				permissionScope ?? null
+			] as const,
 		byTask: (
 			taskId: string | undefined | null,
 			tenantId: string | undefined | null,
