@@ -1,4 +1,4 @@
-import { addDays, differenceInDays, isAfter, isEqual } from 'date-fns';
+import { addDays, differenceInCalendarDays } from 'date-fns';
 import type { DottedLanguageObjectStringPaths } from 'next-intl';
 import { billableFieldOf } from '@/core/lib/utils/project-billable';
 import { visibilityFieldOf, visibilityOfProject, type ProjectVisibility } from '@/core/lib/utils/project-visibility';
@@ -88,9 +88,15 @@ const TASK_KEY_PATTERN = /^[A-Z][A-Z0-9]{1,9}$/;
 
 /** The key the platform proposes for a name: its first three letters or digits, else its first three letters. */
 export function proposedTaskKey(name: string): string {
-	const compact = name.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 3);
+	const compact = name
+		.replace(/[^A-Za-z0-9]/g, '')
+		.toUpperCase()
+		.slice(0, 3);
 	if (TASK_KEY_PATTERN.test(compact)) return compact;
-	const letters = name.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3);
+	const letters = name
+		.replace(/[^A-Za-z]/g, '')
+		.toUpperCase()
+		.slice(0, 3);
 	return letters.length >= 2 ? letters : '';
 }
 
@@ -176,6 +182,29 @@ export function draftInWorkspaceCurrency(draft: ProjectDraft, workspaceCurrency:
 	return { ...draft, currency: workspaceCurrency };
 }
 
+/** Only a deliberate clear returns null. A number field can also report an empty string for invalid input. */
+export function budgetFromInput(raw: string, badInput: boolean, inputType = ''): number | null | undefined {
+	if (badInput) {
+		return undefined;
+	}
+	if (raw === '') {
+		// Inserting letters over a selected number can produce a valid empty field.
+		return inputType.startsWith('insert') ? undefined : null;
+	}
+	// Reject all negative entries, including the intermediate -0 while typing a negative fraction.
+	const match = /^(\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.exec(raw);
+	if (!match) {
+		return undefined;
+	}
+	const amount = Number(raw);
+	// A nonzero value too small to represent must not clear a saved budget.
+	const underflow = amount === 0 && /[1-9]/.test(match[1]);
+	if (underflow || !Number.isFinite(amount)) {
+		return undefined;
+	}
+	return amount;
+}
+
 function budgetOf(budget: number | null | undefined) {
 	const hasBudget = typeof budget === 'number' && budget > 0;
 	if (!hasBudget) {
@@ -211,14 +240,12 @@ export function draftFromProject(project: TOrganizationProject, activeTeamId: st
 	};
 }
 
-/** A new start on or after the end moves the end one month later, as the previous wizard did. */
+/** A new start on or after the day of the end moves the end one month later, as the previous wizard did. */
 export function endDateAfterNewStart(start: Date, end: Date | null) {
 	if (!end) {
 		return addMonth(start);
 	}
-	const startsAfterEnd = isAfter(start, end);
-	const startsOnEnd = isEqual(start, end);
-	const needsNewEnd = startsAfterEnd || startsOnEnd;
+	const needsNewEnd = differenceInCalendarDays(end, start) <= 0;
 	if (!needsNewEnd) {
 		return end;
 	}
@@ -350,7 +377,8 @@ function datesErrorOf(startDate: Date | null, endDate: Date | null): DottedLangu
 	if (!endDate) {
 		return 'pages.projects.basicInformationForm.errors.endDateRequired';
 	}
-	const days = differenceInDays(endDate, startDate);
+	// On the calendar: a new draft carries the current time, and a picked day is its midnight
+	const days = differenceInCalendarDays(endDate, startDate);
 	if (days <= 0) {
 		return 'pages.projects.basicInformationForm.errors.endDateAfterStart';
 	}
@@ -440,6 +468,15 @@ function clientFieldOf(draft: Pick<ProjectDraft, 'clientId'>, base: TOrganizatio
 	return {};
 }
 
+/** A cleared budget is sent as 0, which is how the API stores none: it keeps the budget a request leaves out. */
+function budgetToSend(draft: Pick<ProjectDraft, 'budget'>, base: TOrganizationProject | null | undefined) {
+	const isCleared = draft.budget === null && budgetOf(base?.budget) !== null;
+	if (isCleared) {
+		return 0;
+	}
+	return draft.budget ?? undefined;
+}
+
 /** The request body the previous wizard's review step sent, built from one draft. */
 export function buildProjectRequest(draft: ProjectDraft, context: ProjectRequestContext) {
 	const { base, teams, tags, currentEmployeeId, uploadedImage } = context;
@@ -462,7 +499,7 @@ export function buildProjectRequest(draft: ProjectDraft, context: ProjectRequest
 		color: draft.color ?? undefined,
 		memberIds: roles.memberIds,
 		managerIds: roles.managerIds,
-		budget: draft.budget ?? undefined,
+		budget: budgetToSend(draft, base),
 		currency: draft.currency ?? undefined,
 		budgetType: draft.budgetType,
 		billing: draft.billing,
