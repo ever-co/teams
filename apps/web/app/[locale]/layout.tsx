@@ -1,5 +1,7 @@
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { APPLICATION_LANGUAGES_CODE as LOCALES } from '@/core/constants/config/constants';
+import { textSizeFromCookies } from '@/core/lib/utils/text-size';
 import LocaleLayoutComponent from './layout-component';
 
 interface Props {
@@ -45,8 +47,10 @@ const LocaleLayout = async (props: Props) => {
 	// A require() of this path in a client component puts all 13 locale files in one chunk that every
 	// route downloads.
 	const messages = (await import(`@/locales/${locale}.json`)).default;
+	const cookieStore = await cookies();
+	const textSize = textSizeFromCookies(cookieStore);
 	return (
-		<LocaleLayoutComponent locale={locale} messages={messages}>
+		<LocaleLayoutComponent locale={locale} messages={messages} textSize={textSize}>
 			{children}
 		</LocaleLayoutComponent>
 	);

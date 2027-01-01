@@ -166,7 +166,7 @@ function CustomCaption({ displayMonth, onMonthChange }: CustomCaptionProps) {
 	const monthName = (monthIndex: number) => monthFormat.format(new Date(shownYear, monthIndex, 1));
 
 	return (
-		<div className="flex items-center justify-between gap-2 pb-1">
+		<div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pb-1">
 			<div className="flex min-w-0 items-center">
 				<Select value={String(shownMonth)} onValueChange={handleMonthChange}>
 					<SelectTrigger
@@ -213,7 +213,7 @@ function CustomCaption({ displayMonth, onMonthChange }: CustomCaptionProps) {
 					</SelectContent>
 				</Select>
 			</div>
-			<div className="flex shrink-0 items-center gap-px rounded-lg bg-card p-0.5 hairline-ring ring-border">
+			<div className="ml-auto flex shrink-0 items-center gap-px rounded-lg bg-card p-0.5 hairline-ring ring-border">
 				<button
 					type="button"
 					onClick={showPrevious}

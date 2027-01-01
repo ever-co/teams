@@ -8,6 +8,12 @@ import { PageUpdatingBar } from '@/core/components/layouts/page-skeleton';
 import { DASHBOARD_SURFACE, SECTION_HEADER, SECTION_META, SECTION_TITLE, SKELETON_BAR } from './recipes';
 
 /**
+ * The controls take the whole row when the band is narrower than the phone layout the controls were drawn for
+ * (21.4rem, a 375px phone at the default size), so the view choices wrap under them instead of squeezing them.
+ */
+const CONTROLS_CLASS_NAME = 'flex min-w-0 flex-1 flex-wrap items-center gap-2 @max-[21.4rem]/band:basis-full';
+
+/**
  * The toolbar band of every report, in the shell's `mainHeaderSlot`: the title with its meta figures and the
  * page actions (export, a primary) on the first row, the period and the filters on the second, the view choices at
  * its right. Both rows keep their height while data loads.
@@ -37,7 +43,7 @@ export function DashboardToolbar({
 }>) {
 	const hasControls = Boolean(controls) || Boolean(trailingControls);
 	return (
-		<div className="relative px-4">
+		<div className="@container/band relative px-4">
 			<div className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-2.5">
 				<div className="flex min-w-0 items-baseline gap-2">
 					<h1 className="truncate text-lg font-semibold text-foreground">{title}</h1>
@@ -48,7 +54,7 @@ export function DashboardToolbar({
 			</div>
 			{hasControls && (
 				<div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-					<div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{controls}</div>
+					<div className={CONTROLS_CLASS_NAME}>{controls}</div>
 					{trailingControls && <div className="flex flex-wrap items-center gap-2">{trailingControls}</div>}
 				</div>
 			)}

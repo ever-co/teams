@@ -3,6 +3,7 @@ import React, { forwardRef } from 'react';
 import { Navbar } from '.';
 import { cn } from '@/core/lib/helpers';
 import MainSidebarTrigger from './main-sidebar-trigger';
+import { BREADCRUMB_NARROW_BAR } from './narrow-bar';
 
 export interface GlobalHeaderProps {
 	showTimer?: boolean;
@@ -47,7 +48,9 @@ const GlobalHeader = forwardRef<HTMLDivElement, GlobalHeaderProps>(function Glob
 				<div className="flex min-w-0 flex-1 items-center gap-2">
 					<MainSidebarTrigger />
 					{/* Clipped, never drawn under the controls when the bar is short of room */}
-					{breadcrumb && <div className="min-w-0 flex-1 overflow-hidden">{breadcrumb}</div>}
+					{breadcrumb && (
+						<div className={cn('min-w-0 flex-1 overflow-hidden', BREADCRUMB_NARROW_BAR)}>{breadcrumb}</div>
+					)}
 				</div>
 				<Navbar
 					className="flex shrink-0 items-center"

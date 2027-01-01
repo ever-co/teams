@@ -11,6 +11,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useCheckAPI } from '@/core/hooks/common/use-check-api';
 import { useNotificationEmailLink } from '@/core/hooks/inbox/use-notification-email-link';
 import { useRuntimeEnvHtmlProps } from '@/core/components/providers/runtime-env-provider';
+import { useAppliedTextSize, useStoredTextSizeSync } from '@/core/hooks/settings/use-text-size-preference';
+import type { TextSize } from '@/core/lib/utils/text-size';
 
 import { isPostHogConfigured } from './(main)/integration/posthog/posthog-config';
 import { APP_FAVICON_URL, IS_DEV_MODE } from '@/core/constants/config/constants';
@@ -25,6 +27,7 @@ interface Props {
 	children: React.ReactNode;
 	locale: string;
 	messages: Messages;
+	textSize: TextSize;
 }
 
 // The UI face is the system stack (`--font-sans` in styles/globals.css, shared with Ever Works);
@@ -48,7 +51,7 @@ const readBrowserTimeZone = () => browserIntlTimeZone();
 const serverTimeZone = () => DEFAULT_INTL_TIME_ZONE;
 
 const LocaleLayoutComponent = (props: Props) => {
-	const { children, locale, messages } = props;
+	const { children, locale, messages, textSize } = props;
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -57,6 +60,8 @@ const LocaleLayoutComponent = (props: Props) => {
 	useNotificationEmailLink();
 	// Publishes this request's runtime env on <html>, before any bundle module is evaluated.
 	const runtimeEnvHtmlProps = useRuntimeEnvHtmlProps();
+	const appliedTextSize = useAppliedTextSize(textSize);
+	useStoredTextSizeSync();
 	// The zone next-intl formats every date in (it was pinned to Asia/Kolkata for everyone): the browser's, the one
 	// the app builds its dates in. The server render has no viewer and uses UTC; nothing it renders shows a date,
 	// because every route below is client-only.
@@ -110,6 +115,7 @@ const LocaleLayoutComponent = (props: Props) => {
 			dir={textDirectionOf(locale)}
 			className="font-sans"
 			data-scroll-behavior="smooth"
+			data-text-size={appliedTextSize}
 			suppressHydrationWarning
 			{...runtimeEnvHtmlProps}
 		>

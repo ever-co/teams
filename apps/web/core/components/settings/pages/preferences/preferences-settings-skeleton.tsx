@@ -10,6 +10,7 @@ import {
 } from '@/core/components/settings/kit/settings-page';
 import { HAS_EVER_APP_SWITCHER } from '@/core/constants/config/ever-apps';
 import { cn } from '@/core/lib/helpers';
+import { TextSizeSkeletonRow } from './text-size-row';
 
 const TILE_KEYS = ['light', 'dark', 'system'];
 
@@ -36,6 +37,14 @@ function PreferencesSectionsSkeleton() {
 			>
 				<SettingsSurface>
 					<PreviewTilesSkeleton />
+				</SettingsSurface>
+			</SettingsSection>
+			<SettingsSection
+				title={t('settings.preferences.SECTION_TEXT_SIZE')}
+				description={t('settings.preferences.SECTION_TEXT_SIZE_DESCRIPTION')}
+			>
+				<SettingsSurface>
+					<TextSizeSkeletonRow />
 				</SettingsSurface>
 			</SettingsSection>
 			{HAS_EVER_APP_SWITCHER && (
