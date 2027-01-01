@@ -11,9 +11,10 @@ function canBrowserSuppressNoise() {
 	return Boolean(navigator.mediaDevices?.getSupportedConstraints().noiseSuppression);
 }
 
-async function setBrowserNoiseSuppression(track: LocalAudioTrack, isOn: boolean) {
+async function setBrowserNoiseSuppression(track: LocalAudioTrack, isOn: boolean, isInUse: () => boolean) {
 	const isAlreadySet = track.constraints.noiseSuppression === isOn;
-	if (isAlreadySet || !canBrowserSuppressNoise()) {
+	const canChange = canBrowserSuppressNoise() && isInUse();
+	if (isAlreadySet || !canChange) {
 		return;
 	}
 	await track.restartTrack({ ...track.constraints, ...browserNoiseSuppression(isOn) });
@@ -28,21 +29,22 @@ async function createAddOnFilter() {
 	return KrispNoiseFilter();
 }
 
-async function changeNoiseFilter(track: LocalAudioTrack, isOn: boolean): Promise<boolean> {
+async function changeNoiseFilter(track: LocalAudioTrack, isOn: boolean, isInUse: () => boolean): Promise<boolean> {
 	const hasAddOnFilter = Boolean(track.getProcessor());
 	if (!isOn) {
 		if (hasAddOnFilter) {
 			await track.stopProcessor();
 		}
-		await setBrowserNoiseSuppression(track, false);
+		await setBrowserNoiseSuppression(track, false, isInUse);
 		return true;
 	}
-	await setBrowserNoiseSuppression(track, true);
-	if (hasAddOnFilter) {
+	await setBrowserNoiseSuppression(track, true, isInUse);
+	const isDone = hasAddOnFilter || !isInUse();
+	if (isDone) {
 		return true;
 	}
 	const addOnFilter = await createAddOnFilter();
-	if (addOnFilter) {
+	if (addOnFilter && isInUse()) {
 		await track.setProcessor(addOnFilter);
 		return true;
 	}
@@ -54,11 +56,12 @@ const lastChanges = new WeakMap<LocalAudioTrack, Promise<unknown>>();
 /**
  * Takes the noise out of a microphone, or leaves it in. The browser does it, and the add-on filter on top of it where the
  * deployment has one. Resolves to false when neither can. Changes of one microphone run one after the other, so the last
- * one asked for is the one that stays.
+ * one asked for is the one that stays. A microphone that is no longer in use is left alone: changing it would open it again
+ * after the person left the room.
  */
-export function applyNoiseFilter(track: LocalAudioTrack, isOn: boolean): Promise<boolean> {
+export function applyNoiseFilter(track: LocalAudioTrack, isOn: boolean, isInUse: () => boolean): Promise<boolean> {
 	const lastChange = lastChanges.get(track) ?? Promise.resolve();
-	const applyNext = () => changeNoiseFilter(track, isOn);
+	const applyNext = () => changeNoiseFilter(track, isOn, isInUse);
 	const change = lastChange.then(applyNext, applyNext);
 	lastChanges.set(track, change);
 	return change;

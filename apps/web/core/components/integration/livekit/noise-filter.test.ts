@@ -25,8 +25,8 @@ function microphone({ noiseSuppression, processor }: { noiseSuppression: boolean
 	};
 }
 
-function apply(track: ReturnType<typeof microphone>, isOn: boolean) {
-	return applyNoiseFilter(track as unknown as LocalAudioTrack, isOn);
+function apply(track: ReturnType<typeof microphone>, isOn: boolean, isInUse = () => true) {
+	return applyNoiseFilter(track as unknown as LocalAudioTrack, isOn, isInUse);
 }
 
 function browserSuppressesNoise(noiseSuppression: boolean) {
@@ -84,6 +84,19 @@ describe('applyNoiseFilter', () => {
 			await Promise.all([apply(track, false), apply(track, true)]);
 
 			expect(track.constraints.noiseSuppression).toBe(true);
+		});
+
+		it('does not open the microphone again when the person leaves before a change had its turn', async () => {
+			const track = microphone({ noiseSuppression: true });
+			let isInUse = true;
+			track.restartTrack.mockImplementation(async (constraints) => {
+				track.constraints = constraints;
+				isInUse = false;
+			});
+
+			await Promise.all([apply(track, false, () => isInUse), apply(track, true, () => isInUse)]);
+
+			expect(track.restartTrack).toHaveBeenCalledTimes(1);
 		});
 
 		it('says so when the browser has no noise suppression either', async () => {

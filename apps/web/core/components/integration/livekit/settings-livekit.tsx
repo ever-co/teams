@@ -44,7 +44,9 @@ export function SettingsMenu({ className, ...props }: Readonly<SettingsMenuProps
 		if (!(micPublication?.track instanceof LocalAudioTrack)) {
 			return;
 		}
-		applyNoiseFilter(micPublication.track, isNoiseFilterEnabled)
+		const microphone = micPublication.track;
+		const isInUse = () => micPublication.track === microphone;
+		applyNoiseFilter(microphone, isNoiseFilterEnabled, isInUse)
 			.then((isSupported) => {
 				if (isSupported) {
 					return;

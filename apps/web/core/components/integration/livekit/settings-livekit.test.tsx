@@ -18,7 +18,7 @@ jest.mock('@livekit/components-react', () => ({
 }));
 
 jest.mock('./noise-filter', () => ({
-	applyNoiseFilter: (track: unknown, isOn: boolean) => mockApplyNoiseFilter(track, isOn)
+	applyNoiseFilter: (track: unknown, isOn: boolean, isInUse: () => boolean) => mockApplyNoiseFilter(track, isOn, isInUse)
 }));
 
 import { LocalAudioTrack } from 'livekit-client';
@@ -59,13 +59,25 @@ describe('SettingsMenu', () => {
 		mockMicrophoneTrack = { track };
 		render(<SettingsMenu />);
 		fireEvent.click(screen.getByRole('tab', { name: 'meetings.EFFECTS' }));
-		expect(mockApplyNoiseFilter).toHaveBeenLastCalledWith(track, true);
+		expect(mockApplyNoiseFilter).toHaveBeenLastCalledWith(track, true, expect.any(Function));
 
 		fireEvent.click(noiseFilterSwitch());
-		expect(mockApplyNoiseFilter).toHaveBeenLastCalledWith(track, false);
+		expect(mockApplyNoiseFilter).toHaveBeenLastCalledWith(track, false, expect.any(Function));
 
 		fireEvent.click(noiseFilterSwitch());
-		expect(mockApplyNoiseFilter).toHaveBeenLastCalledWith(track, true);
+		expect(mockApplyNoiseFilter).toHaveBeenLastCalledWith(track, true, expect.any(Function));
+	});
+
+	it('tells the noise filter when the room has released the microphone', () => {
+		const publication: { track: unknown } = { track: new (LocalAudioTrack as unknown as new () => object)() };
+		mockMicrophoneTrack = publication;
+		render(<SettingsMenu />);
+		const isInUse = mockApplyNoiseFilter.mock.calls[0][2];
+		expect(isInUse()).toBe(true);
+
+		publication.track = undefined;
+
+		expect(isInUse()).toBe(false);
 	});
 
 	it('says so where nothing can take the noise out', async () => {
