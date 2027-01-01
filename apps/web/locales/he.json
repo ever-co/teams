@@ -8576,7 +8576,7 @@
 		"MEMBERS_LABEL": "חברים",
 		"MEMBERS": "{members, plural, one {חבר אחד} two {שני חברים} other {# חברים}}",
 		"MEMBERS_COUNTED": "אנשים פעילים: {employees, number} · סוכנים פעילים: {agents, number}",
-		"MANAGE": "ניהול ב־Ever Platform",
+		"MANAGE": "ניהול ב-Ever Platform",
 		"SEE_LICENCES": "הצגת הרישיונות",
 		"ADDRESS_HINT": "פתחו את הכתובת בכרטיסייה חדשה, או העתיקו אותה",
 		"OPEN": "פתיחה",

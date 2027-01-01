@@ -8576,7 +8576,7 @@
 		"MEMBERS_LABEL": "Członkowie",
 		"MEMBERS": "{members, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}",
 		"MEMBERS_COUNTED": "Aktywne osoby: {employees, number} · Aktywni agenci: {agents, number}",
-		"MANAGE": "Zarządzaj na Ever Platform",
+		"MANAGE": "Zarządzaj w Ever Platform",
 		"SEE_LICENCES": "Zobacz licencje",
 		"ADDRESS_HINT": "Otwórz adres w nowej karcie lub go skopiuj",
 		"OPEN": "Otwórz",
