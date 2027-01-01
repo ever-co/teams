@@ -63,11 +63,148 @@ describe('AuthCodeInputField (#5681)', () => {
 	it('replaces a code pasted in lowercase with the right one typed in lowercase', () => {
 		const { boxes, typed } = renderCodeBoxes();
 		fireEvent.paste(boxes[0], { clipboardData: { getData: () => WRONG_CODE.toLowerCase() } });
-		expect(boxes.map((box) => box.value).join('')).toBe(WRONG_CODE.toLowerCase());
+		expect(boxes.map((box) => box.value).join('')).toBe(WRONG_CODE);
 
 		typeCodeFromFirstBox(boxes, RIGHT_CODE.toLowerCase());
 
-		expect(typed.code.toUpperCase()).toBe(RIGHT_CODE);
+		expect(typed.code).toBe(RIGHT_CODE);
+	});
+
+	it('normalizes a pasted lowercase code to uppercase', () => {
+		const { boxes, typed } = renderCodeBoxes();
+		fireEvent.paste(boxes[0], { clipboardData: { getData: () => RIGHT_CODE.toLowerCase() } });
+
+		expect(boxes.map((box) => box.value).join('')).toBe(RIGHT_CODE);
+		expect(typed.code).toBe(RIGHT_CODE);
+	});
+
+	it('normalizes an autocompleted lowercase code to uppercase', () => {
+		const typed = { code: '' };
+		const { container } = render(
+			<AuthCodeInputField
+				length={8}
+				autoFocus={false}
+				autoComplete={RIGHT_CODE.toLowerCase()}
+				onChange={(code) => {
+					typed.code = code;
+				}}
+			/>
+		);
+		const boxes = Array.from(container.querySelectorAll('input'));
+
+		expect(boxes.map((box) => box.value).join('')).toBe(RIGHT_CODE);
+		expect(typed.code).toBe(RIGHT_CODE);
+	});
+
+	it('normalizes a multi-character change input in lowercase to uppercase', () => {
+		const { boxes, typed } = renderCodeBoxes();
+		fireEvent.change(boxes[0], { target: { value: 'ab' } });
+
+		expect(boxes[0].value).toBe('A');
+		expect(typed.code).toBe('A');
+	});
+
+	it('normalizes a lowercase defaultValue to uppercase, in the boxes and in the code sent to the parent', () => {
+		const onChange = jest.fn();
+		const { container } = render(
+			<AuthCodeInputField
+				length={8}
+				autoFocus={false}
+				defaultValue={RIGHT_CODE.toLowerCase()}
+				onChange={onChange}
+			/>
+		);
+		const boxes = Array.from(container.querySelectorAll('input'));
+
+		expect(boxes.map((box) => box.value).join('')).toBe(RIGHT_CODE);
+		expect(onChange).toHaveBeenLastCalledWith(RIGHT_CODE);
+	});
+
+	it('does not send a code for a defaultValue that is already uppercase', () => {
+		const onChange = jest.fn();
+		render(<AuthCodeInputField length={8} autoFocus={false} defaultValue={RIGHT_CODE} onChange={onChange} />);
+
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['alphanumeric', '!a!!!!!!'],
+		['alphanumeric', 'ab12cd3!'],
+		['alpha', 'abcdefg1'],
+		['numeric', '1234567a']
+	] as const)('ignores a malformed %s defaultValue (%s): empty boxes and no code sent', (allowedCharacters, code) => {
+		const onChange = jest.fn();
+		const { container } = render(
+			<AuthCodeInputField
+				length={8}
+				allowedCharacters={allowedCharacters}
+				autoFocus={false}
+				defaultValue={code}
+				onChange={onChange}
+			/>
+		);
+		const boxes = Array.from(container.querySelectorAll('input'));
+
+		expect(boxes.map((box) => box.value).join('')).toBe('');
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it.each(['numeric', 'alphanumeric'] as const)(
+		'shows a numeric-only defaultValue as it is in %s boxes, with nothing to send',
+		(allowedCharacters) => {
+			const onChange = jest.fn();
+			const { container } = render(
+				<AuthCodeInputField
+					length={8}
+					allowedCharacters={allowedCharacters}
+					autoFocus={false}
+					defaultValue="12345678"
+					onChange={onChange}
+				/>
+			);
+			const boxes = Array.from(container.querySelectorAll('input'));
+
+			expect(boxes.map((box) => box.value).join('')).toBe('12345678');
+			expect(onChange).not.toHaveBeenCalled();
+		}
+	);
+
+	it('keeps the first character of a multi-character change only when the box accepts it', () => {
+		const onChange = jest.fn();
+		const { container } = render(
+			<AuthCodeInputField length={8} allowedCharacters="numeric" autoFocus={false} onChange={onChange} />
+		);
+		const boxes = Array.from(container.querySelectorAll('input'));
+
+		fireEvent.change(boxes[0], { target: { value: 'a1' } });
+		expect(boxes[0].value).toBe('');
+		expect(onChange).toHaveBeenLastCalledWith('');
+
+		fireEvent.change(boxes[0], { target: { value: '12' } });
+		expect(boxes[0].value).toBe('1');
+		expect(onChange).toHaveBeenLastCalledWith('1');
+	});
+
+	it('keeps an empty paste empty and still reports the empty code', () => {
+		const onChange = jest.fn();
+		const { container } = render(<AuthCodeInputField length={8} autoFocus={false} onChange={onChange} />);
+		const boxes = Array.from(container.querySelectorAll('input'));
+		fireEvent.paste(boxes[0], { clipboardData: { getData: () => '' } });
+
+		expect(boxes.map((box) => box.value).join('')).toBe('');
+		expect(onChange).toHaveBeenCalledTimes(1);
+		expect(onChange).toHaveBeenCalledWith('');
+	});
+
+	it('leaves the boxes and the parent alone for an empty autoComplete', () => {
+		const onChange = jest.fn();
+		const { container } = render(
+			<AuthCodeInputField length={8} autoFocus={false} autoComplete="" onChange={onChange} />
+		);
+		const boxes = Array.from(container.querySelectorAll('input'));
+
+		expect(boxes.map((box) => box.value).join('')).toBe('');
+		expect(onChange).not.toHaveBeenCalled();
 	});
 
 	it('moves on from a box whose character is typed again, and leaves the next box as it is', () => {

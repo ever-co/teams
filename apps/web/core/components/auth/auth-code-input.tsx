@@ -102,8 +102,10 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 
 		const inputsRef = inputReference || reference;
 		const inputProps = propsMap[allowedCharacters];
+		// The pattern describes one box, so each character of the default code is checked on its own
 		const validDefaultValue =
-			defaultValue && defaultValue.length === length && defaultValue.match(inputProps.pattern) ? true : false;
+			defaultValue?.length === length &&
+			defaultValue.split('').every((character) => character.match(inputProps.pattern));
 
 		useImperativeHandle(ref, () => ({
 			focus: () => {
@@ -134,6 +136,14 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 		}, [autoFocus, inputsRef]);
 
 		useEffect(() => {
+			// The boxes show the default code in uppercase, so the parent must hold that same code
+			if (validDefaultValue && defaultValue !== defaultValue?.toUpperCase()) {
+				sendResult();
+			}
+			// eslint-disable-next-line react-hooks/exhaustive-deps
+		}, []);
+
+		useEffect(() => {
 			canSubmit && $submitCode.current?.();
 		}, [canSubmit, $submitCode]);
 
@@ -149,10 +159,16 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 			e.target.value = value.toUpperCase();
 
 			if (value.length > 1) {
-				e.target.value = value.charAt(0);
+				// Only the first character is kept, and it must be one this box accepts
+				const firstCharacter = value.charAt(0);
+				if (firstCharacter.match(inputProps.pattern)) {
+					e.target.value = firstCharacter.toUpperCase();
 
-				if (nextElementSibling !== null) {
-					(nextElementSibling as HTMLInputElement).focus();
+					if (nextElementSibling !== null) {
+						(nextElementSibling as HTMLInputElement).focus();
+					}
+				} else {
+					e.target.value = '';
 				}
 			} else {
 				if (value.match(inputProps.pattern)) {
@@ -186,7 +202,7 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 			// A box selects its character on focus, and typing that same character over it changes nothing, so no change
 			// event moves the focus on: a code retyped from the first box stayed in the first box (#5681)
 			const usesShortcut = e.ctrlKey || e.metaKey || e.altKey;
-			// A pasted code keeps its lowercase letters, so both are compared in one case
+			// The key arrives in lowercase, so both are compared in one case
 			const heldCharacter = target.value.toUpperCase();
 			const isSameCharacter = key.length === 1 && heldCharacter !== '' && key.toUpperCase() === heldCharacter;
 			if (isSameCharacter && !usesShortcut) {
@@ -210,7 +226,7 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 			for (let i = 0; i < pastedValue.length; i++) {
 				const pastedCharacter = pastedValue.charAt(i);
 				if (pastedCharacter.match(inputProps.pattern)) {
-					inputsRef.current[currentInput].value = pastedCharacter;
+					inputsRef.current[currentInput].value = pastedCharacter.toUpperCase();
 					if (inputsRef.current[currentInput].nextElementSibling !== null) {
 						(inputsRef.current[currentInput].nextElementSibling as HTMLInputElement).focus();
 						currentInput++;
@@ -228,7 +244,7 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 				const currentValue = inputsRef.current[currentInput].value;
 				if (pastedCharacter.match(inputProps.pattern)) {
 					if (!currentValue) {
-						inputsRef.current[currentInput].value = pastedCharacter;
+						inputsRef.current[currentInput].value = pastedCharacter.toUpperCase();
 						if (inputsRef.current[currentInput].nextElementSibling !== null) {
 							(inputsRef.current[currentInput].nextElementSibling as HTMLInputElement).focus();
 							currentInput++;
@@ -255,7 +271,7 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 
 		const inputs = [];
 		for (let i = 0; i < length; i++) {
-			const dvalue = validDefaultValue ? defaultValue?.charAt(i) : undefined;
+			const dvalue = validDefaultValue ? defaultValue?.charAt(i).toUpperCase() : undefined;
 
 			inputs.push(
 				<InputField
