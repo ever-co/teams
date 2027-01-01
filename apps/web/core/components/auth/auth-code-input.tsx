@@ -102,8 +102,10 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 
 		const inputsRef = inputReference || reference;
 		const inputProps = propsMap[allowedCharacters];
+		// The pattern describes one box, so each character of the default code is checked on its own
 		const validDefaultValue =
-			defaultValue && defaultValue.length === length && defaultValue.match(inputProps.pattern) ? true : false;
+			defaultValue?.length === length &&
+			defaultValue.split('').every((character) => character.match(inputProps.pattern));
 
 		useImperativeHandle(ref, () => ({
 			focus: () => {

@@ -127,6 +127,48 @@ describe('AuthCodeInputField (#5681)', () => {
 		expect(onChange).not.toHaveBeenCalled();
 	});
 
+	it.each([
+		['alphanumeric', '!a!!!!!!'],
+		['alphanumeric', 'ab12cd3!'],
+		['alpha', 'abcdefg1'],
+		['numeric', '1234567a']
+	] as const)('ignores a malformed %s defaultValue (%s): empty boxes and no code sent', (allowedCharacters, code) => {
+		const onChange = jest.fn();
+		const { container } = render(
+			<AuthCodeInputField
+				length={8}
+				allowedCharacters={allowedCharacters}
+				autoFocus={false}
+				defaultValue={code}
+				onChange={onChange}
+			/>
+		);
+		const boxes = Array.from(container.querySelectorAll('input'));
+
+		expect(boxes.map((box) => box.value).join('')).toBe('');
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it.each(['numeric', 'alphanumeric'] as const)(
+		'shows a numeric-only defaultValue as it is in %s boxes, with nothing to send',
+		(allowedCharacters) => {
+			const onChange = jest.fn();
+			const { container } = render(
+				<AuthCodeInputField
+					length={8}
+					allowedCharacters={allowedCharacters}
+					autoFocus={false}
+					defaultValue="12345678"
+					onChange={onChange}
+				/>
+			);
+			const boxes = Array.from(container.querySelectorAll('input'));
+
+			expect(boxes.map((box) => box.value).join('')).toBe('12345678');
+			expect(onChange).not.toHaveBeenCalled();
+		}
+	);
+
 	it('keeps the first character of a multi-character change only when the box accepts it', () => {
 		const onChange = jest.fn();
 		const { container } = render(
