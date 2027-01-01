@@ -103,6 +103,12 @@ describe("the days of a project's start and end", () => {
 describe('editing a project budget', () => {
 	const base = { id: 'p1', name: 'Website', budget: 80 } as unknown as TOrganizationProject;
 
+	it('distinguishes replacing the selection with invalid text from deleting it', () => {
+		expect(budgetFromInput('', false, 'insertText')).toBeUndefined();
+		expect(budgetFromInput('', false, 'insertFromPaste')).toBeUndefined();
+		expect(budgetFromInput('', false, 'deleteContentBackward')).toBeNull();
+	});
+
 	it.each([
 		['-1', false, 80],
 		['-0', false, 80],
@@ -114,6 +120,8 @@ describe('editing a project budget', () => {
 		['.5', false, 0.5],
 		['0.05', false, 0.05],
 		['1e400', false, 80],
+		['1e-400', false, 80],
+		['0e-400', false, 0],
 		[' ', false, 80],
 		['', true, 80],
 		['', false, 0],

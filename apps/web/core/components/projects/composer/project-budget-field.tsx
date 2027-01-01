@@ -254,7 +254,9 @@ function AmountField({
 }>) {
 	const t = useTranslations();
 	const locale = useLocale();
-	const [inputText, setInputText] = useState<string | null>(null);
+	const [entry, setEntry] = useState<{ text: string; amount: number | null } | null>(null);
+	// An external change such as voice fill takes precedence over text typed for an older amount.
+	const inputText = entry?.amount === budget ? entry.text : null;
 	const isHours = budgetType === EProjectBudgetType.HOURS;
 	let glyph = <CurrencyGlyph symbol={currencySymbolOrPlaceholder(currency, locale)} className="size-6 text-[11px]" />;
 	let unit = currency ?? '';
@@ -282,15 +284,28 @@ function AmountField({
 					inputMode="decimal"
 					min={0}
 					value={inputText ?? amountInputValue(budget)}
-					onInput={({ currentTarget }) => {
-						const next = budgetFromInput(currentTarget.value, currentTarget.validity.badInput);
+					onInput={({ currentTarget, nativeEvent }) => {
+						const input = nativeEvent instanceof InputEvent ? nativeEvent : null;
+						const next = budgetFromInput(
+							currentTarget.value,
+							currentTarget.validity.badInput,
+							input?.inputType
+						);
+						// Firefox can report "-0." as "0" while the user is typing a negative fraction.
+						const separator = input?.data === '.' || input?.data === ',';
+						const partialNegative = next === 0 && separator && inputText?.startsWith('-');
 						// Keep the typed precision and let the browser finish partial numbers such as "1e".
-						setInputText(currentTarget.value);
-						if (next !== undefined) {
+						const accepted = next !== undefined && !partialNegative;
+						setEntry({ text: currentTarget.value, amount: accepted ? next : budget });
+						if (accepted) {
 							onBudgetChange(next);
 						}
 					}}
-					onBlur={() => setInputText(null)}
+					onBlur={({ currentTarget }) => {
+						// The DOM can retain invalid text even when the reported value is already empty.
+						currentTarget.value = amountInputValue(budget);
+						setEntry(null);
+					}}
 					placeholder="0"
 					className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-medium tabular-nums outline-none placeholder:text-muted-foreground/50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 				/>

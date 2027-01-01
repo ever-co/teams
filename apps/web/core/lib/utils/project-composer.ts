@@ -183,16 +183,23 @@ export function draftInWorkspaceCurrency(draft: ProjectDraft, workspaceCurrency:
 }
 
 /** Only a deliberate clear returns null. A number field can also report an empty string for invalid input. */
-export function budgetFromInput(raw: string, badInput: boolean): number | null | undefined {
+export function budgetFromInput(raw: string, badInput: boolean, inputType = ''): number | null | undefined {
 	if (badInput) {
 		return undefined;
 	}
 	if (raw === '') {
-		return null;
+		// Inserting letters over a selected number can produce a valid empty field.
+		return inputType.startsWith('insert') ? undefined : null;
 	}
-	// Reject signed zero too. It can be an intermediate step while typing a negative fraction.
+	// Reject all negative entries, including the intermediate -0 while typing a negative fraction.
+	const match = /^(\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.exec(raw);
+	if (!match) {
+		return undefined;
+	}
 	const amount = Number(raw);
-	if (!/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw) || !Number.isFinite(amount)) {
+	// A nonzero value too small to represent must not clear a saved budget.
+	const underflow = amount === 0 && /[1-9]/.test(match[1]);
+	if (underflow || !Number.isFinite(amount)) {
 		return undefined;
 	}
 	return amount;
