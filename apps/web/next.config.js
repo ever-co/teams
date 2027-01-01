@@ -3,6 +3,7 @@ const { PHASE_DEVELOPMENT_SERVER, PHASE_TEST } = require('next/constants');
 const withNextIntl = require('next-intl/plugin')('./core/lib/i18n/request.ts');
 const { withSentryConfig } = require('@sentry/nextjs');
 const { parseImageHosts, serializeImageRemotePatterns } = require('./image-hosts');
+const { replacedFontRewrites } = require('./replaced-fonts');
 const { version: webPackageVersion } = require('./package.json');
 const webBuildSha =
 	process.env.NEXT_PUBLIC_BUILD_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || 'dev';
@@ -104,6 +105,7 @@ const nextConfig = {
 		return {
 			beforeFiles: [],
 			afterFiles: [
+				...replacedFontRewrites,
 				{
 					source: '/fonts/:path*',
 					destination: '/assets/fonts/:path*'
