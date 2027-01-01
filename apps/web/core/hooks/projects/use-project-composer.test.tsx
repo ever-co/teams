@@ -6,10 +6,12 @@ import type { PropsWithChildren } from 'react';
 
 import { activeTeamIdState, organizationTeamsState } from '@/core/stores';
 import { currentOrganizationState } from '@/core/stores/user/user-organizations';
-import type { TOrganizationProject } from '@/core/types/schemas';
+import type { TOrganizationProject, TTag } from '@/core/types/schemas';
 
 const mockOrganizationRead = jest.fn();
 const mockCreateProject = jest.fn();
+const mockEditProject = jest.fn();
+let mockTagList: TTag[] = [];
 
 jest.mock('@/core/hooks/auth/use-current-organization', () => ({
 	useGetCurrentOrganization: (options: unknown) => mockOrganizationRead(options)
@@ -17,7 +19,7 @@ jest.mock('@/core/hooks/auth/use-current-organization', () => ({
 jest.mock('@/core/hooks/queries/user-user.query', () => ({
 	useUserQuery: () => ({ data: { id: 'user-a', role: { name: 'ADMIN' }, employee: { id: 'employee-a' } } })
 }));
-jest.mock('@/core/hooks/tags/use-tags-query', () => ({ useTagsQuery: () => ({ tags: [] }) }));
+jest.mock('@/core/hooks/tags/use-tags-query', () => ({ useTagsQuery: () => ({ tags: mockTagList }) }));
 jest.mock('@/core/hooks/tags/use-create-tag', () => ({
 	useCreateTag: () => ({ createTag: jest.fn(), createTagLoading: false })
 }));
@@ -34,7 +36,10 @@ jest.mock('@/core/hooks/organizations/projects/use-create-organization-project',
 	})
 }));
 jest.mock('@/core/hooks/organizations/projects/use-edit-organization-project', () => ({
-	useEditOrganizationProject: () => ({ editOrganizationProject: jest.fn(), editOrganizationProjectLoading: false })
+	useEditOrganizationProject: () => ({
+		editOrganizationProject: (...args: unknown[]) => mockEditProject(...args),
+		editOrganizationProjectLoading: false
+	})
 }));
 
 // The form's Client field (#5082) reads and writes clients; these tests are about the budget's currency
@@ -83,6 +88,8 @@ function renderComposer({ mode = 'create', project, organization = null }: Compo
 beforeEach(() => {
 	jest.clearAllMocks();
 	mockCreateProject.mockResolvedValue({ id: 'project-a' });
+	mockEditProject.mockResolvedValue({ id: 'project-a' });
+	mockTagList = [];
 });
 
 describe("the currency of a new project's budget", () => {
@@ -141,5 +148,60 @@ describe('the currency of a project being edited', () => {
 
 		expect(view.result.current.draft.currency).toBeNull();
 		expect(mockOrganizationRead).toHaveBeenCalledWith({ enabled: false });
+	});
+});
+
+describe('the tags of a project being edited', () => {
+	const design = { id: 'tag-design', name: 'Design', color: '#6366f1' } as TTag;
+	const urgent = { id: 'tag-urgent', name: 'Urgent', color: '#ef4444' } as TTag;
+	const mobile = { id: 'tag-mobile', name: 'Mobile', color: '#22c55e' } as TTag;
+	const taggedProject = {
+		id: 'project-a',
+		name: 'Website',
+		startDate: '2027-01-04T00:00:00.000Z',
+		endDate: '2027-02-04T00:00:00.000Z',
+		tags: [design, urgent]
+	} as unknown as TOrganizationProject;
+
+	type ComposerView = ReturnType<typeof renderComposer>['view'];
+
+	async function savedTagsOf(view: ComposerView) {
+		await act(async () => {
+			await view.result.current.submit();
+		});
+		expect(mockEditProject).toHaveBeenCalledTimes(1);
+		const [, request] = mockEditProject.mock.calls[0] as [string, { tags: TTag[] }];
+		return request.tags;
+	}
+
+	it('are shown and saved while the tag list is loading or could not be read', async () => {
+		const { view } = renderComposer({ mode: 'edit', project: taggedProject });
+
+		expect(view.result.current.tags).toEqual([design, urgent]);
+		expect(await savedTagsOf(view)).toEqual([design, urgent]);
+	});
+
+	it('can still be removed without the tag list', async () => {
+		const { view } = renderComposer({ mode: 'edit', project: taggedProject });
+		act(() => view.result.current.toggleTag(design.id));
+
+		expect(await savedTagsOf(view)).toEqual([urgent]);
+	});
+
+	it('are offered once when the tag list holds them too', async () => {
+		mockTagList = [design, urgent, mobile];
+		const { view } = renderComposer({ mode: 'edit', project: taggedProject });
+		act(() => view.result.current.toggleTag(mobile.id));
+
+		expect(view.result.current.tags).toEqual([design, urgent, mobile]);
+		expect(await savedTagsOf(view)).toEqual([design, urgent, mobile]);
+	});
+
+	it('stay empty for a project without tags', async () => {
+		const untaggedProject = { ...taggedProject, tags: undefined } as TOrganizationProject;
+		const { view } = renderComposer({ mode: 'edit', project: untaggedProject });
+
+		expect(view.result.current.tags).toEqual([]);
+		expect(await savedTagsOf(view)).toEqual([]);
 	});
 });

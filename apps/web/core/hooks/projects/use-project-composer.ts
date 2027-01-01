@@ -33,6 +33,7 @@ import {
 	randomTagColor,
 	removeFromProject,
 	rolesAfterDictation,
+	tagsForProject,
 	teamIdsKeepingLocked,
 	validateProjectDraft,
 	type ProjectDraft,
@@ -176,7 +177,10 @@ export function useProjectComposer({ mode, project, onDone }: UseProjectComposer
 	// The draft waits for a client being created only while that creation is still the last choice in the field.
 	const [isAwaitingCreatedClient, setIsAwaitingCreatedClient] = useState(false);
 
-	const tags = useMemo(() => withCreatedTags(fetchedTags, createdTags), [fetchedTags, createdTags]);
+	const tags = useMemo(
+		() => withCreatedTags(tagsForProject(fetchedTags, project), createdTags),
+		[fetchedTags, project, createdTags]
+	);
 
 	const clients = useMemo(() => withCreatedClients(fetchedClients, createdClients), [fetchedClients, createdClients]);
 	const clientListState = listReadStateOf(isClientListLoaded, hasClientListFailed);
