@@ -254,7 +254,7 @@ function AmountField({
 }>) {
 	const t = useTranslations();
 	const locale = useLocale();
-	const [invalidInput, setInvalidInput] = useState<string | null>(null);
+	const [inputText, setInputText] = useState<string | null>(null);
 	const isHours = budgetType === EProjectBudgetType.HOURS;
 	let glyph = <CurrencyGlyph symbol={currencySymbolOrPlaceholder(currency, locale)} className="size-6 text-[11px]" />;
 	let unit = currency ?? '';
@@ -281,16 +281,16 @@ function AmountField({
 					type="number"
 					inputMode="decimal"
 					min={0}
-					value={invalidInput ?? amountInputValue(budget)}
+					value={inputText ?? amountInputValue(budget)}
 					onInput={({ currentTarget }) => {
 						const next = budgetFromInput(currentTarget.value, currentTarget.validity.badInput);
-						// Preserve partial numbers such as "1e" while the browser reports an empty value.
-						setInvalidInput(next === undefined ? currentTarget.value : null);
+						// Keep the typed precision and let the browser finish partial numbers such as "1e".
+						setInputText(currentTarget.value);
 						if (next !== undefined) {
 							onBudgetChange(next);
 						}
 					}}
-					onBlur={() => setInvalidInput(null)}
+					onBlur={() => setInputText(null)}
 					placeholder="0"
 					className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-medium tabular-nums outline-none placeholder:text-muted-foreground/50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 				/>

@@ -1,4 +1,4 @@
-import { addDays, differenceInDays, isAfter, isEqual } from 'date-fns';
+import { addDays, differenceInCalendarDays } from 'date-fns';
 import type { DottedLanguageObjectStringPaths } from 'next-intl';
 import { billableFieldOf } from '@/core/lib/utils/project-billable';
 import { visibilityFieldOf, visibilityOfProject, type ProjectVisibility } from '@/core/lib/utils/project-visibility';
@@ -190,6 +190,7 @@ export function budgetFromInput(raw: string, badInput: boolean): number | null |
 	if (raw === '') {
 		return null;
 	}
+	// Reject signed zero too. It can be an intermediate step while typing a negative fraction.
 	const amount = Number(raw);
 	if (!/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw) || !Number.isFinite(amount)) {
 		return undefined;
@@ -232,14 +233,12 @@ export function draftFromProject(project: TOrganizationProject, activeTeamId: st
 	};
 }
 
-/** A new start on or after the end moves the end one month later, as the previous wizard did. */
+/** A new start on or after the day of the end moves the end one month later, as the previous wizard did. */
 export function endDateAfterNewStart(start: Date, end: Date | null) {
 	if (!end) {
 		return addMonth(start);
 	}
-	const startsAfterEnd = isAfter(start, end);
-	const startsOnEnd = isEqual(start, end);
-	const needsNewEnd = startsAfterEnd || startsOnEnd;
+	const needsNewEnd = differenceInCalendarDays(end, start) <= 0;
 	if (!needsNewEnd) {
 		return end;
 	}
@@ -371,7 +370,8 @@ function datesErrorOf(startDate: Date | null, endDate: Date | null): DottedLangu
 	if (!endDate) {
 		return 'pages.projects.basicInformationForm.errors.endDateRequired';
 	}
-	const days = differenceInDays(endDate, startDate);
+	// On the calendar: a new draft carries the current time, and a picked day is its midnight
+	const days = differenceInCalendarDays(endDate, startDate);
 	if (days <= 0) {
 		return 'pages.projects.basicInformationForm.errors.endDateAfterStart';
 	}
