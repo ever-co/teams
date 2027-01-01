@@ -8575,9 +8575,7 @@
 		"PLAN_EXPIRED": "{plan} (expired)",
 		"MEMBERS_LABEL": "Members",
 		"MEMBERS": "{members, plural, one {# member} other {# members}}",
-		"MEMBERS_COVERED": "{members, plural, one {# member} other {# members}}, licence covers {covered, number}",
 		"MEMBERS_COUNTED": "Active people: {employees, number} · Active agents: {agents, number}",
-		"ADD_MEMBERS": "Add members",
 		"MANAGE": "Manage on Ever Platform",
 		"SEE_LICENCES": "See licences",
 		"ADDRESS_HINT": "Open the address in a new tab, or copy it",
@@ -8585,9 +8583,7 @@
 		"OPENS_IN_NEW_TAB": "Opens in a new tab",
 		"COPY_ADDRESS": "Copy address",
 		"ADDRESS_COPIED": "Address copied",
-		"ADDRESS_NOT_COPIED": "The address could not be copied. Select it and copy it by hand.",
-		"NOTICE_OVER": "You have {members, plural, one {# member} other {# members}}. Your licence covers {covered, number}. Add {extra, plural, one {# member} other {# members}}: {price} per member per month.",
-		"NOTICE_NO_LICENCE": "You have {members, plural, one {# member} other {# members}}. Free under AGPL. Running it for your business? A licence covers {covered, plural, one {# member} other {# members}}, and {price} per additional member per month."
+		"ADDRESS_NOT_COPIED": "The address could not be copied. Select it and copy it by hand."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Read only",

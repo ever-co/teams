@@ -8575,9 +8575,7 @@
 		"PLAN_EXPIRED": "{plan} (verlopen)",
 		"MEMBERS_LABEL": "Leden",
 		"MEMBERS": "{members, plural, one {# lid} other {# leden}}",
-		"MEMBERS_COVERED": "{members, plural, one {# lid} other {# leden}}, de licentie dekt er {covered, number}",
 		"MEMBERS_COUNTED": "Actieve personen: {employees, number} · Actieve agents: {agents, number}",
-		"ADD_MEMBERS": "Leden toevoegen",
 		"MANAGE": "Beheren op Ever Platform",
 		"SEE_LICENCES": "Licenties bekijken",
 		"ADDRESS_HINT": "Open het adres in een nieuw tabblad of kopieer het",
@@ -8585,9 +8583,7 @@
 		"OPENS_IN_NEW_TAB": "Opent in een nieuw tabblad",
 		"COPY_ADDRESS": "Adres kopiëren",
 		"ADDRESS_COPIED": "Adres gekopieerd",
-		"ADDRESS_NOT_COPIED": "Het adres kon niet worden gekopieerd. Selecteer het en kopieer het zelf.",
-		"NOTICE_OVER": "Je hebt {members, plural, one {# lid} other {# leden}}. Je licentie dekt er {covered, number}. Voeg {extra, plural, one {# lid} other {# leden}} toe: {price} per lid per maand.",
-		"NOTICE_NO_LICENCE": "Je hebt {members, plural, one {# lid} other {# leden}}. Gratis onder AGPL. Gebruik je het voor je bedrijf? Een licentie dekt {covered, plural, one {# lid} other {# leden}}, daarna {price} per extra lid per maand."
+		"ADDRESS_NOT_COPIED": "Het adres kon niet worden gekopieerd. Selecteer het en kopieer het zelf."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Alleen lezen",

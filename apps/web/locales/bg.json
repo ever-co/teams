@@ -8575,9 +8575,7 @@
 		"PLAN_EXPIRED": "{plan} (изтекъл)",
 		"MEMBERS_LABEL": "Членове",
 		"MEMBERS": "{members, plural, one {# член} other {# членове}}",
-		"MEMBERS_COVERED": "{members, plural, one {# член} other {# членове}}, лицензът покрива {covered, number}",
 		"MEMBERS_COUNTED": "Активни хора: {employees, number} · Активни агенти: {agents, number}",
-		"ADD_MEMBERS": "Добавяне на членове",
 		"MANAGE": "Управление в Ever Platform",
 		"SEE_LICENCES": "Вижте лицензите",
 		"ADDRESS_HINT": "Отворете адреса в нов раздел или го копирайте",
@@ -8585,9 +8583,7 @@
 		"OPENS_IN_NEW_TAB": "Отваря се в нов раздел",
 		"COPY_ADDRESS": "Копиране на адреса",
 		"ADDRESS_COPIED": "Адресът е копиран",
-		"ADDRESS_NOT_COPIED": "Адресът не можа да се копира. Маркирайте го и го копирайте ръчно.",
-		"NOTICE_OVER": "Имате {members, plural, one {# член} other {# членове}}. Лицензът ви покрива {covered, number}. Добавете {extra, plural, one {# член} other {# членове}}: {price} на член на месец.",
-		"NOTICE_NO_LICENCE": "Имате {members, plural, one {# член} other {# членове}}. Безплатно под AGPL. Използвате го за бизнеса си? Един лиценз покрива {covered, plural, one {# член} other {# членове}}, а всеки допълнителен член струва {price} на месец."
+		"ADDRESS_NOT_COPIED": "Адресът не можа да се копира. Маркирайте го и го копирайте ръчно."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Само за четене",

@@ -8575,9 +8575,7 @@
 		"PLAN_EXPIRED": "{plan} (wygasł)",
 		"MEMBERS_LABEL": "Członkowie",
 		"MEMBERS": "{members, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}",
-		"MEMBERS_COVERED": "{members, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}, licencja obejmuje {covered, number}",
 		"MEMBERS_COUNTED": "Aktywne osoby: {employees, number} · Aktywni agenci: {agents, number}",
-		"ADD_MEMBERS": "Dodaj osoby",
 		"MANAGE": "Zarządzaj na Ever Platform",
 		"SEE_LICENCES": "Zobacz licencje",
 		"ADDRESS_HINT": "Otwórz adres w nowej karcie lub go skopiuj",
@@ -8585,9 +8583,7 @@
 		"OPENS_IN_NEW_TAB": "Otwiera się w nowej karcie",
 		"COPY_ADDRESS": "Kopiuj adres",
 		"ADDRESS_COPIED": "Skopiowano adres",
-		"ADDRESS_NOT_COPIED": "Nie udało się skopiować adresu. Zaznacz go i skopiuj ręcznie.",
-		"NOTICE_OVER": "Masz {members, plural, one {# osobę} few {# osoby} many {# osób} other {# osoby}}. Twoja licencja obejmuje {covered, number}. Dodaj {extra, plural, one {# osobę} few {# osoby} many {# osób} other {# osoby}}: {price} za osobę miesięcznie.",
-		"NOTICE_NO_LICENCE": "Masz {members, plural, one {# osobę} few {# osoby} many {# osób} other {# osoby}}. Bezpłatnie na licencji AGPL. Używasz w firmie? Licencja obejmuje {covered, plural, one {# osobę} few {# osoby} many {# osób} other {# osoby}}, a każda kolejna osoba kosztuje {price} miesięcznie."
+		"ADDRESS_NOT_COPIED": "Nie udało się skopiować adresu. Zaznacz go i skopiuj ręcznie."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Tylko do odczytu",

@@ -8575,9 +8575,7 @@
 		"PLAN_EXPIRED": "{plan} (caducado)",
 		"MEMBERS_LABEL": "Miembros",
 		"MEMBERS": "{members, plural, one {# miembro} other {# miembros}}",
-		"MEMBERS_COVERED": "{members, plural, one {# miembro} other {# miembros}}, la licencia cubre {covered, number}",
 		"MEMBERS_COUNTED": "Personas activas: {employees, number} · Agentes activos: {agents, number}",
-		"ADD_MEMBERS": "Añadir miembros",
 		"MANAGE": "Gestionar en Ever Platform",
 		"SEE_LICENCES": "Ver licencias",
 		"ADDRESS_HINT": "Abre la dirección en una pestaña nueva o cópiala",
@@ -8585,9 +8583,7 @@
 		"OPENS_IN_NEW_TAB": "Se abre en una pestaña nueva",
 		"COPY_ADDRESS": "Copiar dirección",
 		"ADDRESS_COPIED": "Dirección copiada",
-		"ADDRESS_NOT_COPIED": "No se pudo copiar la dirección. Selecciónala y cópiala a mano.",
-		"NOTICE_OVER": "Tienes {members, plural, one {# miembro} other {# miembros}}. Tu licencia cubre {covered, number}. Añade {extra, plural, one {# miembro} other {# miembros}}: {price} por miembro al mes.",
-		"NOTICE_NO_LICENCE": "Tienes {members, plural, one {# miembro} other {# miembros}}. Gratis bajo AGPL. ¿Lo usas en tu empresa? Una licencia cubre {covered, plural, one {# miembro} other {# miembros}}, y cada miembro adicional cuesta {price} al mes."
+		"ADDRESS_NOT_COPIED": "No se pudo copiar la dirección. Selecciónala y cópiala a mano."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Solo lectura",
