@@ -8578,6 +8578,7 @@
 		"MEMBERS_COVERED": "{members, plural, one {חבר אחד} two {שני חברים} other {# חברים}}, הרישיון מכסה {covered, number}",
 		"MEMBERS_COUNTED": "אנשים פעילים: {employees, number} · סוכנים פעילים: {agents, number}",
 		"ADD_MEMBERS": "הוספת חברים",
+		"MANAGE": "ניהול ב־Ever Platform",
 		"SEE_LICENCES": "הצגת הרישיונות",
 		"ADDRESS_HINT": "פתחו את הכתובת בכרטיסייה חדשה, או העתיקו אותה",
 		"OPEN": "פתיחה",

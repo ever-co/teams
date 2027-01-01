@@ -8578,6 +8578,7 @@
 		"MEMBERS_COVERED": "{members, plural, one {# lid} other {# leden}}, de licentie dekt er {covered, number}",
 		"MEMBERS_COUNTED": "Actieve personen: {employees, number} · Actieve agents: {agents, number}",
 		"ADD_MEMBERS": "Leden toevoegen",
+		"MANAGE": "Beheren op Ever Platform",
 		"SEE_LICENCES": "Licenties bekijken",
 		"ADDRESS_HINT": "Open het adres in een nieuw tabblad of kopieer het",
 		"OPEN": "Openen",

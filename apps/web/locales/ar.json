@@ -8578,6 +8578,7 @@
 		"MEMBERS_COVERED": "{members, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}، والترخيص يغطي {covered, number}",
 		"MEMBERS_COUNTED": "الأشخاص النشطون: {employees, number} · الوكلاء النشطون: {agents, number}",
 		"ADD_MEMBERS": "إضافة أعضاء",
+		"MANAGE": "الإدارة على Ever Platform",
 		"SEE_LICENCES": "عرض التراخيص",
 		"ADDRESS_HINT": "افتح العنوان في علامة تبويب جديدة، أو انسخه",
 		"OPEN": "فتح",

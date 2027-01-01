@@ -59,6 +59,7 @@ describe('licence messages', () => {
 				'CONNECTION_LABEL',
 				'COPY_ADDRESS',
 				'FREE',
+				'MANAGE',
 				'MEMBERS',
 				'MEMBERS_COUNTED',
 				'MEMBERS_COVERED',
@@ -83,6 +84,7 @@ describe('licence messages', () => {
 			'You have 31 members. Free under AGPL. Running it for your business? A licence covers 25 members, and $5 per additional member per month.'
 		);
 		expect(t('ADD_MEMBERS')).toBe('Add members');
+		expect(t('MANAGE')).toBe('Manage on Ever Platform');
 		expect(t('SEE_LICENCES')).toBe('See licences');
 		expect(t('FREE')).toBe('Free under AGPL');
 		expect(t('MEMBERS_COVERED', { members: 27, covered: 25 })).toBe('27 members, licence covers 25');

@@ -8578,6 +8578,7 @@
 		"MEMBERS_COVERED": "{members, plural, one {# участник} few {# участника} many {# участников} other {# участника}}, лицензия покрывает {covered, number}",
 		"MEMBERS_COUNTED": "Активные люди: {employees, number} · Активные агенты: {agents, number}",
 		"ADD_MEMBERS": "Добавить участников",
+		"MANAGE": "Управлять на Ever Platform",
 		"SEE_LICENCES": "Посмотреть лицензии",
 		"ADDRESS_HINT": "Откройте адрес в новой вкладке или скопируйте его",
 		"OPEN": "Открыть",

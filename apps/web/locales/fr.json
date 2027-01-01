@@ -8578,6 +8578,7 @@
 		"MEMBERS_COVERED": "{members, plural, one {# membre} other {# membres}}, la licence en couvre {covered, number}",
 		"MEMBERS_COUNTED": "Personnes actives : {employees, number} · Agents actifs : {agents, number}",
 		"ADD_MEMBERS": "Ajouter des membres",
+		"MANAGE": "Gérer sur Ever Platform",
 		"SEE_LICENCES": "Voir les licences",
 		"ADDRESS_HINT": "Ouvrez l'adresse dans un nouvel onglet ou copiez-la",
 		"OPEN": "Ouvrir",
