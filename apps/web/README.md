@@ -63,7 +63,7 @@ suppression on and off, and is on unless the person turns it off. A deployment o
 LiveKit Cloud can add a stronger filter, `@livekit/krisp-noise-filter`. It comes
 with [LiveKit's terms](https://livekit.io/legal/terms-of-service) instead of this
 project's license, so it is not installed by default. To use it, accept those
-terms and add it before the build:
+terms and add it before the build, from the root of the repository:
 
 ```bash
 yarn workspace @ever-teams/web add @livekit/krisp-noise-filter@^0.3.4
