@@ -74,6 +74,18 @@ describe('applyNoiseFilter', () => {
 			);
 		});
 
+		it('ends with the last choice when the switch goes off and on faster than the microphone restarts', async () => {
+			const track = microphone({ noiseSuppression: true });
+			track.restartTrack.mockImplementation(async (constraints) => {
+				await new Promise((resolve) => setTimeout(resolve, 5));
+				track.constraints = constraints;
+			});
+
+			await Promise.all([apply(track, false), apply(track, true)]);
+
+			expect(track.constraints.noiseSuppression).toBe(true);
+		});
+
 		it('says so when the browser has no noise suppression either', async () => {
 			browserSuppressesNoise(false);
 			const track = microphone({ noiseSuppression: false });

@@ -28,11 +28,7 @@ async function createAddOnFilter() {
 	return KrispNoiseFilter();
 }
 
-/**
- * Takes the noise out of a microphone, or leaves it in. The browser does it, and the add-on filter on top of it where the
- * deployment has one. Resolves to false when neither can.
- */
-export async function applyNoiseFilter(track: LocalAudioTrack, isOn: boolean): Promise<boolean> {
+async function changeNoiseFilter(track: LocalAudioTrack, isOn: boolean): Promise<boolean> {
 	const hasAddOnFilter = Boolean(track.getProcessor());
 	if (!isOn) {
 		if (hasAddOnFilter) {
@@ -51,4 +47,19 @@ export async function applyNoiseFilter(track: LocalAudioTrack, isOn: boolean): P
 		return true;
 	}
 	return canBrowserSuppressNoise();
+}
+
+const lastChanges = new WeakMap<LocalAudioTrack, Promise<unknown>>();
+
+/**
+ * Takes the noise out of a microphone, or leaves it in. The browser does it, and the add-on filter on top of it where the
+ * deployment has one. Resolves to false when neither can. Changes of one microphone run one after the other, so the last
+ * one asked for is the one that stays.
+ */
+export function applyNoiseFilter(track: LocalAudioTrack, isOn: boolean): Promise<boolean> {
+	const lastChange = lastChanges.get(track) ?? Promise.resolve();
+	const applyNext = () => changeNoiseFilter(track, isOn);
+	const change = lastChange.then(applyNext, applyNext);
+	lastChanges.set(track, change);
+	return change;
 }
