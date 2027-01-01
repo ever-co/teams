@@ -45,6 +45,12 @@ describe('a typed or pasted code', () => {
 		expect(normalizeEmailedCode('7F016A5O', 6)).toBe('7F016A');
 	});
 
+	it('keeps no more characters than the field has cells when upper-casing makes the text longer', () => {
+		expect(normalizeEmailedCode('abcdefgß')).toHaveLength(EMAILED_CODE_LENGTH);
+		expect(normalizeEmailedCode('abcdefgß')).toBe('ABCDEFGS');
+		expect(normalizeEmailedCode('ßßßß', 6)).toBe('SSSSSS');
+	});
+
 	it('is empty for a missing text', () => {
 		expect(normalizeEmailedCode(null)).toBe('');
 		expect(normalizeEmailedCode(undefined)).toBe('');
