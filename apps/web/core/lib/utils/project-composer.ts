@@ -191,7 +191,7 @@ export function budgetFromInput(raw: string, badInput: boolean): number | null |
 		return null;
 	}
 	const amount = Number(raw);
-	if (raw.trim() === '' || !Number.isFinite(amount) || amount < 0) {
+	if (!/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw) || !Number.isFinite(amount)) {
 		return undefined;
 	}
 	return amount;

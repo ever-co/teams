@@ -71,6 +71,11 @@ describe('editing a project budget', () => {
 
 	it.each([
 		['-1', false, 80],
+		['abc', true, 80],
+		['0x10', false, 80],
+		['1e', true, 80],
+		['1e2', false, 100],
+		['.5', false, 0.5],
 		['1e400', false, 80],
 		[' ', false, 80],
 		['', true, 80],
