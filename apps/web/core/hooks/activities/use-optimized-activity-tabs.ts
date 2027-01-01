@@ -147,7 +147,11 @@ export const useOptimizedActivityTabs = ({
 		const cache = cacheRef.current.apps;
 
 		// Return cached data if still valid
-		if (cache.data.length > 0 && now - cache.timestamp < cacheTimeout) {
+		if (
+			cache.data === appsHook.visitedApps &&
+			appsHook.visitedApps.length > 0 &&
+			now - cache.timestamp < cacheTimeout
+		) {
 			return {
 				visitedApps: cache.data,
 				loading: cache.loading
@@ -176,7 +180,11 @@ export const useOptimizedActivityTabs = ({
 		const cache = cacheRef.current.visitedSites;
 
 		// Return cached data if still valid
-		if (cache.data.length > 0 && now - cache.timestamp < cacheTimeout) {
+		if (
+			cache.data === visitedSitesHook.visitedSites &&
+			visitedSitesHook.visitedSites.length > 0 &&
+			now - cache.timestamp < cacheTimeout
+		) {
 			return {
 				visitedSites: cache.data,
 				loading: cache.loading
