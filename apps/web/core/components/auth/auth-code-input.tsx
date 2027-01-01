@@ -134,6 +134,14 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 		}, [autoFocus, inputsRef]);
 
 		useEffect(() => {
+			// The boxes show the default code in uppercase, so the parent must hold that same code
+			if (validDefaultValue && defaultValue !== defaultValue?.toUpperCase()) {
+				sendResult();
+			}
+			// eslint-disable-next-line react-hooks/exhaustive-deps
+		}, []);
+
+		useEffect(() => {
 			canSubmit && $submitCode.current?.();
 		}, [canSubmit, $submitCode]);
 
@@ -149,10 +157,16 @@ export const AuthCodeInputField = forwardRef<AuthCodeRef, AuthCodeProps>(
 			e.target.value = value.toUpperCase();
 
 			if (value.length > 1) {
-				e.target.value = value.charAt(0).toUpperCase();
+				// Only the first character is kept, and it must be one this box accepts
+				const firstCharacter = value.charAt(0);
+				if (firstCharacter.match(inputProps.pattern)) {
+					e.target.value = firstCharacter.toUpperCase();
 
-				if (nextElementSibling !== null) {
-					(nextElementSibling as HTMLInputElement).focus();
+					if (nextElementSibling !== null) {
+						(nextElementSibling as HTMLInputElement).focus();
+					}
+				} else {
+					e.target.value = '';
 				}
 			} else {
 				if (value.match(inputProps.pattern)) {

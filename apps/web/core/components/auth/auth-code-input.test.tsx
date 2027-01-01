@@ -104,26 +104,65 @@ describe('AuthCodeInputField (#5681)', () => {
 		expect(typed.code).toBe('A');
 	});
 
-	it('normalizes a lowercase defaultValue to uppercase', () => {
+	it('normalizes a lowercase defaultValue to uppercase, in the boxes and in the code sent to the parent', () => {
+		const onChange = jest.fn();
 		const { container } = render(
 			<AuthCodeInputField
 				length={8}
 				autoFocus={false}
 				defaultValue={RIGHT_CODE.toLowerCase()}
-				onChange={() => {}}
+				onChange={onChange}
 			/>
 		);
 		const boxes = Array.from(container.querySelectorAll('input'));
 
 		expect(boxes.map((box) => box.value).join('')).toBe(RIGHT_CODE);
+		expect(onChange).toHaveBeenLastCalledWith(RIGHT_CODE);
 	});
 
-	it('keeps empty paste and empty autoComplete empty', () => {
-		const { boxes, typed } = renderCodeBoxes();
+	it('does not send a code for a defaultValue that is already uppercase', () => {
+		const onChange = jest.fn();
+		render(<AuthCodeInputField length={8} autoFocus={false} defaultValue={RIGHT_CODE} onChange={onChange} />);
+
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('keeps the first character of a multi-character change only when the box accepts it', () => {
+		const onChange = jest.fn();
+		const { container } = render(
+			<AuthCodeInputField length={8} allowedCharacters="numeric" autoFocus={false} onChange={onChange} />
+		);
+		const boxes = Array.from(container.querySelectorAll('input'));
+
+		fireEvent.change(boxes[0], { target: { value: 'a1' } });
+		expect(boxes[0].value).toBe('');
+		expect(onChange).toHaveBeenLastCalledWith('');
+
+		fireEvent.change(boxes[0], { target: { value: '12' } });
+		expect(boxes[0].value).toBe('1');
+		expect(onChange).toHaveBeenLastCalledWith('1');
+	});
+
+	it('keeps an empty paste empty and still reports the empty code', () => {
+		const onChange = jest.fn();
+		const { container } = render(<AuthCodeInputField length={8} autoFocus={false} onChange={onChange} />);
+		const boxes = Array.from(container.querySelectorAll('input'));
 		fireEvent.paste(boxes[0], { clipboardData: { getData: () => '' } });
 
 		expect(boxes.map((box) => box.value).join('')).toBe('');
-		expect(typed.code).toBe('');
+		expect(onChange).toHaveBeenCalledTimes(1);
+		expect(onChange).toHaveBeenCalledWith('');
+	});
+
+	it('leaves the boxes and the parent alone for an empty autoComplete', () => {
+		const onChange = jest.fn();
+		const { container } = render(
+			<AuthCodeInputField length={8} autoFocus={false} autoComplete="" onChange={onChange} />
+		);
+		const boxes = Array.from(container.querySelectorAll('input'));
+
+		expect(boxes.map((box) => box.value).join('')).toBe('');
+		expect(onChange).not.toHaveBeenCalled();
 	});
 
 	it('moves on from a box whose character is typed again, and leaves the next box as it is', () => {
