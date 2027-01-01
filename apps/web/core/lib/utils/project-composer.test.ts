@@ -1,5 +1,12 @@
 import type { TOrganizationProject } from '@/core/types/schemas';
-import { buildProjectRequest, draftFromProject, draftInWorkspaceCurrency, emptyProjectDraft } from './project-composer';
+import {
+	buildProjectRequest,
+	draftFromProject,
+	draftInWorkspaceCurrency,
+	emptyProjectDraft,
+	endDateAfterNewStart,
+	validateProjectDraft
+} from './project-composer';
 
 describe("the currency of a new project's budget (#5087)", () => {
 	const today = new Date(2026, 10, 12);
@@ -57,5 +64,37 @@ describe('the budget of a saved project', () => {
 		const draft = { ...emptyProjectDraft('team-a', new Date(2026, 10, 12)), name: 'Website' };
 
 		expect(buildProjectRequest(draft, context).budget).toBeUndefined();
+	});
+});
+
+describe("the days of a project's start and end", () => {
+	// The form opens with the current time in both dates; a day picked in the calendar is its midnight
+	const now = new Date(2027, 0, 1, 15, 42);
+	const emptyDraft = { ...emptyProjectDraft('team-a', now), name: 'Website' };
+	const datesErrorOf = (dates: { startDate?: Date; endDate?: Date }) =>
+		validateProjectDraft({ ...emptyDraft, ...dates }, true).dates;
+
+	it('accepts a project that starts today and ends tomorrow', () => {
+		expect(datesErrorOf({ endDate: new Date(2027, 0, 2) })).toBeUndefined();
+	});
+
+	it('refuses an end on the day of the start, or before it', () => {
+		const error = 'pages.projects.basicInformationForm.errors.endDateAfterStart';
+
+		expect(datesErrorOf({ startDate: new Date(2027, 0, 1), endDate: now })).toBe(error);
+		expect(datesErrorOf({ endDate: new Date(2026, 11, 31) })).toBe(error);
+	});
+
+	it('moves the end when the new start is on its day, whatever its time', () => {
+		const startDate = new Date(2027, 0, 8);
+		const endDate = endDateAfterNewStart(startDate, emptyDraft.endDate);
+
+		expect(endDate).toEqual(new Date(2027, 1, 8));
+		expect(datesErrorOf({ startDate, endDate })).toBeUndefined();
+	});
+
+	it('keeps the end when the new start is on an earlier day', () => {
+		expect(endDateAfterNewStart(new Date(2027, 0, 7), emptyDraft.endDate)).toBe(emptyDraft.endDate);
+		expect(endDateAfterNewStart(now, new Date(2027, 0, 2))).toEqual(new Date(2027, 0, 2));
 	});
 });
