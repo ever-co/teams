@@ -1,5 +1,11 @@
 import type { TOrganizationProject } from '@/core/types/schemas';
-import { buildProjectRequest, draftFromProject, draftInWorkspaceCurrency, emptyProjectDraft } from './project-composer';
+import {
+	budgetFromInput,
+	buildProjectRequest,
+	draftFromProject,
+	draftInWorkspaceCurrency,
+	emptyProjectDraft
+} from './project-composer';
 
 describe("the currency of a new project's budget (#5087)", () => {
 	const today = new Date(2026, 10, 12);
@@ -57,5 +63,27 @@ describe('the budget of a saved project', () => {
 		const draft = { ...emptyProjectDraft('team-a', new Date(2026, 10, 12)), name: 'Website' };
 
 		expect(buildProjectRequest(draft, context).budget).toBeUndefined();
+	});
+});
+
+describe('editing a project budget', () => {
+	const base = { id: 'p1', name: 'Website', budget: 80 } as unknown as TOrganizationProject;
+
+	it.each([
+		['-1', false, 80],
+		['1e400', false, 80],
+		[' ', false, 80],
+		['', true, 80],
+		['', false, 0],
+		['0', false, 0],
+		['12.5', false, 12.5]
+	] as const)('sends the right amount for "%s" with bad input %s', (raw, badInput, expected) => {
+		const draft = draftFromProject(base, 'team-a');
+		const next = budgetFromInput(raw, badInput);
+		if (next !== undefined) {
+			draft.budget = next;
+		}
+		const request = buildProjectRequest(draft, { base, teams: [], tags: [] });
+		expect(request.budget).toBe(expected);
 	});
 });

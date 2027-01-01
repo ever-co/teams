@@ -88,9 +88,15 @@ const TASK_KEY_PATTERN = /^[A-Z][A-Z0-9]{1,9}$/;
 
 /** The key the platform proposes for a name: its first three letters or digits, else its first three letters. */
 export function proposedTaskKey(name: string): string {
-	const compact = name.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 3);
+	const compact = name
+		.replace(/[^A-Za-z0-9]/g, '')
+		.toUpperCase()
+		.slice(0, 3);
 	if (TASK_KEY_PATTERN.test(compact)) return compact;
-	const letters = name.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3);
+	const letters = name
+		.replace(/[^A-Za-z]/g, '')
+		.toUpperCase()
+		.slice(0, 3);
 	return letters.length >= 2 ? letters : '';
 }
 
@@ -174,6 +180,21 @@ export function draftInWorkspaceCurrency(draft: ProjectDraft, workspaceCurrency:
 		return draft;
 	}
 	return { ...draft, currency: workspaceCurrency };
+}
+
+/** Only a deliberate clear returns null. A number field can also report an empty string for invalid input. */
+export function budgetFromInput(raw: string, badInput: boolean): number | null | undefined {
+	if (badInput) {
+		return undefined;
+	}
+	if (raw === '') {
+		return null;
+	}
+	const amount = Number(raw);
+	if (raw.trim() === '' || !Number.isFinite(amount) || amount < 0) {
+		return undefined;
+	}
+	return amount;
 }
 
 function budgetOf(budget: number | null | undefined) {
