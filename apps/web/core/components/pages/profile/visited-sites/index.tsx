@@ -1,16 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useTimeDailyActivity } from '@/core/hooks/activities/use-time-daily-activity';
+import { useTimeDailyActivity, type TDailyActivityMember } from '@/core/hooks/activities/use-time-daily-activity';
 import { failureOfActivityRead } from '@/core/components/activities/activity-blocks';
 import { TDailyActivity } from '@/core/types/schemas';
 import { ActivityShareGroups } from '../activity-share-groups';
 
 const NO_ACTIVITIES: TDailyActivity[] = [];
 
-export function VisitedSitesTab() {
+export function VisitedSitesTab({ member }: Readonly<{ member?: TDailyActivityMember | null }>) {
 	const t = useTranslations();
-	const dailyActivity = useTimeDailyActivity('SITE');
+	const dailyActivity = useTimeDailyActivity('SITE', member);
 	const failure = failureOfActivityRead(dailyActivity);
 	const visitedSites = dailyActivity.visitedSites ?? NO_ACTIVITIES;
 

@@ -5,7 +5,7 @@
  * edit, or from a task menu) must keep the activity panel, its tab and its list on screen. Only the first read of the
  * plans shows the panel's skeleton.
  */
-import { useEffect } from 'react';
+import { useEffect, type ComponentProps } from 'react';
 import { render, screen } from '@testing-library/react';
 import { ExpandedMemberDetails } from './index';
 
@@ -48,8 +48,14 @@ jest.mock('@/core/components/common/segmented-control', () => ({ SegmentedContro
 jest.mock('@/core/components/activities/activity-tab-labels', () => ({
 	ACTIVITY_TAB_LABEL_KEYS: { Tasks: 'Tasks', Screenshots: 'Screenshots', Apps: 'Apps', 'Visited Sites': 'Sites' }
 }));
-jest.mock('@/core/components/pages/profile/apps', () => ({ AppsTab: () => null }));
-jest.mock('@/core/components/pages/profile/visited-sites', () => ({ VisitedSitesTab: () => null }));
+jest.mock('@/core/components/pages/profile/apps', () => ({
+	AppsTab: ({ member }: { member?: { employeeId: string } }) => <div data-testid="apps">{member?.employeeId}</div>
+}));
+jest.mock('@/core/components/pages/profile/visited-sites', () => ({
+	VisitedSitesTab: ({ member }: { member?: { employeeId: string } }) => (
+		<div data-testid="sites">{member?.employeeId}</div>
+	)
+}));
 jest.mock('@/core/components/pages/profile/screenshots/screenshoots', () => ({ ScreenshootTab: () => null }));
 jest.mock('@/app/[locale]/(main)/profile/[memberId]/page', () => ({}));
 jest.mock('@/core/components', () => ({ Button: () => null, Text: () => null }));
@@ -84,12 +90,12 @@ jest.mock('@/core/lib/utils', () => ({ clsxm: (...values: unknown[]) => values.f
 jest.mock('@/core/constants/config/constants', () => ({ ITEMS_LENGTH_TO_VIRTUALIZED: 15 }));
 jest.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 
-const panel = () => (
+const panel = (activityFilter: ComponentProps<typeof ExpandedMemberDetails>['activityFilter'] = 'Tasks') => (
 	<ExpandedMemberDetails
 		employeeId="employee-1"
 		showsActivityPanel
 		member={{ employeeId: 'employee-1' }}
-		activityFilter="Tasks"
+		activityFilter={activityFilter}
 		onActivityFilterChange={jest.fn()}
 	/>
 );
@@ -123,5 +129,14 @@ describe('ExpandedMemberDetails', () => {
 		expect(screen.getByTestId('tabs')).toBeTruthy();
 		expect(screen.getByTestId('member-task-list')).toBe(list);
 		expect(mockMounts.list).toBe(1);
+	});
+
+	it.each([
+		['Apps', 'apps'],
+		['Visited Sites', 'sites']
+	] as const)('reads %s for the member of the row, not for the page filter', (filter, testId) => {
+		render(panel(filter));
+
+		expect(screen.getByTestId(testId).textContent).toBe('employee-1');
 	});
 });
