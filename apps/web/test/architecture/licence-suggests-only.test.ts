@@ -2,16 +2,15 @@
  * Architecture guard: the licence summary only suggests.
  *
  * On a self-hosted workspace nothing is required, blocked or degraded: no account, no licence and no
- * connection are needed, for any number of members. These checks fail when someone starts using the summary,
- * the member count or what a licence covers to refuse, disable, hold or limit anything, the "add member" and
- * "invite" paths above all.
+ * connection are needed, for any number of members. These checks fail when someone starts using the summary or
+ * the member count to refuse, disable, hold or limit anything, the "add member" and "invite" paths above all.
  *
- * - The licence code is nine files: a route that only reads, a parser and rules without side effects, a
- *   client that only reads, two hooks and the two things a person sees (a notice, a settings section).
+ * - The licence code is seven files: a route that only reads, a parser and rules without side effects, a
+ *   client that only reads, a hook and the one thing a person sees (a settings section).
  * - None of them holds what a refusal is built with: a disabled control, a redirect, a dialog, a countdown,
  *   a route that writes, a refusal status, a thrown error.
- * - No other code in the app says the word: only the page layout and the workspace settings page mount the two
- *   components, as elements that hand nothing back, and the query keys name the cache entry.
+ * - No other code in the app says the word: only the workspace settings page mounts the section, as an element
+ *   that hands nothing back, and the query keys name the cache entry. Nothing above the pages counts members.
  * - No file a member is added or invited through knows of a licence at all.
  * - A page outside the app is opened in one place only: the Licence section, from the press of its "Open"
  *   button, in a new tab that gets no handle on this page. Nothing else in the licence code opens anything.
@@ -58,9 +57,7 @@ function appSources(): SourceFile[] {
 /** The whole of the licence suggestions. */
 const LICENCE_FILES = [
 	'app/api/licence-summary/route.ts',
-	'core/components/layouts/default-layout/licence-members-notice.tsx',
 	'core/components/settings/pages/workspace/workspace-licence-section.tsx',
-	'core/hooks/licence/use-licence-members-notice.ts',
 	'core/hooks/licence/use-licence-summary.ts',
 	'core/lib/ever-platform/licence-links.ts',
 	'core/lib/licence/licence-suggestions.ts',
@@ -70,9 +67,6 @@ const LICENCE_FILES = [
 
 /** The only other files that may say the word, and the one thing each does with it. */
 const HOSTS: Record<string, RegExp> = {
-	// Mounts the notice among the header's notices: an element with a class name, nothing read back
-	'core/components/layouts/default-layout/page-layout.tsx':
-		/^<LicenceMembersNotice className=\{STACKED_NOTICE\} \/>$/,
 	// Mounts the section in the page: an element without a prop, nothing read back
 	'core/components/settings/pages/workspace/workspace-settings-page.tsx': /^<WorkspaceLicenceSection \/>$/
 };
@@ -184,7 +178,7 @@ describe('the scanners (known-bad inputs)', () => {
 			'};',
 			'return <Button onClick={open}>Open</Button>;'
 		].join('\n');
-		const notice = 'core/components/layouts/default-layout/licence-members-notice.tsx';
+		const hook = 'core/hooks/licence/use-licence-summary.ts';
 		const bad: SourceFile[] = [
 			// On its own, when the section shows
 			{
@@ -198,13 +192,13 @@ describe('the scanners (known-bad inputs)', () => {
 			// The same tab, in the place of this page
 			{ file: OPENER_FILE, source: press.replace("'_blank'", "'_self'") },
 			// From any other file of the licence code
-			{ file: notice, source: press },
+			{ file: hook, source: press },
 			{ file: OPENER_FILE, source: '<a href={action.address} target="_blank">Open</a>' },
-			{ file: notice, source: 'window.location.href = summary.links.pricing;' },
-			{ file: notice, source: 'location.assign(summary.links.pricing);' },
+			{ file: hook, source: 'window.location.href = summary.links.pricing;' },
+			{ file: hook, source: 'location.assign(summary.links.pricing);' },
 			// The location in the spellings a dot-only pattern misses, the first beside the allowed press
 			{ file: OPENER_FILE, source: `${press}\nwindow.location['href'] = action.address;` },
-			{ file: notice, source: 'globalThis.location = summary.links.pricing;' }
+			{ file: hook, source: 'globalThis.location = summary.links.pricing;' }
 		];
 
 		for (const file of bad) {
@@ -217,10 +211,10 @@ describe('the scanners (known-bad inputs)', () => {
 				{ file: OPENER_FILE, source: `${press}\nif (window.location.hash === '#licence') focus();` }
 			])
 		).toEqual([]);
-		// A comment opens nothing, and neither does the anchor the notice leads to inside the app
-		expect(
-			pageOpenersIn([{ file: notice, source: '// A person may open it later\n<Link href={HREF} />' }])
-		).toEqual([]);
+		// A comment opens nothing, and neither does a link to a page of the app
+		expect(pageOpenersIn([{ file: hook, source: '// A person may open it later\n<Link href={HREF} />' }])).toEqual(
+			[]
+		);
 	});
 });
 
@@ -234,7 +228,7 @@ describe('the licence suggestions never block anything', () => {
 		expect(sources.length).toBeGreaterThan(200);
 	});
 
-	it('are nine files, and nothing in them is what a refusal is built with', () => {
+	it('are seven files, and nothing in them is what a refusal is built with', () => {
 		const own = sources.filter(({ file }) => LICENCE_FILES.includes(file));
 
 		expect(own.map(({ file }) => file).sort()).toEqual([...LICENCE_FILES].sort());
@@ -259,7 +253,7 @@ describe('the licence suggestions never block anything', () => {
 		expect(methods).toEqual(['GET']);
 	});
 
-	it('no other code in the app says the word, but the two pages that mount them and the cache key', () => {
+	it('no other code in the app says the word, but the page that mounts the section and the cache key', () => {
 		const others = bySaysLicence.map(({ file }) => file).filter((file) => !LICENCE_FILES.includes(file));
 
 		expect(others.sort()).toEqual([...Object.keys(HOSTS), KEYS_FILE].sort());
