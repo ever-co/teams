@@ -146,6 +146,8 @@ export async function firstAnswer<T>(
 export interface StreamLink {
 	id: string;
 	group: string;
+	/** Recheck permission immediately before each attempt, including fallback providers. */
+	canStart?: () => boolean;
 	/** Starts the stream; `failure()` returns the error the provider reported, once the stream ended in one. */
 	start: (signal: AbortSignal) => { stream: ReadableStream<UIMessageChunk>; failure: () => unknown };
 }
@@ -173,6 +175,10 @@ async function untilFirstToken(
 	callerSignal: AbortSignal,
 	budgetMs: number
 ): Promise<ConfirmedStream> {
+	if (link.canStart && !link.canStart()) {
+		// Permission changes end the chain and should not count against provider health.
+		throw new Error('Stream no longer authorized.');
+	}
 	const attempt = new AbortController();
 	const timer = setTimeout(() => attempt.abort(new DOMException('First token timeout', 'TimeoutError')), budgetMs);
 	const stopTimer = () => clearTimeout(timer);

@@ -143,7 +143,7 @@ export const SignIn: FC<SignInProps> = ({ apiUrl, onSignedIn, onOpenSettings }) 
 	const onSubmitCode = (event: FormEvent) => {
 		event.preventDefault();
 		void run(async () => {
-			const found = await confirmSignInCode(apiUrl, email.trim(), code.trim());
+			const found = await confirmSignInCode(apiUrl, email.trim(), code.trim().toUpperCase());
 			if (found.length === 0) {
 				setError(t('signInNoWorkspace'));
 				return;
