@@ -7,6 +7,7 @@ import { Button } from '@/core/components/duplicated-components/_button';
 import { SettingsSwitch } from '@/core/components/settings/kit/settings-switch';
 import { Copy } from '@/core/components/icons';
 import { cn } from '@/core/lib/helpers';
+import { applyNoiseFilter } from './noise-filter';
 
 export interface SettingsMenuProps extends React.HTMLAttributes<HTMLDivElement> {}
 
@@ -43,26 +44,15 @@ export function SettingsMenu({ className, ...props }: Readonly<SettingsMenuProps
 		if (!(micPublication?.track instanceof LocalAudioTrack)) {
 			return;
 		}
-		const track = micPublication.track;
-		const currentProcessor = track.getProcessor();
-		if (currentProcessor && !isNoiseFilterEnabled) {
-			void track.stopProcessor();
-			return;
-		}
-		if (currentProcessor || !isNoiseFilterEnabled) {
-			return;
-		}
-		import('@livekit/krisp-noise-filter')
-			.then(({ KrispNoiseFilter, isKrispNoiseFilterSupported }) => {
-				if (!isKrispNoiseFilterSupported()) {
-					setIsNoiseFilterSupported(false);
-					setIsNoiseFilterEnabled(false);
+		applyNoiseFilter(micPublication.track, isNoiseFilterEnabled)
+			.then((isSupported) => {
+				if (isSupported) {
 					return;
 				}
-				// The filter's processor type comes from another copy of livekit-client than the track's
-				return track.setProcessor(KrispNoiseFilter() as unknown as Parameters<typeof track.setProcessor>[0]);
+				setIsNoiseFilterSupported(false);
+				setIsNoiseFilterEnabled(false);
 			})
-			.catch((error: unknown) => console.error('Failed to load noise filter', error));
+			.catch((error: unknown) => console.error('Failed to set the noise filter', error));
 	}, [isNoiseFilterEnabled, microphoneTrack]);
 
 	const copyLink = async () => {

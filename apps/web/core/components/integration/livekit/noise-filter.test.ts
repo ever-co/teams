@@ -1,0 +1,114 @@
+/** @jest-environment jsdom */
+import type { LocalAudioTrack } from 'livekit-client';
+
+const mockIsAddOnSupported = jest.fn();
+const mockAddOnFilter = { name: 'add-on' };
+
+jest.mock(
+	'@livekit/krisp-noise-filter',
+	() => ({
+		isKrispNoiseFilterSupported: () => mockIsAddOnSupported(),
+		KrispNoiseFilter: () => mockAddOnFilter
+	}),
+	{ virtual: true }
+);
+
+import { applyNoiseFilter } from './noise-filter';
+
+function microphone({ noiseSuppression, processor }: { noiseSuppression: boolean; processor?: object }) {
+	return {
+		constraints: { deviceId: 'mic-2', echoCancellation: true, noiseSuppression, voiceIsolation: noiseSuppression },
+		getProcessor: () => processor,
+		setProcessor: jest.fn().mockResolvedValue(undefined),
+		stopProcessor: jest.fn().mockResolvedValue(undefined),
+		restartTrack: jest.fn().mockResolvedValue(undefined)
+	};
+}
+
+function apply(track: ReturnType<typeof microphone>, isOn: boolean) {
+	return applyNoiseFilter(track as unknown as LocalAudioTrack, isOn);
+}
+
+function browserSuppressesNoise(noiseSuppression: boolean) {
+	Object.defineProperty(navigator, 'mediaDevices', {
+		configurable: true,
+		value: { getSupportedConstraints: () => ({ noiseSuppression }) }
+	});
+}
+
+describe('applyNoiseFilter', () => {
+	beforeEach(() => browserSuppressesNoise(true));
+
+	describe('in a deployment without the add-on filter', () => {
+		beforeEach(() => mockIsAddOnSupported.mockReturnValue(false));
+
+		it('leaves a microphone alone that the browser already captures with its noise suppression', async () => {
+			const track = microphone({ noiseSuppression: true });
+
+			await expect(apply(track, true)).resolves.toBe(true);
+
+			expect(track.restartTrack).not.toHaveBeenCalled();
+			expect(track.setProcessor).not.toHaveBeenCalled();
+		});
+
+		it("turns the browser's noise suppression off on the same microphone", async () => {
+			const track = microphone({ noiseSuppression: true });
+
+			await apply(track, false);
+
+			expect(track.restartTrack).toHaveBeenCalledWith({
+				deviceId: 'mic-2',
+				echoCancellation: true,
+				noiseSuppression: false,
+				voiceIsolation: false
+			});
+		});
+
+		it("turns the browser's noise suppression on again", async () => {
+			const track = microphone({ noiseSuppression: false });
+
+			await expect(apply(track, true)).resolves.toBe(true);
+
+			expect(track.restartTrack).toHaveBeenCalledWith(
+				expect.objectContaining({ deviceId: 'mic-2', noiseSuppression: true })
+			);
+		});
+
+		it('says so when the browser has no noise suppression either', async () => {
+			browserSuppressesNoise(false);
+			const track = microphone({ noiseSuppression: false });
+
+			await expect(apply(track, true)).resolves.toBe(false);
+
+			expect(track.restartTrack).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('in a deployment with the add-on filter', () => {
+		beforeEach(() => mockIsAddOnSupported.mockReturnValue(true));
+
+		it('puts the filter on the microphone', async () => {
+			const track = microphone({ noiseSuppression: true });
+
+			await expect(apply(track, true)).resolves.toBe(true);
+
+			expect(track.setProcessor).toHaveBeenCalledWith(mockAddOnFilter);
+		});
+
+		it('keeps the filter that is already on', async () => {
+			const track = microphone({ noiseSuppression: true, processor: mockAddOnFilter });
+
+			await apply(track, true);
+
+			expect(track.setProcessor).not.toHaveBeenCalled();
+		});
+
+		it('takes the filter off', async () => {
+			const track = microphone({ noiseSuppression: true, processor: mockAddOnFilter });
+
+			await apply(track, false);
+
+			expect(track.stopProcessor).toHaveBeenCalledTimes(1);
+		});
+	});
+});

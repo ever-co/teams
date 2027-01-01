@@ -1,6 +1,9 @@
 /** @jest-environment jsdom */
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+const mockApplyNoiseFilter = jest.fn();
+let mockMicrophoneTrack: { track: unknown } | undefined;
 
 jest.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 jest.mock('livekit-client', () => ({
@@ -9,14 +12,26 @@ jest.mock('livekit-client', () => ({
 }));
 jest.mock('@livekit/components-react', () => ({
 	useMaybeLayoutContext: () => null,
-	useLocalParticipant: () => ({ microphoneTrack: undefined }),
+	useLocalParticipant: () => ({ microphoneTrack: mockMicrophoneTrack }),
 	MediaDeviceMenu: () => null,
 	TrackToggle: ({ children }: { children: ReactNode }) => <button type="button">{children}</button>
 }));
 
+jest.mock('./noise-filter', () => ({
+	applyNoiseFilter: (track: unknown, isOn: boolean) => mockApplyNoiseFilter(track, isOn)
+}));
+
+import { LocalAudioTrack } from 'livekit-client';
 import { NoiseFilterChoiceContext, SettingsMenu } from './settings-livekit';
 
+const noiseFilterSwitch = () => screen.getByRole('switch', { name: 'meetings.NOISE_FILTER' });
+
 describe('SettingsMenu', () => {
+	beforeEach(() => {
+		mockMicrophoneTrack = undefined;
+		mockApplyNoiseFilter.mockReset().mockResolvedValue(true);
+	});
+
 	it('starts with the background noise filter the person chose in the video and audio settings', () => {
 		render(
 			<NoiseFilterChoiceContext.Provider value={false}>
@@ -37,5 +52,29 @@ describe('SettingsMenu', () => {
 		fireEvent.click(screen.getByRole('tab', { name: 'meetings.EFFECTS' }));
 
 		expect(screen.getByRole('switch', { name: 'meetings.NOISE_FILTER' }).getAttribute('aria-checked')).toBe('true');
+	});
+
+	it('turns the noise filter of the microphone off and on with the switch', () => {
+		const track = new (LocalAudioTrack as unknown as new () => object)();
+		mockMicrophoneTrack = { track };
+		render(<SettingsMenu />);
+		fireEvent.click(screen.getByRole('tab', { name: 'meetings.EFFECTS' }));
+		expect(mockApplyNoiseFilter).toHaveBeenLastCalledWith(track, true);
+
+		fireEvent.click(noiseFilterSwitch());
+		expect(mockApplyNoiseFilter).toHaveBeenLastCalledWith(track, false);
+
+		fireEvent.click(noiseFilterSwitch());
+		expect(mockApplyNoiseFilter).toHaveBeenLastCalledWith(track, true);
+	});
+
+	it('says so where nothing can take the noise out', async () => {
+		mockApplyNoiseFilter.mockResolvedValue(false);
+		mockMicrophoneTrack = { track: new (LocalAudioTrack as unknown as new () => object)() };
+		render(<SettingsMenu />);
+		fireEvent.click(screen.getByRole('tab', { name: 'meetings.EFFECTS' }));
+
+		await waitFor(() => expect(screen.getByText('meetings.NOISE_FILTER_UNSUPPORTED')).toBeTruthy());
+		expect(noiseFilterSwitch().getAttribute('aria-checked')).toBe('false');
 	});
 });

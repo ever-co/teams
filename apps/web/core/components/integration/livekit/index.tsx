@@ -7,6 +7,7 @@ import '@livekit/components-styles';
 import { Button } from '@/core/components/duplicated-components/_button';
 import { ScreenShare } from '@/core/components/icons';
 import { MeetConference } from './meet-conference';
+import { browserNoiseSuppression } from './noise-filter';
 import { NoiseFilterChoiceContext } from './settings-livekit';
 import { MeetRoomSkeleton } from '@/core/components/pages/meet/meet-room-skeleton';
 import { MeetRoomBar } from '@/core/components/pages/meet/room/meet-room-bar';
@@ -144,17 +145,21 @@ export default function LiveKitPage({
 		[]
 	);
 
-	// The devices and the video quality picked before joining; LiveKit reads its options once, when it creates the room
+	// The devices, the video quality and the noise filter picked before joining; LiveKit reads its options once, when it
+	// creates the room
 	const roomOptions = React.useMemo(
 		(): RoomOptions => ({
 			videoCaptureDefaults: {
 				...(userChoices.videoDeviceId ? { deviceId: userChoices.videoDeviceId } : {}),
 				resolution: (hdVideo ? VideoPresets.h720 : VideoPresets.h360).resolution
 			},
-			audioCaptureDefaults: userChoices.audioDeviceId ? { deviceId: userChoices.audioDeviceId } : undefined,
+			audioCaptureDefaults: {
+				...(userChoices.audioDeviceId ? { deviceId: userChoices.audioDeviceId } : {}),
+				...browserNoiseSuppression(noiseFilter)
+			},
 			audioOutput: audioOutputDeviceId ? { deviceId: audioOutputDeviceId } : undefined
 		}),
-		[userChoices.videoDeviceId, userChoices.audioDeviceId, audioOutputDeviceId, hdVideo]
+		[userChoices.videoDeviceId, userChoices.audioDeviceId, audioOutputDeviceId, hdVideo, noiseFilter]
 	);
 
 	const LiveKitRoomComponent = LiveKitRoom as React.ElementType;
