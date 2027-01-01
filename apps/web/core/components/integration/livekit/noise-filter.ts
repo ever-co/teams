@@ -11,8 +11,13 @@ function canBrowserSuppressNoise() {
 	return Boolean(navigator.mediaDevices?.getSupportedConstraints().noiseSuppression);
 }
 
+/** A restart that failed leaves a microphone that captures nothing, still with the constraints it had before. */
+function hasLostCapture(track: LocalAudioTrack) {
+	return !track.isMuted && track.mediaStreamTrack.readyState === 'ended';
+}
+
 async function setBrowserNoiseSuppression(track: LocalAudioTrack, isOn: boolean, isInUse: () => boolean) {
-	const isAlreadySet = track.constraints.noiseSuppression === isOn;
+	const isAlreadySet = track.constraints.noiseSuppression === isOn && !hasLostCapture(track);
 	const canChange = canBrowserSuppressNoise() && isInUse();
 	if (isAlreadySet || !canChange) {
 		return;

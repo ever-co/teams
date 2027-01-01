@@ -18,6 +18,8 @@ import { applyNoiseFilter } from './noise-filter';
 function microphone({ noiseSuppression, processor }: { noiseSuppression: boolean; processor?: object }) {
 	return {
 		constraints: { deviceId: 'mic-2', echoCancellation: true, noiseSuppression, voiceIsolation: noiseSuppression },
+		isMuted: false,
+		mediaStreamTrack: { readyState: 'live' },
 		getProcessor: () => processor,
 		setProcessor: jest.fn().mockResolvedValue(undefined),
 		stopProcessor: jest.fn().mockResolvedValue(undefined),
@@ -84,6 +86,21 @@ describe('applyNoiseFilter', () => {
 			await Promise.all([apply(track, false), apply(track, true)]);
 
 			expect(track.constraints.noiseSuppression).toBe(true);
+		});
+
+		it('brings the microphone back when the change before it lost the capture', async () => {
+			const track = microphone({ noiseSuppression: true });
+			track.restartTrack.mockImplementationOnce(async () => {
+				track.mediaStreamTrack.readyState = 'ended';
+				throw new Error('The device is busy');
+			});
+			await expect(apply(track, false)).rejects.toThrow('The device is busy');
+
+			await apply(track, true);
+
+			expect(track.restartTrack).toHaveBeenLastCalledWith(
+				expect.objectContaining({ deviceId: 'mic-2', noiseSuppression: true })
+			);
 		});
 
 		it('does not open the microphone again when the person leaves before a change had its turn', async () => {
