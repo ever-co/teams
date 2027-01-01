@@ -20,6 +20,7 @@ const { GET } = route;
 const ORIGINAL_ENV = process.env;
 const ORIGINAL_FETCH = global.fetch;
 
+/** An answer of an earlier Gauzy version: it compares the members with the licence. */
 const OVER = {
 	selfHosted: true,
 	connectAvailable: true,
@@ -98,7 +99,7 @@ describe('GET /api/licence-summary', () => {
 		const answer = await GET(request());
 
 		expect(answer.status).toBe(200);
-		expect((await answer.json()).state).toBe('over');
+		expect((await answer.json()).state).toBe('covered');
 	});
 
 	it('answers the summary with its figures, never cached, without the certificate ids', async () => {
@@ -106,11 +107,26 @@ describe('GET /api/licence-summary', () => {
 		const body = await answer.json();
 
 		expect(answer.headers.get('cache-control')).toBe('no-store');
-		expect(body.members).toEqual({ used: 27, employees: 25, agents: 2, covered: 25 });
-		expect(body.notice).toEqual({ kind: 'over_licence', members: 27, covered: 25, extra: 2 });
-		expect(body.pricing).toEqual({ includedMembers: 25, additionalMemberMonthlyUsd: 5 });
+		expect(body.members).toEqual({ used: 27, employees: 25, agents: 2 });
 		expect(body.licence).toEqual({ planCode: 'team', tier: 'team', status: 'valid' });
 		expect(JSON.stringify(body)).not.toContain('lic_secret_1');
+	});
+
+	it('hands on no notice and no price, whatever version of Gauzy answers', async () => {
+		const body = await (await GET(request())).json();
+
+		expect(Object.keys(body).sort()).toEqual(
+			['connectAvailable', 'connected', 'licence', 'links', 'members', 'selfHosted', 'state'].sort()
+		);
+	});
+
+	it('answers the same for a Gauzy API that names no number to compare the members with', async () => {
+		const earlier = await (await GET(request())).json();
+		gauzyAnswers(() =>
+			json({ ...OVER, state: 'covered', notice: null, members: { ...OVER.members, covered: null } })
+		);
+
+		expect(await (await GET(request())).json()).toEqual(earlier);
 	});
 
 	it('keeps an address that is https on an Ever domain', async () => {
@@ -136,8 +152,8 @@ describe('GET /api/licence-summary', () => {
 
 		expect(answer.status).toBe(200);
 		expect(body.links).toEqual({ connect: '', addMembers: '', pricing: '' });
-		expect(body.state).toBe('over');
-		expect(body.notice).toEqual({ kind: 'over_licence', members: 27, covered: 25, extra: 2 });
+		expect(body.state).toBe('covered');
+		expect(body.members.used).toBe(27);
 	});
 
 	it('answers a summary without addresses when the API names none', async () => {
@@ -262,7 +278,7 @@ describe('on a self-hosted deployment started as documented', () => {
 			const answer = await GET(request(host));
 
 			expect(answer.status).toBe(200);
-			expect((await answer.json()).state).toBe('over');
+			expect((await answer.json()).state).toBe('covered');
 			expect(fetchMock).toHaveBeenCalledTimes(1);
 			expect(fetchMock.mock.calls[0][0]).toBe('http://api:3000/api/ever-connect/licence-summary');
 		}
@@ -273,14 +289,14 @@ describe('on a self-hosted deployment started as documented', () => {
 
 		const answer = await GET(request());
 
-		expect((await answer.json()).state).toBe('over');
+		expect((await answer.json()).state).toBe('covered');
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
 	it('takes the declared source for what it says: only "cloud" is the cloud', async () => {
 		process.env.EVER_INSTALL_SOURCE = 'self-hosted';
 
-		expect((await (await GET(request())).json()).state).toBe('over');
+		expect((await (await GET(request())).json()).state).toBe('covered');
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 

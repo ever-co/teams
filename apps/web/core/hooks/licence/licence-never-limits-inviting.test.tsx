@@ -54,7 +54,7 @@ jest.mock('@/core/stores', () => ({
 import { useCanInviteToActiveTeam } from '@/core/hooks/invitations/use-can-invite-to-active-team';
 import { useSendTeamInvitation } from '@/core/hooks/invitations/use-send-team-invitation';
 
-/** 500 members on a licence for 25. */
+/** 500 members on a licence for 25, as an earlier Gauzy version answers it. */
 const FAR_OVER = {
 	selfHosted: true,
 	connectAvailable: true,
