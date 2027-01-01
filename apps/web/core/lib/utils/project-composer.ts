@@ -88,9 +88,15 @@ const TASK_KEY_PATTERN = /^[A-Z][A-Z0-9]{1,9}$/;
 
 /** The key the platform proposes for a name: its first three letters or digits, else its first three letters. */
 export function proposedTaskKey(name: string): string {
-	const compact = name.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 3);
+	const compact = name
+		.replace(/[^A-Za-z0-9]/g, '')
+		.toUpperCase()
+		.slice(0, 3);
 	if (TASK_KEY_PATTERN.test(compact)) return compact;
-	const letters = name.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3);
+	const letters = name
+		.replace(/[^A-Za-z]/g, '')
+		.toUpperCase()
+		.slice(0, 3);
 	return letters.length >= 2 ? letters : '';
 }
 
@@ -174,6 +180,29 @@ export function draftInWorkspaceCurrency(draft: ProjectDraft, workspaceCurrency:
 		return draft;
 	}
 	return { ...draft, currency: workspaceCurrency };
+}
+
+/** Only a deliberate clear returns null. A number field can also report an empty string for invalid input. */
+export function budgetFromInput(raw: string, badInput: boolean, inputType = ''): number | null | undefined {
+	if (badInput) {
+		return undefined;
+	}
+	if (raw === '') {
+		// Inserting letters over a selected number can produce a valid empty field.
+		return inputType.startsWith('insert') ? undefined : null;
+	}
+	// Reject all negative entries, including the intermediate -0 while typing a negative fraction.
+	const match = /^(\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.exec(raw);
+	if (!match) {
+		return undefined;
+	}
+	const amount = Number(raw);
+	// A nonzero value too small to represent must not clear a saved budget.
+	const underflow = amount === 0 && /[1-9]/.test(match[1]);
+	if (underflow || !Number.isFinite(amount)) {
+		return undefined;
+	}
+	return amount;
 }
 
 function budgetOf(budget: number | null | undefined) {

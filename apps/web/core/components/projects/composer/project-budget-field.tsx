@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo, type ChangeEvent, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { controlGroupRecipe } from '@/core/components/common/input';
 import { RadioMark } from '@/core/components/common/radio-mark';
@@ -11,7 +11,11 @@ import { useProjectBudget } from '@/core/components/projects/project-cells';
 import { TaskPropertyMenu, type TaskPropertyMenuOption } from '@/core/components/tasks/task-property-menu';
 import { useCurrenciesOwner } from '@/core/hooks/bootstrap/use-feature-data';
 import { cn } from '@/core/lib/helpers';
-import { PROJECT_BILLING_LABEL_KEYS, PROJECT_BUDGET_TYPE_LABEL_KEYS } from '@/core/lib/utils/project-composer';
+import {
+	budgetFromInput,
+	PROJECT_BILLING_LABEL_KEYS,
+	PROJECT_BUDGET_TYPE_LABEL_KEYS
+} from '@/core/lib/utils/project-composer';
 import { EProjectBilling, EProjectBudgetType } from '@/core/types/generics/enums/project';
 import { EMPTY_VALUE, PANEL_LABEL, VALUE_BUTTON } from './composer-recipes';
 import { CurrencyGlyph, HueIconTile, currencySymbolOf, type GlyphHue } from '@/core/components/common/value-glyphs';
@@ -82,19 +86,6 @@ function useBudgetTypeOptions(): ChoiceOption<EProjectBudgetType>[] {
 			hue: 'success'
 		}
 	];
-}
-
-function amountFrom(event: ChangeEvent<HTMLInputElement>) {
-	const raw = event.target.value;
-	if (raw === '') {
-		return null;
-	}
-	const amount = Number(raw);
-	const isUsable = Number.isFinite(amount) && amount >= 0;
-	if (!isUsable) {
-		return null;
-	}
-	return amount;
 }
 
 function amountInputValue(budget: number | null) {
@@ -263,6 +254,9 @@ function AmountField({
 }>) {
 	const t = useTranslations();
 	const locale = useLocale();
+	const [entry, setEntry] = useState<{ text: string; amount: number | null } | null>(null);
+	// An external change such as voice fill takes precedence over text typed for an older amount.
+	const inputText = entry?.amount === budget ? entry.text : null;
 	const isHours = budgetType === EProjectBudgetType.HOURS;
 	let glyph = <CurrencyGlyph symbol={currencySymbolOrPlaceholder(currency, locale)} className="size-6 text-[11px]" />;
 	let unit = currency ?? '';
@@ -289,8 +283,29 @@ function AmountField({
 					type="number"
 					inputMode="decimal"
 					min={0}
-					value={amountInputValue(budget)}
-					onChange={(event) => onBudgetChange(amountFrom(event))}
+					value={inputText ?? amountInputValue(budget)}
+					onInput={({ currentTarget, nativeEvent }) => {
+						const input = nativeEvent instanceof InputEvent ? nativeEvent : null;
+						const next = budgetFromInput(
+							currentTarget.value,
+							currentTarget.validity.badInput,
+							input?.inputType
+						);
+						// Firefox can report "-0." as "0" while the user is typing a negative fraction.
+						const separator = input?.data === '.' || input?.data === ',';
+						const partialNegative = next === 0 && separator && inputText?.startsWith('-');
+						// Keep the typed precision and let the browser finish partial numbers such as "1e".
+						const accepted = next !== undefined && !partialNegative;
+						setEntry({ text: currentTarget.value, amount: accepted ? next : budget });
+						if (accepted) {
+							onBudgetChange(next);
+						}
+					}}
+					onBlur={({ currentTarget }) => {
+						// The DOM can retain invalid text even when the reported value is already empty.
+						currentTarget.value = amountInputValue(budget);
+						setEntry(null);
+					}}
 					placeholder="0"
 					className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-medium tabular-nums outline-none placeholder:text-muted-foreground/50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 				/>

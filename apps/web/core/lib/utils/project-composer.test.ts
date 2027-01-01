@@ -1,5 +1,6 @@
 import type { TOrganizationProject } from '@/core/types/schemas';
 import {
+	budgetFromInput,
 	buildProjectRequest,
 	draftFromProject,
 	draftInWorkspaceCurrency,
@@ -96,5 +97,43 @@ describe("the days of a project's start and end", () => {
 	it('keeps the end when the new start is on an earlier day', () => {
 		expect(endDateAfterNewStart(new Date(2027, 0, 7), emptyDraft.endDate)).toBe(emptyDraft.endDate);
 		expect(endDateAfterNewStart(now, new Date(2027, 0, 2))).toEqual(new Date(2027, 0, 2));
+	});
+});
+
+describe('editing a project budget', () => {
+	const base = { id: 'p1', name: 'Website', budget: 80 } as unknown as TOrganizationProject;
+
+	it('distinguishes replacing the selection with invalid text from deleting it', () => {
+		expect(budgetFromInput('', false, 'insertText')).toBeUndefined();
+		expect(budgetFromInput('', false, 'insertFromPaste')).toBeUndefined();
+		expect(budgetFromInput('', false, 'deleteContentBackward')).toBeNull();
+	});
+
+	it.each([
+		['-1', false, 80],
+		['-0', false, 80],
+		['-0.5', false, 80],
+		['abc', true, 80],
+		['0x10', false, 80],
+		['1e', true, 80],
+		['1e2', false, 100],
+		['.5', false, 0.5],
+		['0.05', false, 0.05],
+		['1e400', false, 80],
+		['1e-400', false, 80],
+		['0e-400', false, 0],
+		[' ', false, 80],
+		['', true, 80],
+		['', false, 0],
+		['0', false, 0],
+		['12.5', false, 12.5]
+	] as const)('sends the right amount for "%s" with bad input %s', (raw, badInput, expected) => {
+		const draft = draftFromProject(base, 'team-a');
+		const next = budgetFromInput(raw, badInput);
+		if (next !== undefined) {
+			draft.budget = next;
+		}
+		const request = buildProjectRequest(draft, { base, teams: [], tags: [] });
+		expect(request.budget).toBe(expected);
 	});
 });
