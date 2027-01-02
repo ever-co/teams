@@ -1492,6 +1492,18 @@ export const apiRoutes: ApiRoute[] = [
 		verbs: ['PUT']
 	},
 	{
+		path: '/api/terms/accept',
+		verbs: ['POST']
+	},
+	{
+		path: '/api/terms/pending',
+		verbs: ['GET']
+	},
+	{
+		path: '/api/terms/seen',
+		verbs: ['POST']
+	},
+	{
 		path: '/api/time-goals/[id]/archive',
 		verbs: ['PUT']
 	},
