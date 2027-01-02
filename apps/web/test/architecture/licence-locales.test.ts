@@ -80,7 +80,7 @@ describe('licence messages', () => {
 			'You have 27 members. Your membership covers 25. Add 2 members: $5 per member per month.'
 		);
 		expect(t('NOTICE_NO_LICENCE', { members: 31, covered: 25, price: '$5' })).toBe(
-			'You have 31 members. Free and open source. Running it for your business? Membership of Ever Platform covers 25 members, and $5 per additional member per month.'
+			'You have 31 members. Free and open source. Running it for your business? Membership of Ever Platform covers 25 members, and each additional member costs $5 per month.'
 		);
 		expect(t('ADD_MEMBERS')).toBe('Add members');
 		expect(t('SEE_LICENCES')).toBe('See memberships');

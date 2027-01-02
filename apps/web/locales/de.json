@@ -8586,7 +8586,7 @@
 		"ADDRESS_COPIED": "Adresse kopiert",
 		"ADDRESS_NOT_COPIED": "Die Adresse konnte nicht kopiert werden. Markiere sie und kopiere sie von Hand.",
 		"NOTICE_OVER": "Du hast {members, plural, one {# Mitglied} other {# Mitglieder}}. Deine Mitgliedschaft deckt {covered, number} ab. Füge {extra, plural, one {# Mitglied} other {# Mitglieder}} hinzu: {price} pro Mitglied und Monat.",
-		"NOTICE_NO_LICENCE": "Du hast {members, plural, one {# Mitglied} other {# Mitglieder}}. Kostenlos und Open Source. Nutzt du es für dein Unternehmen? Die Mitgliedschaft auf Ever Platform deckt {covered, plural, one {# Mitglied} other {# Mitglieder}} ab, jedes weitere Mitglied kostet {price} pro Monat."
+		"NOTICE_NO_LICENCE": "Du hast {members, plural, one {# Mitglied} other {# Mitglieder}}. Kostenlos und Open Source. Nutzt du es für dein Unternehmen? Die Mitgliedschaft bei Ever Platform deckt {covered, plural, one {# Mitglied} other {# Mitglieder}} ab, jedes weitere Mitglied kostet {price} pro Monat."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "Schreibgeschützt",

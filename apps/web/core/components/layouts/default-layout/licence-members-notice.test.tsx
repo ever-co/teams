@@ -44,7 +44,7 @@ const NOW = Date.UTC(2026, 11, 5, 12);
 
 const OVER_TEXT = 'You have 27 members. Your membership covers 25. Add 2 members: $5 per member per month.';
 const NO_LICENCE_TEXT =
-	'You have 31 members. Free and open source. Running it for your business? Membership of Ever Platform covers 25 members, and $5 per additional member per month.';
+	'You have 31 members. Free and open source. Running it for your business? Membership of Ever Platform covers 25 members, and each additional member costs $5 per month.';
 
 const BASE = {
 	selfHosted: true,
