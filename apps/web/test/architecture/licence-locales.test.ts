@@ -1,4 +1,4 @@
-// cspell:ignore Adicione Gratuito Mitglieder Você cobre empresa licença membre membres membro membros miembros
+// cspell:ignore Adicione Gratuito Mitglieder Você cobre empresa adesão membre membres membro membros miembros
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createTranslator } from 'next-intl';
@@ -77,15 +77,15 @@ describe('licence messages', () => {
 		);
 		const t = createTranslator({ locale: 'en', messages: { licence: english }, namespace: 'licence' });
 		expect(t('NOTICE_OVER', { members: 27, covered: 25, extra: 2, price: '$5' })).toBe(
-			'You have 27 members. Your licence covers 25. Add 2 members: $5 per member per month.'
+			'You have 27 members. Your membership covers 25. Add 2 members: $5 per member per month.'
 		);
 		expect(t('NOTICE_NO_LICENCE', { members: 31, covered: 25, price: '$5' })).toBe(
-			'You have 31 members. Free under AGPL. Running it for your business? A licence covers 25 members, and $5 per additional member per month.'
+			'You have 31 members. Free and open source. Running it for your business? Membership of Ever Platform covers 25 members, and $5 per additional member per month.'
 		);
 		expect(t('ADD_MEMBERS')).toBe('Add members');
-		expect(t('SEE_LICENCES')).toBe('See licences');
-		expect(t('FREE')).toBe('Free under AGPL');
-		expect(t('MEMBERS_COVERED', { members: 27, covered: 25 })).toBe('27 members, licence covers 25');
+		expect(t('SEE_LICENCES')).toBe('See memberships');
+		expect(t('FREE')).toBe('Free and open source');
+		expect(t('MEMBERS_COVERED', { members: 27, covered: 25 })).toBe('27 members, membership covers 25');
 		// The button beside the address, and what it does, in plain words
 		expect(t('OPEN')).toBe('Open');
 		expect(t('OPENS_IN_NEW_TAB')).toBe('Opens in a new tab');
@@ -129,12 +129,12 @@ describe('licence messages', () => {
 		expect(portuguese('MEMBERS', { members: 0 })).toBe('0 membros');
 		expect(portuguese('MEMBERS', { members: 1 })).toBe('1 membro');
 		expect(portuguese('MEMBERS', { members: 2 })).toBe('2 membros');
-		expect(portuguese('MEMBERS_COVERED', { members: 0, covered: 25 })).toBe('0 membros, a licença cobre 25');
+		expect(portuguese('MEMBERS_COVERED', { members: 0, covered: 25 })).toBe('0 membros, a adesão cobre 25');
 		expect(portuguese('NOTICE_OVER', { members: 0, covered: 0, extra: 0, price: '$5' })).toBe(
-			'Você tem 0 membros. Sua licença cobre 0. Adicione 0 membros: $5 por membro por mês.'
+			'Você tem 0 membros. Sua adesão cobre 0. Adicione 0 membros: $5 por membro por mês.'
 		);
 		expect(portuguese('NOTICE_NO_LICENCE', { members: 0, covered: 0, price: '$5' })).toContain(
-			'Você tem 0 membros. Gratuito sob AGPL. Usa na sua empresa? Uma licença cobre 0 membros,'
+			'Você tem 0 membros. Gratuito e de código aberto. Usa na sua empresa? A adesão à Ever Platform cobre 0 membros,'
 		);
 		expect(portuguese('NOTICE_NO_LICENCE', { members: 31, covered: 1, price: '$5' })).toContain('cobre 1 membro,');
 

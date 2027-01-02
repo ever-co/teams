@@ -42,9 +42,9 @@ import { LICENCE_SECTION_HREF, LicenceMembersNotice } from './licence-members-no
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 11, 5, 12);
 
-const OVER_TEXT = 'You have 27 members. Your licence covers 25. Add 2 members: $5 per member per month.';
+const OVER_TEXT = 'You have 27 members. Your membership covers 25. Add 2 members: $5 per member per month.';
 const NO_LICENCE_TEXT =
-	'You have 31 members. Free under AGPL. Running it for your business? A licence covers 25 members, and $5 per additional member per month.';
+	'You have 31 members. Free and open source. Running it for your business? Membership of Ever Platform covers 25 members, and $5 per additional member per month.';
 
 const BASE = {
 	selfHosted: true,
@@ -106,14 +106,14 @@ describe('LicenceMembersNotice', () => {
 
 		expect(screen.getByText(OVER_TEXT)).toBeTruthy();
 		expect(screen.getByRole('link', { name: 'Add members' }).getAttribute('href')).toBe(LICENCE_SECTION_HREF);
-		expect(screen.queryByText('See licences')).toBeNull();
+		expect(screen.queryByText('See memberships')).toBeNull();
 	});
 
-	it('says an installation without a licence and more than 25 members, in the exact words, with "See licences"', () => {
+	it('says an installation without a licence and more than 25 members, in the exact words, with "See memberships"', () => {
 		show(noLicence());
 
 		expect(screen.getByText(NO_LICENCE_TEXT)).toBeTruthy();
-		expect(screen.getByRole('link', { name: 'See licences' }).getAttribute('href')).toBe(LICENCE_SECTION_HREF);
+		expect(screen.getByRole('link', { name: 'See memberships' }).getAttribute('href')).toBe(LICENCE_SECTION_HREF);
 		expect(screen.queryByText('Add members')).toBeNull();
 	});
 
@@ -121,7 +121,7 @@ describe('LicenceMembersNotice', () => {
 		show(overLicence(41, 40, 7.5));
 
 		expect(
-			screen.getByText('You have 41 members. Your licence covers 40. Add 1 member: $7.50 per member per month.')
+			screen.getByText('You have 41 members. Your membership covers 40. Add 1 member: $7.50 per member per month.')
 		).toBeTruthy();
 	});
 
@@ -164,7 +164,7 @@ describe('LicenceMembersNotice', () => {
 
 		expect(screen.getByText(NO_LICENCE_TEXT)).toBeTruthy();
 		expect(screen.queryByRole('link')).toBeNull();
-		expect(screen.queryByText('See licences')).toBeNull();
+		expect(screen.queryByText('See memberships')).toBeNull();
 		expect(screen.getAllByRole('button')).toHaveLength(1);
 		expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
 	});
@@ -205,7 +205,7 @@ describe('LicenceMembersNotice', () => {
 
 		expect(
 			screen.getByText(
-				/^Du hast 27 Mitglieder\. Deine Lizenz deckt 25 ab\. Füge 2 Mitglieder hinzu: 5\s?\$ pro Mitglied und Monat\.$/
+				/^Du hast 27 Mitglieder\. Deine Mitgliedschaft deckt 25 ab\. Füge 2 Mitglieder hinzu: 5\s?\$ pro Mitglied und Monat\.$/
 			)
 		).toBeTruthy();
 		expect(screen.getByRole('link', { name: 'Mitglieder hinzufügen' })).toBeTruthy();
@@ -245,7 +245,7 @@ describe('dismissing the notice', () => {
 
 		show(overLicence(30, 25));
 		expect(
-			screen.getByText('You have 30 members. Your licence covers 25. Add 5 members: $5 per member per month.')
+			screen.getByText('You have 30 members. Your membership covers 25. Add 5 members: $5 per member per month.')
 		).toBeTruthy();
 	});
 

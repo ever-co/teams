@@ -94,36 +94,36 @@ afterEach(() => {
 });
 
 describe('WorkspaceLicenceSection', () => {
-	it('shows a workspace without a licence: not connected, free under AGPL, its members, and "See licences"', () => {
+	it('shows a workspace without a licence: not connected, free and open source, its members, and "See memberships"', () => {
 		const { container } = show(NOT_CONNECTED);
 
-		expect(screen.getByRole('heading', { name: 'Licence' })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Membership' })).toBeTruthy();
 		expect(container.querySelector(`section#${LICENCE_SECTION_ID}`)).toBeTruthy();
 		expect(
-			screen.getByText('A licence is optional. Every feature works without one, for any number of members.')
+			screen.getByText('A membership is optional. Every feature works without one, for any number of members.')
 		).toBeTruthy();
 		expect(within(rowOf('Ever Platform connection')).getByText('Not connected')).toBeTruthy();
-		expect(within(rowOf('Current plan')).getByText('Free under AGPL')).toBeTruthy();
+		expect(within(rowOf('Current plan')).getByText('Free and open source')).toBeTruthy();
 		expect(within(rowOf('Members')).getByText('31 members')).toBeTruthy();
 		expect(within(rowOf('Members')).getByText('Active people: 29 · Active agents: 2')).toBeTruthy();
-		expect(within(rowOf('See licences')).getByText('ever.team/pricing')).toBeTruthy();
+		expect(within(rowOf('See memberships')).getByText('ever.team/pricing')).toBeTruthy();
 		expect(screen.queryByText('Add members')).toBeNull();
 	});
 
-	it('shows a workspace over its licence: connected, its plan, "N members, licence covers M", and "Add members"', () => {
+	it('shows a workspace over its licence: connected, its plan, "N members, membership covers M", and "Add members"', () => {
 		show(OVER);
 
 		expect(within(rowOf('Ever Platform connection')).getByText('Connected')).toBeTruthy();
 		expect(within(rowOf('Current plan')).getByText('team')).toBeTruthy();
-		expect(within(rowOf('Members')).getByText('27 members, licence covers 25')).toBeTruthy();
+		expect(within(rowOf('Members')).getByText('27 members, membership covers 25')).toBeTruthy();
 		expect(within(rowOf('Add members')).getByText('app.ever.co/o/acme/billing')).toBeTruthy();
-		expect(screen.queryByText('See licences')).toBeNull();
+		expect(screen.queryByText('See memberships')).toBeNull();
 	});
 
 	it('shows a workspace within its licence the same way, with nothing to add yet but the same action', () => {
 		show({ ...OVER, state: 'covered', notice: null, members: { used: 12, employees: 12, agents: 0, covered: 25 } });
 
-		expect(within(rowOf('Members')).getByText('12 members, licence covers 25')).toBeTruthy();
+		expect(within(rowOf('Members')).getByText('12 members, membership covers 25')).toBeTruthy();
 		expect(within(rowOf('Add members')).getByText('app.ever.co/o/acme/billing')).toBeTruthy();
 	});
 
@@ -140,10 +140,10 @@ describe('WorkspaceLicenceSection', () => {
 		expect(within(rowOf('Members')).getByText('1 member')).toBeTruthy();
 		// What the licence covers is not known: no number is claimed, and no action is offered
 		expect(screen.queryByText('Add members')).toBeNull();
-		expect(screen.queryByText('See licences')).toBeNull();
+		expect(screen.queryByText('See memberships')).toBeNull();
 	});
 
-	it('shows a licence that counts no members by its plan and its members: no "licence covers", no action', () => {
+	it('shows a licence that counts no members by its plan and its members: no "membership covers", no action', () => {
 		// `covered: null` with a licence: an unlimited plan, or a document that names no number
 		const { container } = show({
 			...OVER,
@@ -155,22 +155,22 @@ describe('WorkspaceLicenceSection', () => {
 
 		expect(within(rowOf('Current plan')).getByText('enterprise')).toBeTruthy();
 		expect(within(rowOf('Members')).getByText('400 members')).toBeTruthy();
-		expect(container.textContent).not.toMatch(/licence covers/i);
+		expect(container.textContent).not.toMatch(/membership covers/i);
 		expect(screen.queryByText('Add members')).toBeNull();
-		expect(screen.queryByText('See licences')).toBeNull();
+		expect(screen.queryByText('See memberships')).toBeNull();
 		expect(screen.queryByRole('button')).toBeNull();
 	});
 
 	it('offers no action when the answer names no usable address: the rest is shown as it is', () => {
 		show({ ...OVER, links: { ...LINKS, addMembers: '' } });
 
-		expect(within(rowOf('Members')).getByText('27 members, licence covers 25')).toBeTruthy();
+		expect(within(rowOf('Members')).getByText('27 members, membership covers 25')).toBeTruthy();
 		expect(screen.queryByText('Add members')).toBeNull();
 		expect(screen.queryByTestId('licence-action-address')).toBeNull();
 		expect(screen.queryByRole('button')).toBeNull();
 	});
 
-	it('shows a connected workspace on the free plan as free under AGPL', () => {
+	it('shows a connected workspace on the free plan as free and open source', () => {
 		show({
 			...NOT_CONNECTED,
 			connected: true,
@@ -181,7 +181,7 @@ describe('WorkspaceLicenceSection', () => {
 		});
 
 		expect(within(rowOf('Ever Platform connection')).getByText('Connected')).toBeTruthy();
-		expect(within(rowOf('Current plan')).getByText('Free under AGPL')).toBeTruthy();
+		expect(within(rowOf('Current plan')).getByText('Free and open source')).toBeTruthy();
 		expect(within(rowOf('Members')).getByText('8 members')).toBeTruthy();
 	});
 
@@ -229,7 +229,7 @@ describe('WorkspaceLicenceSection', () => {
 
 	it.each([
 		['Add members', OVER, 'https://app.ever.co/o/acme/billing'],
-		['See licences', NOT_CONNECTED, 'https://ever.team/pricing']
+		['See memberships', NOT_CONNECTED, 'https://ever.team/pricing']
 	])('opens the address of "%s" in a new tab that gets no handle on this page', (_label, answer, address) => {
 		show(answer);
 
@@ -268,7 +268,7 @@ describe('WorkspaceLicenceSection', () => {
 		(_name, addMembers) => {
 			show({ ...OVER, links: { ...LINKS, addMembers } });
 
-			expect(within(rowOf('Members')).getByText('27 members, licence covers 25')).toBeTruthy();
+			expect(within(rowOf('Members')).getByText('27 members, membership covers 25')).toBeTruthy();
 			expect(screen.queryByRole('button', { name: 'Open' })).toBeNull();
 			expect(screen.queryByTestId('licence-action-address')).toBeNull();
 			expect(screen.queryByRole('button')).toBeNull();
@@ -284,7 +284,7 @@ describe('WorkspaceLicenceSection', () => {
 		// `/api/licence-summary` hands an address on only as `safeLicenceLink` keeps it (`route.test.ts`)
 		show({ ...OVER, links: { ...LINKS, addMembers: safeLicenceLink(address) } });
 
-		expect(within(rowOf('Members')).getByText('27 members, licence covers 25')).toBeTruthy();
+		expect(within(rowOf('Members')).getByText('27 members, membership covers 25')).toBeTruthy();
 		expect(screen.queryByRole('button')).toBeNull();
 		expect(openTab).not.toHaveBeenCalled();
 	});
