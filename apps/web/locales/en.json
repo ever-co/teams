@@ -8543,6 +8543,17 @@
 		"TYPE_BREAK": "Break",
 		"BREAK_HINT": "A break is never billable and never counts as worked time."
 	},
+	"termsUpdateNotice": {
+		"TITLE": "Our Terms of service have changed",
+		"IN_FORCE": "Your present Terms stay in force until you accept the new ones, or until {date}.",
+		"READ": "Read the new Terms",
+		"CHANGES": "What changes",
+		"ACCEPT": "Accept",
+		"ACCEPTING": "Accepting…",
+		"LATER": "Later",
+		"ACCEPT_FAILED": "Your acceptance could not be recorded. Please try again.",
+		"OPENS_IN_NEW_TAB": "Opens in a new tab"
+	},
 	"tabOrganizationNotice": {
 		"TITLE": "Another organization is open in another tab",
 		"KEEPS_WORKING": "This tab keeps working in {organization}, with its timer and its pages.",

@@ -8543,6 +8543,17 @@
 		"TYPE_BREAK": "Pausa",
 		"BREAK_HINT": "Uma pausa nunca é faturável e nunca conta como tempo trabalhado."
 	},
+	"termsUpdateNotice": {
+		"TITLE": "Nossos Termos de serviço mudaram",
+		"IN_FORCE": "Seus Termos atuais continuam em vigor até que você aceite os novos, ou até {date}.",
+		"READ": "Ler os novos Termos",
+		"CHANGES": "O que muda",
+		"ACCEPT": "Aceitar",
+		"ACCEPTING": "Aceitando…",
+		"LATER": "Mais tarde",
+		"ACCEPT_FAILED": "Não foi possível registrar sua aceitação. Tente novamente.",
+		"OPENS_IN_NEW_TAB": "Abre em uma nova aba"
+	},
 	"tabOrganizationNotice": {
 		"TITLE": "Outra organização está aberta em outra aba",
 		"KEEPS_WORKING": "Esta aba continua trabalhando em {organization}, com seu cronômetro e suas páginas.",

@@ -8543,6 +8543,17 @@
 		"TYPE_BREAK": "休息",
 		"BREAK_HINT": "休息从不计费，也从不计入工作时间。"
 	},
+	"termsUpdateNotice": {
+		"TITLE": "我们的服务条款已更新",
+		"IN_FORCE": "在你接受新条款之前，你现有的条款继续有效，最迟至{date}。",
+		"READ": "阅读新条款",
+		"CHANGES": "变更内容",
+		"ACCEPT": "接受",
+		"ACCEPTING": "正在接受…",
+		"LATER": "稍后",
+		"ACCEPT_FAILED": "未能记录你的接受。请重试。",
+		"OPENS_IN_NEW_TAB": "将在新标签页中打开"
+	},
 	"tabOrganizationNotice": {
 		"TITLE": "另一个标签页打开了另一个组织",
 		"KEEPS_WORKING": "此标签页继续在 {organization} 中工作，保留其计时器和页面。",
