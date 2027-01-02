@@ -4,8 +4,8 @@ import { ILicenceSummary, isCloudAnswer, parseLicenceSummary } from '@/core/lib/
 
 /**
  * The server side of `/api/licence-summary`: whether Ever operates this deployment (then nobody is asked and
- * nothing is shown), and the Gauzy API's answer reduced to what the two places that show it need, with every
- * address checked.
+ * nothing is shown), and the Gauzy API's answer reduced to what the Licence section of Settings shows, with
+ * every address checked.
  */
 
 type Env = Record<string, string | undefined>;
