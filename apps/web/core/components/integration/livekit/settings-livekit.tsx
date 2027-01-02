@@ -1,13 +1,16 @@
 'use client';
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { LocalAudioTrack, Track } from 'livekit-client';
 import { useMaybeLayoutContext, useLocalParticipant, MediaDeviceMenu, TrackToggle } from '@livekit/components-react';
 import { Button } from '@/core/components/duplicated-components/_button';
 import { SettingsSwitch } from '@/core/components/settings/kit/settings-switch';
 import { Copy } from '@/core/components/icons';
+import { useCallbackRef } from '@/core/hooks/common/use-callback-ref';
 import { cn } from '@/core/lib/helpers';
-import { applyNoiseFilter } from './noise-filter';
+import { deviceFailureMessage } from './device-failure';
+import { applyNoiseFilter, MicrophoneClosedError } from './noise-filter';
 
 export interface SettingsMenuProps extends React.HTMLAttributes<HTMLDivElement> {}
 
@@ -39,6 +42,12 @@ export function SettingsMenu({ className, ...props }: Readonly<SettingsMenuProps
 	const [isNoiseFilterSupported, setIsNoiseFilterSupported] = React.useState(true);
 	const [isLinkCopied, setIsLinkCopied] = React.useState(false);
 
+	const reportMicrophoneClosed = useCallbackRef((microphone: LocalAudioTrack, error: MicrophoneClosedError) => {
+		toast.error(t(deviceFailureMessage('microphone', error.cause)));
+		const isNoiseStillSuppressed = microphone.constraints.noiseSuppression !== false;
+		setIsNoiseFilterEnabled(isNoiseStillSuppressed);
+	});
+
 	React.useEffect(() => {
 		const micPublication = microphoneTrack;
 		if (!(micPublication?.track instanceof LocalAudioTrack)) {
@@ -54,8 +63,13 @@ export function SettingsMenu({ className, ...props }: Readonly<SettingsMenuProps
 				setIsNoiseFilterSupported(false);
 				setIsNoiseFilterEnabled(false);
 			})
-			.catch((error: unknown) => console.error('Failed to set the noise filter', error));
-	}, [isNoiseFilterEnabled, microphoneTrack]);
+			.catch((error: unknown) => {
+				console.error('Failed to set the noise filter', error);
+				if (error instanceof MicrophoneClosedError) {
+					reportMicrophoneClosed.current(microphone, error);
+				}
+			});
+	}, [isNoiseFilterEnabled, microphoneTrack, reportMicrophoneClosed]);
 
 	const copyLink = async () => {
 		try {

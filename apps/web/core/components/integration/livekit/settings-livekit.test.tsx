@@ -3,9 +3,11 @@ import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const mockApplyNoiseFilter = jest.fn();
+const mockToastError = jest.fn();
 let mockMicrophoneTrack: { track: unknown } | undefined;
 
 jest.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+jest.mock('sonner', () => ({ toast: { error: (message: string) => mockToastError(message) } }));
 jest.mock('livekit-client', () => ({
 	LocalAudioTrack: class {},
 	Track: { Source: { Camera: 'camera', Microphone: 'microphone' } }
@@ -18,10 +20,12 @@ jest.mock('@livekit/components-react', () => ({
 }));
 
 jest.mock('./noise-filter', () => ({
+	MicrophoneClosedError: jest.requireActual('./noise-filter').MicrophoneClosedError,
 	applyNoiseFilter: (track: unknown, isOn: boolean, isInUse: () => boolean) => mockApplyNoiseFilter(track, isOn, isInUse)
 }));
 
 import { LocalAudioTrack } from 'livekit-client';
+import { MicrophoneClosedError } from './noise-filter';
 import { NoiseFilterChoiceContext, SettingsMenu } from './settings-livekit';
 
 const noiseFilterSwitch = () => screen.getByRole('switch', { name: 'meetings.NOISE_FILTER' });
@@ -78,6 +82,40 @@ describe('SettingsMenu', () => {
 		publication.track = undefined;
 
 		expect(isInUse()).toBe(false);
+	});
+
+	describe('when a change of the filter closed the microphone', () => {
+		const closeMicrophoneOnChange = (reason: Error) => {
+			const track = Object.assign(new (LocalAudioTrack as unknown as new () => object)(), {
+				constraints: { noiseSuppression: true }
+			});
+			mockMicrophoneTrack = { track };
+			mockApplyNoiseFilter.mockImplementation(async (_track: unknown, isOn: boolean) => {
+				if (!isOn) {
+					throw new MicrophoneClosedError(reason);
+				}
+				return true;
+			});
+			jest.spyOn(console, 'error').mockImplementation(() => undefined);
+		};
+
+		afterEach(() => jest.restoreAllMocks());
+
+		it.each([
+			['NotAllowedError', 'meetings.DEVICES_BLOCKED'],
+			['NotFoundError', 'meetings.MICROPHONE_MISSING'],
+			['NotReadableError', 'meetings.DEVICES_BUSY']
+		])('says why on %s, and shows the filter the microphone still has', async (name, message) => {
+			closeMicrophoneOnChange(Object.assign(new Error('refused'), { name }));
+			render(<SettingsMenu />);
+			fireEvent.click(screen.getByRole('tab', { name: 'meetings.EFFECTS' }));
+
+			fireEvent.click(noiseFilterSwitch());
+
+			await waitFor(() => expect(mockToastError).toHaveBeenCalledWith(message));
+			expect(mockToastError).toHaveBeenCalledTimes(1);
+			expect(noiseFilterSwitch().getAttribute('aria-checked')).toBe('true');
+		});
 	});
 
 	it('says so where nothing can take the noise out', async () => {
