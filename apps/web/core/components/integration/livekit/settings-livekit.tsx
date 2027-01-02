@@ -39,6 +39,7 @@ export function SettingsMenu({ className, ...props }: Readonly<SettingsMenuProps
 	const [activeTab, setActiveTab] = React.useState<SettingsTab>('media');
 	const isNoiseFilterChosen = React.useContext(NoiseFilterChoiceContext);
 	const [isNoiseFilterEnabled, setIsNoiseFilterEnabled] = React.useState(isNoiseFilterChosen);
+	const [isNoiseFilterSwitched, setIsNoiseFilterSwitched] = React.useState(false);
 	const [isNoiseFilterSupported, setIsNoiseFilterSupported] = React.useState(true);
 	const [isLinkCopied, setIsLinkCopied] = React.useState(false);
 
@@ -51,6 +52,11 @@ export function SettingsMenu({ className, ...props }: Readonly<SettingsMenuProps
 	React.useEffect(() => {
 		const micPublication = microphoneTrack;
 		if (!(micPublication?.track instanceof LocalAudioTrack)) {
+			return;
+		}
+		// The room opened the microphone as the person chose, so a filter that starts off leaves it as it is
+		const isLeftAsOpened = !isNoiseFilterEnabled && !isNoiseFilterSwitched;
+		if (isLeftAsOpened) {
 			return;
 		}
 		const microphone = micPublication.track;
@@ -69,7 +75,12 @@ export function SettingsMenu({ className, ...props }: Readonly<SettingsMenuProps
 					reportMicrophoneClosed.current(microphone, error);
 				}
 			});
-	}, [isNoiseFilterEnabled, microphoneTrack, reportMicrophoneClosed]);
+	}, [isNoiseFilterEnabled, isNoiseFilterSwitched, microphoneTrack, reportMicrophoneClosed]);
+
+	const switchNoiseFilter = (isOn: boolean) => {
+		setIsNoiseFilterSwitched(true);
+		setIsNoiseFilterEnabled(isOn);
+	};
 
 	const copyLink = async () => {
 		try {
@@ -163,7 +174,7 @@ export function SettingsMenu({ className, ...props }: Readonly<SettingsMenuProps
 						</div>
 						<SettingsSwitch
 							checked={isNoiseFilterEnabled}
-							onCheckedChange={setIsNoiseFilterEnabled}
+							onCheckedChange={switchNoiseFilter}
 							disabled={!isNoiseFilterSupported}
 							ariaLabel={t('meetings.NOISE_FILTER')}
 						/>

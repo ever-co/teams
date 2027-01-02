@@ -18,6 +18,8 @@ type LiveKitPageProps = {
 	audioOutputDeviceId?: string;
 	/** The background noise filter of the video and audio settings: on unless turned off there. */
 	noiseFilter?: boolean;
+	/** The browser's own noise suppression on the microphone: as the noise filter, unless told otherwise. */
+	noiseSuppression?: boolean;
 	/** HD video of the video and audio settings: the camera captured in 720p, else in 360p. */
 	hdVideo?: boolean;
 	roomName?: string;
@@ -116,6 +118,7 @@ export default function LiveKitPage({
 	userChoices,
 	audioOutputDeviceId = '',
 	noiseFilter = true,
+	noiseSuppression = noiseFilter,
 	hdVideo = true,
 	onLeave,
 	token,
@@ -155,11 +158,11 @@ export default function LiveKitPage({
 			},
 			audioCaptureDefaults: {
 				...(userChoices.audioDeviceId ? { deviceId: userChoices.audioDeviceId } : {}),
-				...browserNoiseSuppression(noiseFilter)
+				...browserNoiseSuppression(noiseSuppression)
 			},
 			audioOutput: audioOutputDeviceId ? { deviceId: audioOutputDeviceId } : undefined
 		}),
-		[userChoices.videoDeviceId, userChoices.audioDeviceId, audioOutputDeviceId, hdVideo, noiseFilter]
+		[userChoices.videoDeviceId, userChoices.audioDeviceId, audioOutputDeviceId, hdVideo, noiseSuppression]
 	);
 
 	const LiveKitRoomComponent = LiveKitRoom as React.ElementType;

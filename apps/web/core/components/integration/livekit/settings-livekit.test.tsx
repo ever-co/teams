@@ -72,6 +72,17 @@ describe('SettingsMenu', () => {
 		expect(mockApplyNoiseFilter).toHaveBeenLastCalledWith(track, true, expect.any(Function));
 	});
 
+	it('leaves the microphone as the room opened it while a filter that starts off is not used', () => {
+		mockMicrophoneTrack = { track: new (LocalAudioTrack as unknown as new () => object)() };
+		render(
+			<NoiseFilterChoiceContext.Provider value={false}>
+				<SettingsMenu />
+			</NoiseFilterChoiceContext.Provider>
+		);
+
+		expect(mockApplyNoiseFilter).not.toHaveBeenCalled();
+	});
+
 	it('tells the noise filter when the room has released the microphone', () => {
 		const publication: { track: unknown } = { track: new (LocalAudioTrack as unknown as new () => object)() };
 		mockMicrophoneTrack = publication;
