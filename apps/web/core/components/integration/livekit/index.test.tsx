@@ -106,6 +106,40 @@ describe('LiveKitPage', () => {
 		});
 	});
 
+	it.each([true, false])(
+		"captures the microphone with the browser's noise suppression as the noise filter was chosen: %s",
+		(noiseFilter) => {
+			render(
+				<LiveKitPage
+					userChoices={{ audioEnabled: true, videoEnabled: true } as never}
+					noiseFilter={noiseFilter}
+					token="room-token"
+					liveKitUrl="wss://livekit.example.test"
+				/>
+			);
+
+			expect(lastRoomProps()).toMatchObject({
+				options: { audioCaptureDefaults: { noiseSuppression: noiseFilter, voiceIsolation: noiseFilter } }
+			});
+		}
+	);
+
+	it("keeps the browser's noise suppression for a filter turned off before it drove the browser's own", () => {
+		render(
+			<LiveKitPage
+				userChoices={{ audioEnabled: true, videoEnabled: true } as never}
+				noiseFilter={false}
+				noiseSuppression
+				token="room-token"
+				liveKitUrl="wss://livekit.example.test"
+			/>
+		);
+
+		expect(lastRoomProps()).toMatchObject({
+			options: { audioCaptureDefaults: { noiseSuppression: true, voiceIsolation: true } }
+		});
+	});
+
 	it('shows the room bar while connecting, then the conference, and leaves by disconnecting the room', () => {
 		const { getByTestId, queryByTestId } = render(
 			<LiveKitPage

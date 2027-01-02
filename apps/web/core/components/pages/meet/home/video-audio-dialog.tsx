@@ -20,7 +20,7 @@ import { DeviceAccessNotices, DeviceField, LevelMeter } from '../pre-join/device
 
 type DeviceDraft = Pick<
 	MeetingDeviceChoices,
-	'audioInputId' | 'videoInputId' | 'audioOutputId' | 'noiseFilter' | 'hdVideo'
+	'audioInputId' | 'videoInputId' | 'audioOutputId' | 'noiseFilter' | 'browserNoiseSuppression' | 'hdVideo'
 >;
 
 function SwitchRow({
@@ -64,6 +64,7 @@ function VideoAudioSettings({ onClose }: Readonly<{ onClose: () => void }>) {
 		videoInputId: choices.videoInputId,
 		audioOutputId: choices.audioOutputId,
 		noiseFilter: choices.noiseFilter,
+		browserNoiseSuppression: choices.browserNoiseSuppression,
 		hdVideo: choices.hdVideo
 	}));
 	// Both devices open here, whatever the person joins with: the settings are about which ones
@@ -91,6 +92,9 @@ function VideoAudioSettings({ onClose }: Readonly<{ onClose: () => void }>) {
 
 	const select = (kind: MeetingDeviceKind, deviceId: string) =>
 		setDraft((current) => ({ ...current, [DEVICE_FIELD[kind]]: deviceId }));
+
+	const switchNoiseFilter = (isOn: boolean) =>
+		setDraft((current) => ({ ...current, noiseFilter: isOn, browserNoiseSuppression: isOn }));
 
 	const testSpeaker = () => {
 		if (speakerTest.isPlaying) {
@@ -198,7 +202,7 @@ function VideoAudioSettings({ onClose }: Readonly<{ onClose: () => void }>) {
 						title={t('meetings.NOISE_FILTER')}
 						hint={t('meetings.NOISE_FILTER_HINT')}
 						checked={draft.noiseFilter}
-						onCheckedChange={(noiseFilter) => setDraft((current) => ({ ...current, noiseFilter }))}
+						onCheckedChange={switchNoiseFilter}
 						testId="meeting-noise-filter"
 					/>
 					<SwitchRow

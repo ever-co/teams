@@ -20,6 +20,11 @@ export interface MeetingDeviceChoices {
 	audioOutputId: string;
 	/** Background noise taken out of what the others hear. */
 	noiseFilter: boolean;
+	/**
+	 * The browser's own noise suppression, which the noise filter's switch drives. Choices saved before it did have none:
+	 * turning the filter off left the browser's suppression on then, and it stays on until the switch is used again.
+	 */
+	browserNoiseSuppression?: boolean;
 	/** The camera sent in high definition (720p), else in standard definition (360p). */
 	hdVideo: boolean;
 }

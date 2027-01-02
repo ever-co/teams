@@ -16,10 +16,12 @@ export const customFontsToLoad = {
 	spaceGroteskMedium,
 	spaceGroteskSemiBold,
 	spaceGroteskBold,
-	'Helvetica Neue': require('../../assets/fonts/HelveticaNeue.ttf'),
-	'HelveticaNeue-Thin': require('../../assets/fonts/HelveticaNeue_Thin.ttf'),
-	'HelveticaNeue-Light': require('../../assets/fonts/HelveticaNeue_Light.ttf'),
-	'HelveticaNeue-Medium': require('../../assets/fonts/HelveticaNeue_Medium.ttf'),
+	// Roboto under the names the styles ask for, each in the weight whose strokes are as thick as before. The files hold
+	// Latin letters only, as before too: Cyrillic, Arabic, Hebrew and Chinese labels keep the phone's own font.
+	'Helvetica Neue': require('../../assets/fonts/Roboto-Thin.ttf'),
+	'HelveticaNeue-Thin': require('../../assets/fonts/Roboto-ExtraLight.ttf'),
+	'HelveticaNeue-Light': require('../../assets/fonts/Roboto-Light.ttf'),
+	'HelveticaNeue-Medium': require('../../assets/fonts/Roboto-Medium.ttf'),
 	'Plus Jakarta Sans': require('../../assets/fonts/PlusJakartaSans-VariableFont_wght.ttf'),
 	'PlusJakartaSans-Bold': require('../../assets/fonts/PlusJakartaSans-Bold.ttf'),
 	'PlusJakartaSans-Light': require('../../assets/fonts/PlusJakartaSans-Light.ttf'),

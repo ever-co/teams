@@ -1,12 +1,16 @@
 'use client';
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { LocalAudioTrack, Track } from 'livekit-client';
 import { useMaybeLayoutContext, useLocalParticipant, MediaDeviceMenu, TrackToggle } from '@livekit/components-react';
 import { Button } from '@/core/components/duplicated-components/_button';
 import { SettingsSwitch } from '@/core/components/settings/kit/settings-switch';
 import { Copy } from '@/core/components/icons';
+import { useCallbackRef } from '@/core/hooks/common/use-callback-ref';
 import { cn } from '@/core/lib/helpers';
+import { deviceFailureMessage } from './device-failure';
+import { applyNoiseFilter, MicrophoneClosedError } from './noise-filter';
 
 export interface SettingsMenuProps extends React.HTMLAttributes<HTMLDivElement> {}
 
@@ -35,35 +39,48 @@ export function SettingsMenu({ className, ...props }: Readonly<SettingsMenuProps
 	const [activeTab, setActiveTab] = React.useState<SettingsTab>('media');
 	const isNoiseFilterChosen = React.useContext(NoiseFilterChoiceContext);
 	const [isNoiseFilterEnabled, setIsNoiseFilterEnabled] = React.useState(isNoiseFilterChosen);
+	const [isNoiseFilterSwitched, setIsNoiseFilterSwitched] = React.useState(false);
 	const [isNoiseFilterSupported, setIsNoiseFilterSupported] = React.useState(true);
 	const [isLinkCopied, setIsLinkCopied] = React.useState(false);
+
+	const reportMicrophoneClosed = useCallbackRef((microphone: LocalAudioTrack, error: MicrophoneClosedError) => {
+		toast.error(t(deviceFailureMessage('microphone', error.cause)));
+		const isNoiseStillSuppressed = microphone.constraints.noiseSuppression !== false;
+		setIsNoiseFilterEnabled(isNoiseStillSuppressed);
+	});
 
 	React.useEffect(() => {
 		const micPublication = microphoneTrack;
 		if (!(micPublication?.track instanceof LocalAudioTrack)) {
 			return;
 		}
-		const track = micPublication.track;
-		const currentProcessor = track.getProcessor();
-		if (currentProcessor && !isNoiseFilterEnabled) {
-			void track.stopProcessor();
+		// The room opened the microphone as the person chose, so a filter that starts off leaves it as it is
+		const isLeftAsOpened = !isNoiseFilterEnabled && !isNoiseFilterSwitched;
+		if (isLeftAsOpened) {
 			return;
 		}
-		if (currentProcessor || !isNoiseFilterEnabled) {
-			return;
-		}
-		import('@livekit/krisp-noise-filter')
-			.then(({ KrispNoiseFilter, isKrispNoiseFilterSupported }) => {
-				if (!isKrispNoiseFilterSupported()) {
-					setIsNoiseFilterSupported(false);
-					setIsNoiseFilterEnabled(false);
+		const microphone = micPublication.track;
+		const isInUse = () => micPublication.track === microphone;
+		applyNoiseFilter(microphone, isNoiseFilterEnabled, isInUse)
+			.then((isSupported) => {
+				if (isSupported) {
 					return;
 				}
-				// The filter's processor type comes from another copy of livekit-client than the track's
-				return track.setProcessor(KrispNoiseFilter() as unknown as Parameters<typeof track.setProcessor>[0]);
+				setIsNoiseFilterSupported(false);
+				setIsNoiseFilterEnabled(false);
 			})
-			.catch((error: unknown) => console.error('Failed to load noise filter', error));
-	}, [isNoiseFilterEnabled, microphoneTrack]);
+			.catch((error: unknown) => {
+				console.error('Failed to set the noise filter', error);
+				if (error instanceof MicrophoneClosedError) {
+					reportMicrophoneClosed.current(microphone, error);
+				}
+			});
+	}, [isNoiseFilterEnabled, isNoiseFilterSwitched, microphoneTrack, reportMicrophoneClosed]);
+
+	const switchNoiseFilter = (isOn: boolean) => {
+		setIsNoiseFilterSwitched(true);
+		setIsNoiseFilterEnabled(isOn);
+	};
 
 	const copyLink = async () => {
 		try {
@@ -157,7 +174,7 @@ export function SettingsMenu({ className, ...props }: Readonly<SettingsMenuProps
 						</div>
 						<SettingsSwitch
 							checked={isNoiseFilterEnabled}
-							onCheckedChange={setIsNoiseFilterEnabled}
+							onCheckedChange={switchNoiseFilter}
 							disabled={!isNoiseFilterSupported}
 							ariaLabel={t('meetings.NOISE_FILTER')}
 						/>

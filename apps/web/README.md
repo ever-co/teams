@@ -56,6 +56,22 @@ who may get a token. Both take the identity and the tenant from the session
 (never from the query or the client-writable tenant cookie) and sign a token
 for one room of the caller's tenant, never a wildcard room.
 
+## Noise filter of LiveKit rooms
+
+The "Background noise filter" switch of a meeting turns the browser's own noise
+suppression on and off, and is on unless the person turns it off. A deployment on
+LiveKit Cloud can add a stronger filter, `@livekit/krisp-noise-filter`. It comes
+with [LiveKit's terms](https://livekit.io/legal/terms-of-service) instead of this
+project's license, so it is not installed by default. To use it, accept those
+terms and add it before the build, from the root of the repository:
+
+```bash
+yarn workspace @ever-teams/web add @livekit/krisp-noise-filter@^0.3.4
+yarn build:web
+```
+
+The build finds the package by itself, and the same switch then runs both.
+
 ## The Board app
 
 The whiteboard (`NEXT_PUBLIC_BOARD_APP_DOMAIN`,

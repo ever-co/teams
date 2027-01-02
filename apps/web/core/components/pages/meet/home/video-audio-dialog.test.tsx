@@ -180,8 +180,23 @@ describe('VideoAudioDialog', () => {
 
 		expect(JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}')).toMatchObject({
 			noiseFilter: false,
+			browserNoiseSuppression: false,
 			hdVideo: false
 		});
+	});
+
+	it("does not touch the browser's noise suppression of a filter turned off earlier when another setting is saved", async () => {
+		window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ noiseFilter: false }));
+		const media = installDevices();
+		render(<VideoAudioDialog open onClose={jest.fn()} />);
+		await waitFor(() => expect(media.enumerateDevices).toHaveBeenCalledTimes(2));
+
+		fireEvent.click(screen.getByRole('switch', { name: 'meetings.HD_VIDEO' }));
+		fireEvent.click(screen.getByRole('button', { name: 'common.SAVE_CHANGES' }));
+
+		const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
+		expect(saved).toMatchObject({ noiseFilter: false, hdVideo: false });
+		expect(saved).not.toHaveProperty('browserNoiseSuppression');
 	});
 
 	it('says when the test sound could not play on the speaker', async () => {

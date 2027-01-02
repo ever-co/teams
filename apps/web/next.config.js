@@ -3,6 +3,7 @@ const { PHASE_DEVELOPMENT_SERVER, PHASE_TEST } = require('next/constants');
 const withNextIntl = require('next-intl/plugin')('./core/lib/i18n/request.ts');
 const { withSentryConfig } = require('@sentry/nextjs');
 const { parseImageHosts, serializeImageRemotePatterns } = require('./image-hosts');
+const { replacedFontRewrites } = require('./replaced-fonts');
 const { version: webPackageVersion } = require('./package.json');
 const webBuildSha =
 	process.env.NEXT_PUBLIC_BUILD_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || 'dev';
@@ -55,6 +56,26 @@ const imageRemotePatterns = [
 
 const BUILD_OUTPUT_MODE = process.env.NEXT_BUILD_OUTPUT_TYPE;
 
+/**
+ * The add-on noise filter of LiveKit rooms. It comes with terms of its own, so it is not a dependency: a deployment that
+ * accepts them installs it (README.md, "Noise filter of LiveKit rooms") and its build includes it. In any other build
+ * the import finds a module without a filter, and the browser's own noise suppression does the work.
+ */
+const NOISE_FILTER_ADD_ON = '@livekit/krisp-noise-filter';
+
+const isNoiseFilterAddOnInstalled = () => {
+	try {
+		require.resolve(NOISE_FILTER_ADD_ON);
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+const noiseFilterAlias = isNoiseFilterAddOnInstalled()
+	? {}
+	: { [NOISE_FILTER_ADD_ON]: './core/components/integration/livekit/no-noise-filter-add-on.ts' };
+
 // Left unset, Next takes the directory of the highest lockfile above apps/web as the workspace root,
 // so a stray lockfile in a parent folder (e.g. the home directory) wins over the monorepo. The
 // standalone output must stay laid out as apps/web/server.js (Docker CMD, Procfile, server-web).
@@ -84,7 +105,8 @@ const nextConfig = {
 			// 'moment' too, so it resolves to the same instance.
 			// moment.locale('xx') and import 'moment/locale/xx' do not reach this instance: before using a
 			// moment locale, remove this alias (or point it at moment/min/moment-with-locales.min.js).
-			moment: 'moment/min/moment.min.js'
+			moment: 'moment/min/moment.min.js',
+			...noiseFilterAlias
 		}
 	},
 	transpilePackages: [
@@ -104,6 +126,7 @@ const nextConfig = {
 		return {
 			beforeFiles: [],
 			afterFiles: [
+				...replacedFontRewrites,
 				{
 					source: '/fonts/:path*',
 					destination: '/assets/fonts/:path*'

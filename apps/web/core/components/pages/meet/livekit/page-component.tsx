@@ -130,6 +130,7 @@ function LiveKitPage() {
 					}}
 					audioOutputDeviceId={flow.choices?.audioOutputId ?? ''}
 					noiseFilter={flow.choices?.noiseFilter ?? true}
+					noiseSuppression={flow.choices?.browserNoiseSuppression ?? true}
 					hdVideo={flow.choices?.hdVideo ?? true}
 				/>
 			)}
