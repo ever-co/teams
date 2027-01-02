@@ -306,7 +306,7 @@ For issues, improvements, or feedback on Zencoder configuration:
 
 ## 📄 License
 
-This configuration documentation is part of the Ever Teams project and follows the same license as the main project (AGPL-3.0).
+This configuration documentation is part of the Ever Teams project and follows the same license as the main project (Apache-2.0).
 
 ---
 

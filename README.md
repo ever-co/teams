@@ -1,11 +1,11 @@
 # Ever Teams Platform
 
 [uri_gauzy]: https://ever.team
-[uri_license]: https://www.gnu.org/licenses/agpl-3.0.html
-[uri_license_image]: https://img.shields.io/badge/License-AGPL%20v3-blue.svg
+[uri_license]: https://www.apache.org/licenses/LICENSE-2.0
+[uri_license_image]: https://img.shields.io/badge/License-Apache%202.0-blue.svg
 
 ![visitors](https://visitor-badge.laobi.icu/badge?page_id=ever-co.ever-teams-platform)
-[![License: AGPL v3][uri_license_image]][uri_license]
+[![License: Apache 2.0][uri_license_image]][uri_license]
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ever-co/teams)
 [![Gitpod Ready-to-Code](https://img.shields.io/badge/Gitpod-Ready--to--Code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/ever-co/teams)
 
@@ -396,17 +396,11 @@ If you discover any issue regarding security, please disclose the information re
 
 ## 🛡️ License
 
-This software is available under the following licenses:
+Ever® Teams™ Platform is open source under the [Apache License, Version 2.0](LICENSE). Copyright © 2022-present, Ever Co. LTD (see [NOTICE](NOTICE)).
 
--   [Ever® Teams™ Platform Community Edition](https://github.com/ever-co/teams/blob/master/LICENSES.md#ever-teams-platform-community-edition-license)
--   [Ever® Teams™ Platform Small Business](https://github.com/ever-co/teams/blob/master/LICENSES.md#ever-teams-platform-small-business-license)
--   [Ever® Teams™ Platform Enterprise](https://github.com/ever-co/teams/blob/master/LICENSES.md#ever-teams-platform-enterprise-license)
+You may use, change and distribute it, in open-source and in closed-source products, under the terms of that license. When you host it yourself, its members and companies are unlimited. Please see [LICENSES.md](LICENSES.md) for more information.
 
-#### The default Ever® Teams™ Platform license, without a valid Ever® Teams™ Platform Enterprise or Ever® Teams™ Platform Small Business License agreement, is the Ever® Teams™ Platform Community Edition License
-
-We support the open-source community. If you're building awesome non-profit/open-source projects, we're happy to help and will provide (subject to [acceptance criteria](https://github.com/ever-co/teams/wiki/Free-license-and-hosting-for-Non-profit-and-Open-Source-projects)) Ever Teams Enterprise edition license and free hosting option! Feel free to contact us at <mailto:ever@ever.co> to make a request. More details are explained in our [Wiki](https://github.com/ever-co/teams/wiki/Free-license-and-hosting-for-Non-profit-and-Open-Source-projects).
-
-#### Please see [LICENSES](LICENSES.md) for more information on licenses
+We support the open-source community. If you're building awesome non-profit/open-source projects, we're happy to help with a free hosting option (subject to [acceptance criteria](https://github.com/ever-co/teams/wiki/Free-license-and-hosting-for-Non-profit-and-Open-Source-projects)). Feel free to contact us at <mailto:ever@ever.co> to make a request.
 
 [![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2Fever-co%2Fteams.svg?type=large)](https://app.fossa.io/projects/git%2Bgithub.com%2Fever-co%2Fteams?ref=badge_large)
 
