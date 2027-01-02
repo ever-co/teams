@@ -24,9 +24,9 @@ import {
 	VideoOff
 } from '@/core/components/icons';
 import { Popover, PopoverContent, PopoverTrigger } from '@/core/components/common/popover';
-import { accessOfError } from '@/core/hooks/meetings/use-media-preview';
 import { MEETING_REACTIONS, type MeetingReaction } from '@/core/hooks/meetings/use-meeting-reactions';
 import { cn } from '@/core/lib/helpers';
+import { deviceFailureMessage } from './device-failure';
 
 /** The protocol's numbers of the sources a participant may be allowed to publish. */
 const SOURCE_NUMBERS = {
@@ -147,14 +147,7 @@ export function MeetControlBar({ isPeopleOpen, onPeopleOpenChange, onReact }: Re
 			if (!isCancelledPick(error)) toast.error(t('meetings.SHARE_SCREEN_FAILED'));
 			return;
 		}
-		const access = accessOfError(error);
-		if (access === 'denied') {
-			toast.error(t('meetings.DEVICES_BLOCKED'));
-		} else if (access === 'missing') {
-			toast.error(device === 'camera' ? t('meetings.CAMERA_MISSING') : t('meetings.MICROPHONE_MISSING'));
-		} else {
-			toast.error(t('meetings.DEVICES_BUSY'));
-		}
+		toast.error(t(deviceFailureMessage(device, error)));
 	};
 
 	const toggleDevice = async (toggle: () => Promise<unknown>, device: ToggledDevice) => {
