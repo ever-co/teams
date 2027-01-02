@@ -138,6 +138,16 @@ describe('applyNoiseFilter', () => {
 			expect(track.restartTrack).toHaveBeenLastCalledWith(expect.objectContaining({ noiseSuppression: false }));
 		});
 
+		it('does not mute a microphone again that was off, so turning it on meanwhile is not undone', async () => {
+			const track = microphone({ noiseSuppression: true });
+			track.isMuted = true;
+			refuseNextRestart(track, new Error('The device is busy'));
+
+			await expect(apply(track, false)).rejects.toThrow(MicrophoneClosedError);
+
+			expect(track.mute).not.toHaveBeenCalled();
+		});
+
 		it('says nothing about a microphone that closed because the person left', async () => {
 			const track = microphone({ noiseSuppression: true });
 			let isInUse = true;

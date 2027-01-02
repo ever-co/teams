@@ -88,7 +88,10 @@ export function applyNoiseFilter(track: LocalAudioTrack, isOn: boolean, isInUse:
 			if (!isMicrophoneLost) {
 				throw error;
 			}
-			await track.mute();
+			// A microphone shown as off may be turning on right now, and a mute would wait for that and undo it
+			if (!track.isMuted) {
+				await track.mute();
+			}
 			throw new MicrophoneClosedError(error);
 		}
 	};
