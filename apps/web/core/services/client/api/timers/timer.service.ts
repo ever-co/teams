@@ -41,6 +41,14 @@ const projectFieldOf = (projectId?: string | null): { projectId?: string } => {
 	return { projectId };
 };
 
+// The start route takes the task cookie's task for a body that names none: a start without a task says so with a null
+const proxyTaskFieldOf = (taskId?: string): { taskId: string | null } => {
+	if (taskId === undefined) {
+		return { taskId: null };
+	}
+	return { taskId };
+};
+
 // A start or a stop without notes sends none, as before notes existed. A stop sends empty notes when they were removed.
 const notesFieldOf = (description?: string): { description?: string } => {
 	if (description === undefined) {
@@ -107,7 +115,7 @@ class TimerService extends APIService {
 		description,
 		labelIds = []
 	}: {
-		taskId: string;
+		taskId?: string;
 		projectId?: string | null;
 		// The starting tab's own team: the team cookie is shared by every tab and may name another tab's team (#5120)
 		organizationTeamId?: string | null;
@@ -143,7 +151,7 @@ class TimerService extends APIService {
 		return this.resetTimeSlotSync(
 			startedAt,
 			await api.post<ITimerStatus>(`/timer/start?${getTodayRangeQuery()}`, {
-				taskId,
+				...proxyTaskFieldOf(taskId),
 				...projectField,
 				// Without it, the route takes the team cookie
 				...(organizationTeamId ? { organizationTeamId } : {}),
@@ -216,11 +224,13 @@ class TimerService extends APIService {
 		timeLogId?: string;
 		/**
 		 * The task of the run the stop ends. This browser's own active task may be another one, picked here before
-		 * the run started elsewhere (#5696); a stop that names none sends that active task, as before.
+		 * the run started elsewhere (#5696); a stop that names none sends that active task, as before. Null is a run
+		 * without a task: its stop sends no task at all.
 		 */
-		taskId?: string;
+		taskId?: string | null;
 	}) => {
-		const taskId = runTaskId || getActiveTaskIdCookie();
+		const isRunWithoutTask = runTaskId === null;
+		const taskId = isRunWithoutTask ? null : runTaskId || getActiveTaskIdCookie();
 		const notesField = notesFieldOf(description);
 		const range = { ...(startedAt ? { startedAt } : {}), ...(stoppedAt ? { stoppedAt } : {}) };
 		const namedLog = timeLogId ? { timeLogId } : {};
@@ -243,7 +253,8 @@ class TimerService extends APIService {
 		const api = await getFallbackAPI();
 		const stopped = await api.post<ITimerStatus>(`/timer/stop?${getTodayRangeQuery()}`, {
 			source,
-			...(runTaskId ? { taskId: runTaskId } : {}),
+			// The stop route takes the task cookie's task for a body that names none, so a run without one says null
+			...(runTaskId || isRunWithoutTask ? { taskId: runTaskId } : {}),
 			...range,
 			...namedLog,
 			...notesField

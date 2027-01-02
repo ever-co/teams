@@ -49,9 +49,10 @@ function notesOf(description: unknown): string | undefined {
 	return notes;
 }
 
-// Like the project, the notes belong to the task the body names: a start that falls back to the cookie's task sends none
-function startNotesFieldOf(description: string | undefined, hasBodyTaskId: boolean): { description?: string } {
-	if (!hasBodyTaskId) {
+// Like the project, the notes belong to the task the body names, or to a start it says has none: a start that falls
+// back to the cookie's task sends none
+function startNotesFieldOf(description: string | undefined, decidesItsTask: boolean): { description?: string } {
+	if (!decidesItsTask) {
 		return {};
 	}
 	const notes = notesOf(description);
@@ -59,6 +60,14 @@ function startNotesFieldOf(description: string | undefined, hasBodyTaskId: boole
 		return {};
 	}
 	return { description: notes };
+}
+
+// A start without a task sends none to Gauzy: an empty one would be refused as an id that is not one
+function startTaskFieldOf(startsWithoutTask: boolean, taskId: string | undefined): { taskId?: string } {
+	if (startsWithoutTask) {
+		return {};
+	}
+	return { taskId: taskId || '' };
 }
 
 /** The label ids a body sends: none when it sends no list, refused when the list holds anything but ids. */
@@ -114,7 +123,11 @@ export async function POST(req: Request) {
 
 	const bodyTaskId = (body as { taskId?: unknown }).taskId;
 	const hasBodyTaskId = typeof bodyTaskId === 'string' && bodyTaskId.trim() !== '';
-	if (bodyTaskId !== undefined && !hasBodyTaskId) {
+	// A null task is a start the member asked for without any task: unlike a body that names none, it never takes the
+	// cookie's task (Gauzy leaves the require-task switch to its clients)
+	const startsWithoutTask = bodyTaskId === null;
+	const decidesItsTask = hasBodyTaskId || startsWithoutTask;
+	if (bodyTaskId !== undefined && !decidesItsTask) {
 		return NextResponse.json({ error: 'taskId must be a non-empty string' }, { status: 400 });
 	}
 
@@ -154,18 +167,19 @@ export async function POST(req: Request) {
 	const startParams: IUpdateTimerStatusParams = {
 		tenantId: tenantId || '',
 		organizationId: organizationId || '',
-		taskId: taskId || '',
+		...startTaskFieldOf(startsWithoutTask, taskId),
 		logType,
 		source: ETimeLogSource.TEAMS,
 		tags: labelsOfStart(labelReading.labelIds, startsBreak),
 		isBillable: isBillable && !startsBreak,
 		organizationTeamId,
 		planDay: planDayOf(body),
-		...startNotesFieldOf(notesReading.description, hasBodyTaskId)
+		...startNotesFieldOf(notesReading.description, decidesItsTask)
 	};
 
-	// The project is the one of the task the body names: a start that falls back to the cookie's task sends none
-	const forwardsProject = hasBodyTaskId && hasBodyProjectId;
+	// The project is the one of the task the body names, or of a start the body says has none: a start that falls back
+	// to the cookie's task sends none
+	const forwardsProject = decidesItsTask && hasBodyProjectId;
 	if (forwardsProject) {
 		startParams.projectId = bodyProjectId;
 	}

@@ -1,11 +1,14 @@
 import type { TTimerBillableChoices } from '@/core/stores/timer/timer-billable';
 import type { TOrganizationProject } from '@/core/types/schemas/organization/organization-project.schema';
-import type { TTask } from '@/core/types/schemas/task/task.schema';
 
-type TBillableTask = Pick<TTask, 'id' | 'projectId'>;
+/** What a start is billed from: a task, or only the project of a start with no task, which has no id to pick for. */
+export type TBillableTask = { id?: string | null; projectId?: string | null };
 
 /** The value picked by hand for the task, or undefined when the task starts from its project's. */
 export function pickedBillableOf(task: TBillableTask, choices: TTimerBillableChoices): boolean | undefined {
+	if (!task.id) {
+		return undefined;
+	}
 	const picked = choices[task.id];
 	if (typeof picked === 'boolean') {
 		return picked;

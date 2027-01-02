@@ -3,12 +3,18 @@
 import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { activeTeamState, activeTeamTaskState, getPublicState, tasksByTeamState } from '@/core/stores';
+import {
+	activeTaskReadState,
+	activeTeamState,
+	activeTeamTaskState,
+	getPublicState,
+	tasksByTeamState
+} from '@/core/stores';
 import { useUserQuery } from '@/core/hooks/queries/user-user.query';
 import { taskService } from '@/core/services/client/api';
 import { queryKeys } from '@/core/query/keys';
 import { TTask } from '@/core/types/schemas/task/task.schema';
-import { isTaskInTeam, memberTaskIdOf } from '@/core/lib/utils/task.utils';
+import { activeTaskReadKeyOf, isTaskInTeam, memberTaskIdOf } from '@/core/lib/utils/task.utils';
 
 /**
  * Result interface for the useActiveTeamTask hook
@@ -104,6 +110,16 @@ export const useActiveTeamTask = (): UseActiveTeamTaskResult => {
 		refetchOnWindowFocus: false
 	});
 
+	const isFetchingTask = shouldFetchFromApi && taskQuery.isPending;
+	const setActiveTaskRead = useSetAtom(activeTaskReadState);
+	const hasReadTask = shouldFetchFromApi && !taskQuery.isPending;
+	const activeTeamId = activeTeam?.id;
+	useEffect(() => {
+		if (hasReadTask && activeTeamId && taskIdToFetch) {
+			setActiveTaskRead(activeTaskReadKeyOf(activeTeamId, taskIdToFetch));
+		}
+	}, [hasReadTask, activeTeamId, taskIdToFetch, setActiveTaskRead]);
+
 	// Sync fetched task to Jotai state for instant updates across components
 	const fetchedTask = taskQuery.data;
 	useEffect(() => {
@@ -146,7 +162,7 @@ export const useActiveTeamTask = (): UseActiveTeamTaskResult => {
 	}, [activeTeamTask, activeTeam?.id, taskFromCache, fetchedTask, currentUser?.employee?.userId, publicTeam, tasks]);
 
 	// Compute loading state
-	const isLoading = userLoading || (shouldFetchFromApi && taskQuery.isPending);
+	const isLoading = userLoading || isFetchingTask;
 
 	return {
 		activeTask,

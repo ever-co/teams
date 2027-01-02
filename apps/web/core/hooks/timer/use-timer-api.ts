@@ -15,8 +15,9 @@ import {
 import { findTimerPlans } from '@/core/lib/helpers/daily-plan-day';
 import { logErrorInDev } from '@/core/lib/helpers/error-message';
 import { shouldRetryQuery } from '@/core/lib/helpers/retry-utils';
-import { canRunTimerForState } from '@/core/lib/helpers/timer-policy';
-import { taskOnStartProject, timerStartProjectId } from '@/core/lib/helpers/team-default-project';
+import { allowsStartWithoutTask, canRunTimerForState } from '@/core/lib/helpers/timer-policy';
+import { isActiveTaskPendingState } from '@/core/stores/timer/active-task-pending';
+import { billableSubjectOf, timerStartProjectId } from '@/core/lib/helpers/team-default-project';
 import { errorReasonKeyOf } from '@/core/lib/utils/error-feedback';
 import { isSessionEnding } from '@/core/lib/auth/handle-unauthorized';
 import {
@@ -52,6 +53,7 @@ import {
 import { teamTasksState } from '@/core/stores/teams/team-tasks';
 import { teamTimerStatusState } from '@/core/stores/timer/team-timer-status';
 import { timerLabelsSavedState } from '@/core/stores/timer/timer-labels';
+import { currentOrganizationState } from '@/core/stores/user/user-organizations';
 import { ETaskStatusName } from '@/core/types/generics/enums/task';
 import { ETimeLogSource } from '@/core/types/generics/enums/timer';
 import { ILocalTimerStatus, ITimerStatus } from '@/core/types/interfaces/timer/timer-status';
@@ -88,6 +90,7 @@ import {
 	type TimerStartOutcome
 } from './timer-command-guard';
 import { useStopNotesWarning } from './use-stop-notes-warning';
+import { useAllowsStartWithoutTask } from './use-allows-start-without-task';
 import { useResolveTimerBillable } from './use-timer-billable';
 import { takePendingTimerStartNotes } from './use-timer-start-notes';
 
@@ -299,6 +302,7 @@ export function useTimerApi({
 	const { updateOrganizationTeamEmployeeActiveTask } = useOrganizationEmployeeTeams();
 	const { user, $user, refreshUserData } = useAuthenticateUser();
 	const meetsEmailVerification = useIsEmailVerificationSatisfied(user);
+	const allowsNoTask = useAllowsStartWithoutTask();
 	const stopStaleTeamsTimer = useStopStaleTeamsTimer();
 	const resolveTimerBillable = useResolveTimerBillable();
 	const warnWhenStopLostNotes = useStopNotesWarning();
@@ -372,7 +376,7 @@ export function useTimerApi({
 			description,
 			labelIds
 		}: {
-			taskId: string;
+			taskId?: string;
 			projectId?: string | null;
 			organizationTeamId?: string;
 			isBillable: boolean;
@@ -407,7 +411,7 @@ export function useTimerApi({
 		}: {
 			source: ETimeLogSource;
 			description?: string;
-			taskId?: string;
+			taskId?: string | null;
 		}) => {
 			try {
 				return await timerService.stopTimer({ source, description, taskId });
@@ -478,14 +482,16 @@ export function useTimerApi({
 				isActiveTaskClosed: activeTeamTask?.status === ETaskStatusName.CLOSED,
 				isTimerRunning: !!timerStatus?.running,
 				isRunShown: !!filteredTimerStatus?.running,
-				timerSource: timerStatus?.lastLog?.source
+				timerSource: timerStatus?.lastLog?.source,
+				allowsNoTask
 			}),
 		[
 			meetsEmailVerification,
 			activeTeamTask,
 			timerStatus?.running,
 			filteredTimerStatus?.running,
-			timerStatus?.lastLog?.source
+			timerStatus?.lastLog?.source,
+			allowsNoTask
 		]
 	);
 
@@ -802,15 +808,19 @@ export function useTimerApi({
 
 			if (pageTask) setActiveTask(pageTask);
 
-			if (!taskIdToUse) {
+			// Read as the start runs, as the organization may have loaded since the button was drawn
+			const startsWithoutTask = !taskIdToUse;
+			const mayStartWithoutTask = () =>
+				allowsStartWithoutTask(store.get(currentOrganizationState)) && !store.get(isActiveTaskPendingState);
+			if (startsWithoutTask && !mayStartWithoutTask()) {
 				toast.warning(t('toasts.timer.NO_TASK'), { id: 'timer-no-task' });
 				return 'blocked';
 			}
 
-			const taskOnItsStartProject = taskOnStartProject(taskToUse, activeTeamRef.current);
+			const billableSubject = billableSubjectOf(taskToUse, activeTeamRef.current, mayStartWithoutTask());
 			let isBillableToUse: boolean;
 			try {
-				isBillableToUse = await resolveTimerBillable(taskOnItsStartProject);
+				isBillableToUse = await resolveTimerBillable(billableSubject);
 			} catch (error) {
 				// The task's project could not be read: a start without it would record billable time as non-billable
 				const reasonKey = errorReasonKeyOf(error) as DottedLanguageObjectStringPaths;
@@ -825,6 +835,11 @@ export function useTimerApi({
 			if (!isTaskStillChosen || !isSameTeam || warnIfWorkspaceOpening()) {
 				return 'blocked';
 			}
+			// Asked again after the project read: the organization may have come back requiring a task
+			if (startsWithoutTask && !mayStartWithoutTask()) {
+				toast.warning(t('toasts.timer.NO_TASK'), { id: 'timer-no-task' });
+				return 'blocked';
+			}
 			// Asked again after the awaits above: a workspace may have started opening meanwhile (#5025)
 			if (isWorkspaceOpeningRef.current) {
 				toast.warning(t('toasts.timer.WORKSPACE_OPENING'), { id: 'timer-workspace-opening' });
@@ -832,7 +847,7 @@ export function useTimerApi({
 			}
 
 			updateLocalTimerStatus({
-				lastTaskId: taskIdToUse,
+				lastTaskId: taskIdToUse ?? null,
 				runnedDateTime: Date.now(),
 				running: true
 			});
@@ -1138,11 +1153,12 @@ export function useTimerApi({
 		}
 		// Tracked after the sync above, so that sync's status read can never put a running timer back
 		const request: Promise<void> = trackTimerCommand(
-			// The run's own task: this browser may have picked another one before the run started elsewhere (#5696)
+			// The run's own task: this browser may have picked another one before the run started elsewhere (#5696).
+			// The API answers null for a run without a task, and the stop passes it on
 			stopTimerMutate({
 				source: runningLog?.source || ETimeLogSource.TEAMS,
 				description: notesAtStop,
-				taskId: runningLog?.taskId ?? undefined
+				taskId: runningLog?.taskId
 			})
 		)
 			.catch((error) => {

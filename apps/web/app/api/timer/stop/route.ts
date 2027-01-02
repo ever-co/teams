@@ -32,13 +32,17 @@ type StopReading = { fields: StopFields; refusal: null } | { fields: null; refus
 
 const refused = (refusal: string): StopReading => ({ fields: null, refusal });
 
-/** The task the stop names: the run's own task when the body names one, else this browser's active task. */
+/**
+ * The task the stop names: the run's own task when the body names one, none when it says with a null that the run has
+ * none, else this browser's active task.
+ */
 function stopTaskFieldOf(namedTaskId: unknown, activeTaskId: string | undefined): { taskId?: string } {
 	const namesTask = typeof namedTaskId === 'string' && namedTaskId.length > 0;
 	if (namesTask) {
 		return { taskId: namedTaskId };
 	}
-	if (activeTaskId) {
+	const isRunWithoutTask = namedTaskId === null;
+	if (activeTaskId && !isRunWithoutTask) {
 		return { taskId: activeTaskId };
 	}
 	return {};

@@ -11,6 +11,8 @@ import { Nullable } from '@/core/types/generics/utils';
 import { TTag } from '@/core/types/schemas';
 import { useTaskStatusesQuery } from './use-task-statuses-query';
 import { openStatusOfNewTask } from '@/core/lib/utils/new-task-status-name';
+import { isRunWithoutTask } from '@/core/lib/helpers/timer-policy';
+import { teamTimerStatusState } from '@/core/stores/timer/team-timer-status';
 import { TTask } from '@/core/types/schemas/task/task.schema';
 
 export const h_filter = (status: ETaskStatusName, filters: 'closed' | 'open') => {
@@ -23,6 +25,34 @@ export const h_filter = (status: ETaskStatusName, filters: 'closed' | 'open') =>
 			return true;
 	}
 };
+
+interface TaskOfInputSources {
+	task?: Nullable<TTask>;
+	activeTeamTask: TTask | null;
+	memberActiveTask: TTask | null;
+	initEditMode?: boolean;
+	runsWithoutTask: boolean;
+}
+
+/**
+ * A run without a task has none to show: the member record and the active task can still name the one that was
+ * picked before, so only a task the caller passes stands. An edit field keeps the task it edits.
+ */
+export function taskOfInput({
+	task,
+	activeTeamTask,
+	memberActiveTask,
+	initEditMode,
+	runsWithoutTask
+}: TaskOfInputSources): TTask | null {
+	if (initEditMode) {
+		return task ?? activeTeamTask;
+	}
+	if (runsWithoutTask) {
+		return task ?? null;
+	}
+	return memberActiveTask ?? task ?? activeTeamTask;
+}
 
 /**
  * It returns a bunch of variables and functions that are used to manage the task input
@@ -78,7 +108,10 @@ export function useTaskInput({
 		return tasks.find((item) => item.id === memberActiveTaskId) || null;
 	}, [memberActiveTaskId, tasks]);
 
-	const inputTask = initEditMode ? (task ?? activeTeamTask) : (memberActiveTask ?? task ?? activeTeamTask);
+	const timerStatus = useAtomValue(teamTimerStatusState);
+	const runsWithoutTask = isRunWithoutTask(timerStatus);
+
+	const inputTask = taskOfInput({ task, activeTeamTask, memberActiveTask, initEditMode, runsWithoutTask });
 
 	const [filter, setFilter] = useState<'closed' | 'open'>('open');
 	const [editMode, setEditMode] = useState(initEditMode || false);

@@ -2,6 +2,7 @@ import { pad } from '@/core/lib/helpers/number';
 import { useStartStopTimerHandler } from '@/core/hooks/activities/use-start-stop-timer-handler';
 import { useTaskStatistics } from '@/core/hooks/tasks/use-task-statistics';
 import { useTimer, useTimerClock } from '@/core/hooks/activities/use-timer';
+import { useReadStartWithoutTaskRule } from '@/core/hooks/timer/use-read-start-without-task-rule';
 import { ProgressBar } from '@/core/components/common/progress-bar';
 import { PauseIcon } from '@/core/components/svgs/pause-icon';
 import { PlayIcon } from '@/core/components/svgs/play-icon';
@@ -23,6 +24,7 @@ function TimerCardClock() {
 const Timer = () => {
 	const t = useTranslations();
 	const { timerStatus, timerStatusFetching, canRunTimer, startTimer, stopTimer } = useTimer();
+	useReadStartWithoutTaskRule();
 	const timerSeconds = useAtomValue(timerSecondsState);
 
 	const { activeTaskEstimation } = useTaskStatistics(timerSeconds);

@@ -1,8 +1,11 @@
 import {
+	allowsStartWithoutTask,
 	canRunTimerForState,
 	canTrackTask,
 	getTimerAction,
+	isRunWithoutTask,
 	isStaleTeamsTimer,
+	taskShownDuringRun,
 	type TimerPolicyState
 } from './timer-policy';
 import type { TDailyPlan } from '@/core/types/schemas/task/daily-plan.schema';
@@ -65,6 +68,67 @@ describe('timer action eligibility', () => {
 		it('keeps it out of reach when the timer does not show it (another team)', () => {
 			expect(canRunTimerForState({ ...teamsRunWithoutTask, isRunShown: false })).toBe(false);
 		});
+
+		it('keeps a run the timer does not show out of reach when a start without a task is allowed', () => {
+			expect(canRunTimerForState({ ...teamsRunWithoutTask, isRunShown: false, allowsNoTask: true })).toBe(false);
+		});
+
+		it('still allows stopping a run the timer shows, whatever the organization says', () => {
+			expect(canRunTimerForState({ ...teamsRunWithoutTask, isRunShown: true, allowsNoTask: false })).toBe(true);
+			expect(canRunTimerForState({ ...teamsRunWithoutTask, isRunShown: true, allowsNoTask: true })).toBe(true);
+		});
+	});
+
+	describe('with no active task and a stopped timer', () => {
+		const stoppedWithoutTask = {
+			isEmailVerified: true,
+			hasActiveTask: false,
+			isActiveTaskClosed: false,
+			isTimerRunning: false,
+			isRunShown: false,
+			timerSource: undefined
+		};
+
+		it.each([
+			['the organization lets a start go without a task', true, true],
+			['the organization requires a task', false, false],
+			['the organization is not known yet', undefined, false]
+		])('when %s', (_case, allowsNoTask, canRun) => {
+			expect(canRunTimerForState({ ...stoppedWithoutTask, allowsNoTask })).toBe(canRun);
+		});
+
+		it('still needs a verified email', () => {
+			const unverified = { ...stoppedWithoutTask, isEmailVerified: false, allowsNoTask: true };
+
+			expect(canRunTimerForState(unverified)).toBe(false);
+		});
+	});
+
+	it('keeps a closed active task out of reach, whatever the organization allows', () => {
+		const closedActiveTask = {
+			isEmailVerified: true,
+			hasActiveTask: true,
+			isActiveTaskClosed: true,
+			isTimerRunning: false,
+			isRunShown: false,
+			timerSource: undefined
+		};
+
+		expect(canRunTimerForState({ ...closedActiveTask, allowsNoTask: true })).toBe(false);
+	});
+});
+
+describe('allowsStartWithoutTask', () => {
+	it('lets a start go without a task only for an organization whose require-task switch is off', () => {
+		expect(allowsStartWithoutTask({ requireTask: false })).toBe(true);
+		expect(allowsStartWithoutTask({ requireTask: true })).toBe(false);
+	});
+
+	it('reads an organization not loaded, or without the switch, as requiring a task', () => {
+		expect(allowsStartWithoutTask(null)).toBe(false);
+		expect(allowsStartWithoutTask(undefined)).toBe(false);
+		expect(allowsStartWithoutTask({})).toBe(false);
+		expect(allowsStartWithoutTask({ requireTask: null })).toBe(false);
 	});
 });
 
@@ -218,6 +282,42 @@ describe('getTimerAction', () => {
 			expect(getTimerAction(required())).toEqual({ type: 'SHOW_MODAL', modal: 'TASKS_ESTIMATION_HOURS' });
 		});
 
+		describe('for a start with no task', () => {
+			const withoutTask = { hasActiveTask: false, isActiveTaskPlanned: false };
+
+			it('asks for a plan when there is none for today, as it does with a task', () => {
+				expect(getTimerAction(required({ ...withoutTask, hasPlan: false }))).toEqual({
+					type: 'SHOW_MODAL',
+					modal: 'SUGGEST_DAILY_PLAN'
+				});
+			});
+
+			it('has no task to hold back once today has a plan', () => {
+				expect(getTimerAction(required(withoutTask))).toEqual({
+					type: 'SHOW_MODAL',
+					modal: 'TASKS_ESTIMATION_HOURS'
+				});
+			});
+
+			it('starts once every plan prompt was seen and the plan is estimated', () => {
+				const seenEverything = {
+					hasSeenSuggestionModalToday: true,
+					hasSeenEstimateHoursModalToday: true,
+					hasSeenPlanEstimateHoursModalToday: true
+				};
+				const state = required({ ...withoutTask, ...seenEverything });
+
+				expect(getTimerAction(state)).toEqual({ type: 'START_TIMER' });
+			});
+
+			it('still holds back an active task that the plan leaves out', () => {
+				expect(getTimerAction(required({ hasActiveTask: true, isActiveTaskPlanned: false }))).toEqual({
+					type: 'SHOW_MODAL',
+					modal: 'ENFORCE_PLAN'
+				});
+			});
+		});
+
 		it('keeps asking for estimates and hours while the plan lacks them', () => {
 			const seenEverything = {
 				hasSeenSuggestionModalToday: true,
@@ -249,5 +349,43 @@ describe('getTimerAction', () => {
 				)
 			).toEqual({ type: 'START_TIMER' });
 		});
+	});
+});
+
+describe('isRunWithoutTask', () => {
+	it('is true for a run whose log names no task', () => {
+		expect(isRunWithoutTask({ running: true, lastLog: { taskId: null } } as never)).toBe(true);
+		expect(isRunWithoutTask({ running: true, lastLog: {} } as never)).toBe(true);
+	});
+
+	it('is false for a run on a task', () => {
+		expect(isRunWithoutTask({ running: true, lastLog: { taskId: 'task-1' } } as never)).toBe(false);
+	});
+
+	it('is false when nothing runs, or the run is not read', () => {
+		expect(isRunWithoutTask({ running: false, lastLog: { taskId: null } } as never)).toBe(false);
+		expect(isRunWithoutTask({ running: true } as never)).toBe(false);
+		expect(isRunWithoutTask(null)).toBe(false);
+		expect(isRunWithoutTask(undefined)).toBe(false);
+	});
+});
+
+describe('taskShownDuringRun', () => {
+	const pickedTask = { id: 'task-1' };
+
+	it('shows no task during a run without a task', () => {
+		expect(taskShownDuringRun(pickedTask, { running: true, lastLog: { taskId: null } } as never)).toBeNull();
+	});
+
+	it.each([
+		['a run on a task', { running: true, lastLog: { taskId: 'task-1' } }],
+		['a stopped timer', { running: false, lastLog: { taskId: null } }],
+		['a status not read yet', null]
+	])('keeps the task during %s', (_case, status) => {
+		expect(taskShownDuringRun(pickedTask, status as never)).toBe(pickedTask);
+	});
+
+	it('has no task to keep when none is picked', () => {
+		expect(taskShownDuringRun(null, { running: false } as never)).toBeNull();
 	});
 });

@@ -163,6 +163,11 @@ export function memberTaskIdOf(member: TOrganizationTeamEmployee | null | undefi
 	return member?.activeTaskId || member?.lastWorkedTask?.id || null;
 }
 
+/** Names the read of a member's own task for one team: another team may accept a task this one does not. */
+export function activeTaskReadKeyOf(teamId: string, taskId: string): string {
+	return `${teamId}:${taskId}`;
+}
+
 /**
  * Whether `heldTask`, the active task already validated for the team, is still the member's task `taskId` of team
  * `teamId`. The team's task list follows its default project: when the default project changes, a task of another

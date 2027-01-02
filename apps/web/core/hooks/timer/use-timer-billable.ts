@@ -7,18 +7,23 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getOrganizationIdCookie, getTenantIdCookie } from '@/core/lib/helpers/cookies';
 import { requestAccessToken } from '@/core/lib/auth/tab-organization';
 import { logErrorInDev } from '@/core/lib/helpers/error-message';
-import { findTaskProject, pickedBillableOf, timerBillableOf } from '@/core/lib/helpers/timer-billable';
-import { taskOnStartProject } from '@/core/lib/helpers/team-default-project';
+import {
+	findTaskProject,
+	pickedBillableOf,
+	timerBillableOf,
+	type TBillableTask
+} from '@/core/lib/helpers/timer-billable';
+import { billableSubjectOf } from '@/core/lib/helpers/team-default-project';
 import { CREDENTIAL_SCOPED_QUERY_META } from '@/core/query/credential-query';
 import { queryKeys } from '@/core/query/keys';
 import { organizationProjectService } from '@/core/services/client/api/organizations';
 import { activeTeamState, activeTeamTaskState, timerBillableChoicesState, timerStatusState } from '@/core/stores';
 import type { PaginationResponse } from '@/core/types/interfaces/common/data-response';
 import type { TOrganizationProject } from '@/core/types/schemas/organization/organization-project.schema';
-import type { TTask } from '@/core/types/schemas/task/task.schema';
 
 import { useReactiveAccessTokenCookie } from '../auth/use-reactive-access-token-cookie';
 import { useOrganizationProjectsQuery } from '../organizations/projects/use-organization-projects-query';
+import { useAllowsStartWithoutTask } from './use-allows-start-without-task';
 
 const NO_PROJECTS: TOrganizationProject[] = [];
 
@@ -46,7 +51,10 @@ function projectsWithUnlisted(
 }
 
 /** The task's project when the projects list does not hold it, to read on its own. */
-function unlistedProjectIdOf(task: TTask | null | undefined, projects: TOrganizationProject[]): string | undefined {
+function unlistedProjectIdOf(
+	task: TBillableTask | null | undefined,
+	projects: TOrganizationProject[]
+): string | undefined {
 	if (!task?.projectId) {
 		return undefined;
 	}
@@ -94,7 +102,7 @@ export function useResolveTimerBillable() {
 	);
 
 	return useCallback(
-		async (task: TTask | null | undefined): Promise<boolean> => {
+		async (task: TBillableTask | null | undefined): Promise<boolean> => {
 			if (!task) {
 				return false;
 			}
@@ -126,8 +134,9 @@ export function useResolveTimerBillable() {
 export function useTimerBillable() {
 	const activeTeamTask = useAtomValue(activeTeamTaskState);
 	const activeTeam = useAtomValue(activeTeamState);
+	const allowsNoTask = useAllowsStartWithoutTask();
 	// The switch shows the value a start sends, read from the project the start files the task under
-	const activeTask = taskOnStartProject(activeTeamTask, activeTeam);
+	const activeTask = billableSubjectOf(activeTeamTask, activeTeam, allowsNoTask);
 	const timerStatus = useAtomValue(timerStatusState);
 	const [choices, setChoices] = useAtom(timerBillableChoicesState);
 	const { organizationProjects } = useOrganizationProjectsQuery();
@@ -145,7 +154,7 @@ export function useTimerBillable() {
 	});
 	const knownProjects = projectsWithUnlisted(organizationProjects, unlistedProjectQuery.data);
 
-	const activeTaskId = activeTask?.id;
+	const activeTaskId = activeTeamTask?.id;
 	const isTimerRunning = timerStatus?.running === true;
 	const pickedBillable = timerBillableOf(activeTask, knownProjects, choices);
 	const runningLogBillable = timerStatus?.lastLog?.isBillable;

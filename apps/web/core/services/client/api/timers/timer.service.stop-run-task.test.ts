@@ -61,6 +61,19 @@ describe('TimerService.stopTimer, the task it names', () => {
 		);
 	});
 
+	it('names no task for a run without one, whatever task this browser has active', async () => {
+		await timerService.stopTimer({ source: ETimeLogSource.TEAMS, taskId: null });
+
+		publishedApiOrigin.value = 'https://api.example.test';
+		const post = jest.spyOn(timerService, 'post').mockResolvedValue({ data: {} } as never);
+		jest.spyOn(timerService, 'getTimerStatus').mockResolvedValue({ data: {} } as never);
+		await timerService.stopTimer({ source: ETimeLogSource.TEAMS, taskId: null });
+
+		// The stop route reads a body that names no task as this browser's active one: it is told with a null
+		expect(mockFallbackPost.mock.calls[0][1]).toHaveProperty('taskId', null);
+		expect(post.mock.calls[0][1]).not.toHaveProperty('taskId');
+	});
+
 	it("sends the run's own task to the stop route in proxy mode, and none when the stop names none", async () => {
 		await timerService.stopTimer({ source: ETimeLogSource.TEAMS, taskId: 'task-handover-notes' });
 		await timerService.stopTimer({ source: ETimeLogSource.TEAMS });

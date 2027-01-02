@@ -59,6 +59,12 @@ describe('POST /api/timer/stop, the task a stop names', () => {
 		expect(sentStopBody(fetchMock).taskId).toBe('task-agenda-picked-on-this-laptop');
 	});
 
+	it('names no task for a run the browser says has none', async () => {
+		await stopTimerWith({ source: 'TEAMS', taskId: null });
+
+		expect(sentStopBody(fetchMock)).not.toHaveProperty('taskId');
+	});
+
 	it('ignores a task id that is not a string', async () => {
 		await stopTimerWith({ source: 'TEAMS', taskId: 42 });
 
