@@ -3,7 +3,7 @@
  */
 /**
  * The Licence section of the workspace settings as a person reads it, in the real English words: the
- * connection, the plan, the members against what the licence covers, and one address to open or to copy.
+ * connection, the plan, the number of members, and one address to open or to copy.
  * Read only: no link out of the app, no field, no form, nothing disabled. The address is opened by a press of
  * its button and by nothing else.
  */
@@ -13,11 +13,11 @@ import english from '@/locales/en.json';
 import { safeLicenceLink } from '@/core/lib/ever-platform/licence-links';
 import { ILicenceSummary, parseLicenceSummary } from '@/core/lib/licence/licence-suggestions';
 
-let mockReading: { userId: string; summary: ILicenceSummary } | null = null;
+let mockSummary: ILicenceSummary | null = null;
 const mockToastError = jest.fn();
 
 jest.mock('@/core/hooks/licence/use-licence-summary', () => ({
-	useLicenceSummary: () => mockReading
+	useLicenceSummary: () => mockSummary
 }));
 jest.mock('sonner', () => ({ toast: { error: (...args: unknown[]) => mockToastError(...args) } }));
 
@@ -30,6 +30,7 @@ const LINKS = {
 };
 const PRICING = { includedMembers: 25, additionalMemberMonthlyUsd: 5 };
 
+/** What a Gauzy API of an earlier version answers, its members notice included. */
 const NOT_CONNECTED = {
 	selfHosted: true,
 	connectAvailable: false,
@@ -42,6 +43,7 @@ const NOT_CONNECTED = {
 	links: LINKS
 };
 
+/** The same with a licence, and more members than it names. */
 const OVER = {
 	...NOT_CONNECTED,
 	connectAvailable: true,
@@ -52,9 +54,11 @@ const OVER = {
 	notice: { kind: 'over_licence', members: 27, covered: 25, extra: 2 }
 };
 
+/** The same workspace as the Gauzy API answers today. */
+const LICENSED = { ...OVER, members: { ...OVER.members, covered: null }, state: 'covered', notice: null };
+
 function show(answer: unknown) {
-	const summary = answer ? parseLicenceSummary(answer) : null;
-	mockReading = summary ? { userId: 'user-1', summary } : null;
+	mockSummary = parseLicenceSummary(answer);
 	return render(
 		<NextIntlClientProvider locale="en" messages={english as unknown as Record<string, never>}>
 			<WorkspaceLicenceSection />
@@ -107,48 +111,65 @@ describe('WorkspaceLicenceSection', () => {
 		expect(within(rowOf('Members')).getByText('31 members')).toBeTruthy();
 		expect(within(rowOf('Members')).getByText('Active people: 29 · Active agents: 2')).toBeTruthy();
 		expect(within(rowOf('See licences')).getByText('ever.team/pricing')).toBeTruthy();
-		expect(screen.queryByText('Add members')).toBeNull();
+		expect(screen.queryByText('Manage on Ever Platform')).toBeNull();
 	});
 
-	it('shows a workspace over its licence: connected, its plan, "N members, licence covers M", and "Add members"', () => {
-		show(OVER);
+	it('shows a workspace with a licence: connected, its plan, its members, and "Manage on Ever Platform"', () => {
+		show(LICENSED);
 
 		expect(within(rowOf('Ever Platform connection')).getByText('Connected')).toBeTruthy();
 		expect(within(rowOf('Current plan')).getByText('team')).toBeTruthy();
-		expect(within(rowOf('Members')).getByText('27 members, licence covers 25')).toBeTruthy();
-		expect(within(rowOf('Add members')).getByText('app.ever.co/o/acme/billing')).toBeTruthy();
+		expect(within(rowOf('Members')).getByText('27 members')).toBeTruthy();
+		expect(within(rowOf('Manage on Ever Platform')).getByText('app.ever.co/o/acme/billing')).toBeTruthy();
 		expect(screen.queryByText('See licences')).toBeNull();
 	});
 
-	it('shows a workspace within its licence the same way, with nothing to add yet but the same action', () => {
-		show({ ...OVER, state: 'covered', notice: null, members: { used: 12, employees: 12, agents: 0, covered: 25 } });
+	describe('with 40 members', () => {
+		const FORTY = { used: 40, employees: 38, agents: 2 };
+		const WITHOUT_NOTICE = { notice: null, members: { ...FORTY, covered: null } };
+		const OVER_NOTICE = { kind: 'over_licence', members: 40, covered: 25, extra: 15 };
+		const NO_LICENCE_NOTICE = { kind: 'no_licence', members: 40, covered: 25, extra: 15 };
 
-		expect(within(rowOf('Members')).getByText('12 members, licence covers 25')).toBeTruthy();
-		expect(within(rowOf('Add members')).getByText('app.ever.co/o/acme/billing')).toBeTruthy();
+		it.each([
+			['not connected', { ...NOT_CONNECTED, ...WITHOUT_NOTICE }],
+			[
+				'connected, without a licence',
+				{ ...NOT_CONNECTED, ...WITHOUT_NOTICE, connected: true, state: 'no_licence' }
+			],
+			['connected, with a licence', { ...LICENSED, ...WITHOUT_NOTICE }],
+			[
+				'not connected, asking an earlier Gauzy version',
+				{ ...NOT_CONNECTED, members: { ...FORTY, covered: null }, notice: NO_LICENCE_NOTICE }
+			],
+			[
+				'over its licence, asking an earlier Gauzy version',
+				{ ...OVER, members: { ...FORTY, covered: 25 }, notice: OVER_NOTICE }
+			]
+		])('asks nobody for money (%s): the number of members, and nothing it is compared with', (_name, answer) => {
+			const { container } = show(answer);
+
+			expect(screen.getByTestId('licence-members').textContent).toBe('40 members');
+			expect(container.textContent).not.toMatch(/covers|add \d* ?member|per month|\$|25|15/i);
+		});
 	});
 
 	it('says when the plan expired, and counts one member as one', () => {
 		show({
-			...OVER,
-			state: 'covered',
-			notice: null,
+			...LICENSED,
 			licence: { ids: [], planCode: 'team', tier: 'team', status: 'expired' },
 			members: { used: 1, employees: 1, agents: 0, covered: null }
 		});
 
 		expect(within(rowOf('Current plan')).getByText('team (expired)')).toBeTruthy();
 		expect(within(rowOf('Members')).getByText('1 member')).toBeTruthy();
-		// What the licence covers is not known: no number is claimed, and no action is offered
-		expect(screen.queryByText('Add members')).toBeNull();
+		// The licence is still managed in the same place
+		expect(rowOf('Manage on Ever Platform')).toBeTruthy();
 		expect(screen.queryByText('See licences')).toBeNull();
 	});
 
-	it('shows a licence that counts no members by its plan and its members: no "licence covers", no action', () => {
-		// `covered: null` with a licence: an unlimited plan, or a document that names no number
+	it('shows an unlimited plan like any other: its plan, its members, the same action', () => {
 		const { container } = show({
-			...OVER,
-			state: 'covered',
-			notice: null,
+			...LICENSED,
 			licence: { ids: [], planCode: 'enterprise', tier: 'enterprise', status: 'valid' },
 			members: { used: 400, employees: 380, agents: 20, covered: null }
 		});
@@ -156,16 +177,15 @@ describe('WorkspaceLicenceSection', () => {
 		expect(within(rowOf('Current plan')).getByText('enterprise')).toBeTruthy();
 		expect(within(rowOf('Members')).getByText('400 members')).toBeTruthy();
 		expect(container.textContent).not.toMatch(/licence covers/i);
-		expect(screen.queryByText('Add members')).toBeNull();
+		expect(rowOf('Manage on Ever Platform')).toBeTruthy();
 		expect(screen.queryByText('See licences')).toBeNull();
-		expect(screen.queryByRole('button')).toBeNull();
 	});
 
 	it('offers no action when the answer names no usable address: the rest is shown as it is', () => {
-		show({ ...OVER, links: { ...LINKS, addMembers: '' } });
+		show({ ...LICENSED, links: { ...LINKS, addMembers: '' } });
 
-		expect(within(rowOf('Members')).getByText('27 members, licence covers 25')).toBeTruthy();
-		expect(screen.queryByText('Add members')).toBeNull();
+		expect(within(rowOf('Members')).getByText('27 members')).toBeTruthy();
+		expect(screen.queryByText('Manage on Ever Platform')).toBeNull();
 		expect(screen.queryByTestId('licence-action-address')).toBeNull();
 		expect(screen.queryByRole('button')).toBeNull();
 	});
@@ -186,7 +206,7 @@ describe('WorkspaceLicenceSection', () => {
 	});
 
 	it('is read only: two buttons (open, copy), no link, no field, no form, nothing disabled', () => {
-		const { container } = show(OVER);
+		const { container } = show(LICENSED);
 
 		expect(screen.getAllByRole('button')).toHaveLength(2);
 		expect(screen.getByRole('button', { name: 'Open' })).toBeTruthy();
@@ -197,9 +217,9 @@ describe('WorkspaceLicenceSection', () => {
 	});
 
 	it('offers "Open" beside the address, and says where it leads and that it opens in a new tab', () => {
-		show(OVER);
+		show(LICENSED);
 
-		const row = rowOf('Add members');
+		const row = rowOf('Manage on Ever Platform');
 		const open = within(row).getByRole('button', { name: 'Open' });
 
 		// The address stays in view, between the label and the buttons
@@ -211,7 +231,7 @@ describe('WorkspaceLicenceSection', () => {
 	});
 
 	it.each([
-		['over its licence', OVER],
+		['with a licence', LICENSED],
 		['without a licence', NOT_CONNECTED]
 	])(
 		'fills neither button on a workspace %s: "Open" and "Copy" never both weigh as the main action',
@@ -228,7 +248,7 @@ describe('WorkspaceLicenceSection', () => {
 	);
 
 	it.each([
-		['Add members', OVER, 'https://app.ever.co/o/acme/billing'],
+		['Manage on Ever Platform', LICENSED, 'https://app.ever.co/o/acme/billing'],
 		['See licences', NOT_CONNECTED, 'https://ever.team/pricing']
 	])('opens the address of "%s" in a new tab that gets no handle on this page', (_label, answer, address) => {
 		show(answer);
@@ -240,7 +260,7 @@ describe('WorkspaceLicenceSection', () => {
 	});
 
 	it('opens nothing without a press of "Open": not when it shows, not when the address is copied', async () => {
-		show(OVER);
+		show(LICENSED);
 		expect(openTab).not.toHaveBeenCalled();
 
 		await act(async () => {
@@ -266,9 +286,9 @@ describe('WorkspaceLicenceSection', () => {
 	])(
 		'offers no "Open" when the answer names %s: nothing is shown, and nothing can be opened',
 		(_name, addMembers) => {
-			show({ ...OVER, links: { ...LINKS, addMembers } });
+			show({ ...LICENSED, links: { ...LINKS, addMembers } });
 
-			expect(within(rowOf('Members')).getByText('27 members, licence covers 25')).toBeTruthy();
+			expect(within(rowOf('Members')).getByText('27 members')).toBeTruthy();
 			expect(screen.queryByRole('button', { name: 'Open' })).toBeNull();
 			expect(screen.queryByTestId('licence-action-address')).toBeNull();
 			expect(screen.queryByRole('button')).toBeNull();
@@ -282,15 +302,15 @@ describe('WorkspaceLicenceSection', () => {
 		['a host that only ends like one of Ever', 'https://notever.co/o/acme/billing']
 	])('offers no "Open" for %s: the route empties the address before the browser reads it', (_name, address) => {
 		// `/api/licence-summary` hands an address on only as `safeLicenceLink` keeps it (`route.test.ts`)
-		show({ ...OVER, links: { ...LINKS, addMembers: safeLicenceLink(address) } });
+		show({ ...LICENSED, links: { ...LINKS, addMembers: safeLicenceLink(address) } });
 
-		expect(within(rowOf('Members')).getByText('27 members, licence covers 25')).toBeTruthy();
+		expect(within(rowOf('Members')).getByText('27 members')).toBeTruthy();
 		expect(screen.queryByRole('button')).toBeNull();
 		expect(openTab).not.toHaveBeenCalled();
 	});
 
 	it('opens the address the route kept, as it was given', () => {
-		show({ ...OVER, links: { ...LINKS, addMembers: safeLicenceLink(LINKS.addMembers) } });
+		show({ ...LICENSED, links: { ...LINKS, addMembers: safeLicenceLink(LINKS.addMembers) } });
 
 		fireEvent.click(screen.getByRole('button', { name: 'Open' }));
 
@@ -299,7 +319,7 @@ describe('WorkspaceLicenceSection', () => {
 	});
 
 	it('copies the whole address, and says so beside the button', async () => {
-		show(OVER);
+		show(LICENSED);
 
 		await act(async () => {
 			fireEvent.click(screen.getByRole('button', { name: 'Copy address' }));
@@ -312,7 +332,7 @@ describe('WorkspaceLicenceSection', () => {
 
 	it('says how to copy by hand when the browser refuses', async () => {
 		writeText.mockRejectedValue(new Error('denied'));
-		show(OVER);
+		show(LICENSED);
 
 		await act(async () => {
 			fireEvent.click(screen.getByRole('button', { name: 'Copy address' }));
@@ -327,7 +347,7 @@ describe('WorkspaceLicenceSection', () => {
 		expect(show({ selfHosted: false, state: 'cloud' }).container.innerHTML).toBe('');
 	});
 
-	it('comes into view when the members notice led here', () => {
+	it('comes into view when a link led here', () => {
 		const scrollIntoView = jest.fn();
 		Element.prototype.scrollIntoView = scrollIntoView;
 		window.location.hash = `#${LICENCE_SECTION_ID}`;

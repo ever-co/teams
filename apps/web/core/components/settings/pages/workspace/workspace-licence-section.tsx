@@ -17,7 +17,7 @@ import {
 	licencePlanOf
 } from '@/core/lib/licence/licence-suggestions';
 
-/** The id the members notice links to (`/settings/workspace#licence`). */
+/** The id a link to the section ends with (`/settings/workspace#licence`). */
 export const LICENCE_SECTION_ID = 'licence';
 
 /** How long the button says the address was copied. */
@@ -39,12 +39,11 @@ function planTextOf(summary: ILicenceSummary, t: Translate): string {
 	return plan;
 }
 
-function membersTextOf(summary: ILicenceSummary, t: Translate): string {
-	const { used, covered } = summary.members;
-	if (hasLicence(summary) && covered !== null) {
-		return t('licence.MEMBERS_COVERED', { members: used, covered });
+function actionLabelOf(action: LicenceAction, t: Translate): string {
+	if (action.kind === 'manage') {
+		return t('licence.MANAGE');
 	}
-	return t('licence.MEMBERS', { members: used });
+	return t('licence.SEE_LICENCES');
 }
 
 /** An address without its scheme, as a person reads it. */
@@ -88,7 +87,6 @@ function LicenceActionRow({ action }: Readonly<{ action: LicenceAction }>) {
 		window.open(action.address, '_blank', 'noopener,noreferrer');
 	};
 
-	const label = action.kind === 'add_members' ? t('licence.ADD_MEMBERS') : t('licence.SEE_LICENCES');
 	// The button keeps its name; the copy is said in a status region next to it.
 	let copyIcon = <Copy aria-hidden="true" />;
 	let status = '';
@@ -99,7 +97,7 @@ function LicenceActionRow({ action }: Readonly<{ action: LicenceAction }>) {
 
 	return (
 		<SettingsRow
-			label={label}
+			label={actionLabelOf(action, t)}
 			description={t('licence.ADDRESS_HINT')}
 			// A long address wraps inside its share of the row instead of squeezing the label
 			controlClassName="max-w-full sm:max-w-[65%] sm:shrink"
@@ -146,7 +144,7 @@ function LicenceActionRow({ action }: Readonly<{ action: LicenceAction }>) {
 
 /**
  * The licence of a self-hosted workspace, read only: whether it is connected to Ever Platform, its plan,
- * how many members it has against what the licence covers, and one address to act on, to open or to copy.
+ * how many members it has, and one address to act on, to open or to copy.
  * There is no key field and no form here, and nothing in the app depends on what it shows.
  */
 export function WorkspaceLicenceSummary({ summary }: Readonly<{ summary: ILicenceSummary }>) {
@@ -154,8 +152,8 @@ export function WorkspaceLicenceSummary({ summary }: Readonly<{ summary: ILicenc
 	const action = licenceActionOf(summary);
 	const hasFullLicence = hasLicence(summary);
 
-	// The members notice links here. The section arrives after the page (its answer is read first), so
-	// the browser's own jump to the anchor may have found nothing to scroll to.
+	// The section arrives after the page (its answer is read first), so the browser's own jump to the
+	// anchor may have found nothing to scroll to.
 	useEffect(() => {
 		if (window.location.hash === `#${LICENCE_SECTION_ID}`) {
 			document.getElementById(LICENCE_SECTION_ID)?.scrollIntoView?.({ block: 'start' });
@@ -185,7 +183,7 @@ export function WorkspaceLicenceSummary({ summary }: Readonly<{ summary: ILicenc
 					}
 				>
 					<span className={VALUE_TEXT} data-testid="licence-members">
-						{membersTextOf(summary, t)}
+						{t('licence.MEMBERS', { members: summary.members.used })}
 					</span>
 				</SettingsRow>
 				{action && <LicenceActionRow action={action} />}
@@ -199,9 +197,9 @@ export function WorkspaceLicenceSummary({ summary }: Readonly<{ summary: ILicenc
  * Gauzy API answers the licence summary. Everyone else, and every workspace Ever operates, sees nothing.
  */
 export function WorkspaceLicenceSection() {
-	const reading = useLicenceSummary();
-	if (!reading || !isShowable(reading.summary)) {
+	const summary = useLicenceSummary();
+	if (!isShowable(summary)) {
 		return null;
 	}
-	return <WorkspaceLicenceSummary summary={reading.summary} />;
+	return <WorkspaceLicenceSummary summary={summary} />;
 }

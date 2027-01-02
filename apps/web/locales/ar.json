@@ -8575,18 +8575,15 @@
 		"PLAN_EXPIRED": "{plan} (منتهية)",
 		"MEMBERS_LABEL": "الأعضاء",
 		"MEMBERS": "{members, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
-		"MEMBERS_COVERED": "{members, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}، والترخيص يغطي {covered, number}",
 		"MEMBERS_COUNTED": "الأشخاص النشطون: {employees, number} · الوكلاء النشطون: {agents, number}",
-		"ADD_MEMBERS": "إضافة أعضاء",
+		"MANAGE": "الإدارة على Ever Platform",
 		"SEE_LICENCES": "عرض التراخيص",
 		"ADDRESS_HINT": "افتح العنوان في علامة تبويب جديدة، أو انسخه",
 		"OPEN": "فتح",
 		"OPENS_IN_NEW_TAB": "يُفتح في علامة تبويب جديدة",
 		"COPY_ADDRESS": "نسخ العنوان",
 		"ADDRESS_COPIED": "تم نسخ العنوان",
-		"ADDRESS_NOT_COPIED": "تعذر نسخ العنوان. حدده وانسخه يدويًا.",
-		"NOTICE_OVER": "لديك {members, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}. ترخيصك يغطي {covered, number}. أضف {extra, plural, zero {لا أعضاء} one {عضوًا واحدًا} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}}: {price} لكل عضو شهريًا.",
-		"NOTICE_NO_LICENCE": "لديك {members, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}. مجاني بموجب رخصة AGPL. هل تستخدمه في عملك؟ يغطي الترخيص {covered, plural, zero {لا أعضاء} one {عضوًا واحدًا} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}}، ثم {price} شهريًا لكل عضو إضافي."
+		"ADDRESS_NOT_COPIED": "تعذر نسخ العنوان. حدده وانسخه يدويًا."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "للقراءة فقط",

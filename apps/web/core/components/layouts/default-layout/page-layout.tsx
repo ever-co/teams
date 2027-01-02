@@ -11,7 +11,6 @@ import { isOwnTrackingOffState, isTrackingEnabledState } from '@/core/stores/tim
 import { pathCarriesItsOwnTimer } from './timer-paths';
 import GlobalHeader from './global-header';
 import { DemoBanner } from './demo-banner';
-import { LicenceMembersNotice } from './licence-members-notice';
 import { PageContentScroller } from './page-content-scroller';
 import { TimeZoneNotice } from './time-zone-notice';
 import { TabOrganizationNotice } from './tab-organization-notice';
@@ -120,8 +119,6 @@ export function PageLayout({
 			<>
 				<TabOrganizationNotice className={STACKED_NOTICE} />
 				<TimeZoneNotice className={STACKED_NOTICE} />
-				{/* Last and quiet: a suggestion to the workspace's administrators, never a condition of anything */}
-				<LicenceMembersNotice className={STACKED_NOTICE} />
 			</>
 		);
 	}

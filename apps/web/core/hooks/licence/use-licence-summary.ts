@@ -14,12 +14,6 @@ import { useUserQuery } from '../queries/user-user.query';
 /** How long an answer is trusted before it is asked again. */
 export const LICENCE_SUMMARY_STALE_MS = 5 * 60 * 1000;
 
-export interface LicenceSummaryReading {
-	/** The signed-in administrator: dismissals are theirs alone. */
-	userId: string;
-	summary: ILicenceSummary;
-}
-
 /**
  * The licence suggestions of this workspace, for the people who run it and nobody else.
  *
@@ -29,7 +23,7 @@ export interface LicenceSummaryReading {
  *
  * It only reports. Nothing reads it to refuse, disable or limit anything.
  */
-export function useLicenceSummary(): LicenceSummaryReading | null {
+export function useLicenceSummary(): ILicenceSummary | null {
 	const { data: user } = useUserQuery();
 	const accessToken = useReactiveAccessTokenCookie();
 	const userId = user?.id ?? null;
@@ -48,7 +42,7 @@ export function useLicenceSummary(): LicenceSummaryReading | null {
 	});
 
 	return useMemo(() => {
-		if (!enabled || !userId || !isShowable(data)) return null;
-		return { userId, summary: data };
-	}, [enabled, userId, data]);
+		if (!enabled || !isShowable(data)) return null;
+		return data;
+	}, [enabled, data]);
 }

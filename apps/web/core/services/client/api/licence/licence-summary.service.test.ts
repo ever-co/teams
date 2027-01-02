@@ -8,10 +8,8 @@ const NO_LICENCE = {
 	connectAvailable: false,
 	connected: false,
 	licence: null,
-	members: { used: 31, employees: 31, agents: 0, covered: null },
+	members: { used: 31, employees: 31, agents: 0 },
 	state: 'not_connected',
-	notice: { kind: 'no_licence', members: 31, covered: 25, extra: 6 },
-	pricing: { includedMembers: 25, additionalMemberMonthlyUsd: 5 },
 	links: {
 		connect: 'https://app.ever.co/connect/new?product=gauzy',
 		addMembers: 'https://app.ever.co/billing',
@@ -62,7 +60,7 @@ describe('licenceSummaryService.read', () => {
 		const summary = await service.read();
 
 		expect(summary?.state).toBe('not_connected');
-		expect(summary?.notice).toEqual({ kind: 'no_licence', members: 31, covered: 25, extra: 6 });
+		expect(summary?.members).toEqual({ used: 31, employees: 31, agents: 0 });
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 		const [url, init] = fetchMock.mock.calls[0];
 		expect(url).toBe(LICENCE_SUMMARY_PATH);

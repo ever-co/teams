@@ -3,24 +3,15 @@ import {
 	CLOUD_LICENCE_SUMMARY,
 	CLOUD_MEMO_MS,
 	CLOUD_MEMO_STORAGE_KEY,
-	ILicenceNotice,
 	ILicenceSummary,
-	NOTICE_DISMISSAL_MS,
-	dismissNotice,
-	dismissalsKeyOf,
-	formatUsdPrice,
 	hasLicence,
 	isCloudAnswer,
 	isCloudMemoFresh,
 	isShowable,
 	licenceActionOf,
 	licencePlanOf,
-	noticeActionKindOf,
-	parseDismissals,
 	parseLicenceSummary,
 	readCloudMemo,
-	readDismissals,
-	shouldShowNotice,
 	shownAddressOf,
 	writeCloudMemo
 } from './licence-suggestions';
@@ -38,7 +29,7 @@ function memoryStorage(initial: Record<string, string> = {}) {
 	};
 }
 
-/** What the Gauzy API answers for a self-hosted installation over its licence. */
+/** What a Gauzy API of an earlier version answers for an installation with more members than its licence names. */
 const OVER = {
 	selfHosted: true,
 	connectAvailable: true,
@@ -55,7 +46,10 @@ const OVER = {
 	}
 };
 
-/** The same installation with no licence and no connection. */
+/** The same installation as the Gauzy API answers today: its members, and no number to compare them with. */
+const LICENSED = { ...OVER, state: 'covered', notice: null, members: { ...OVER.members, covered: null } };
+
+/** An installation with no licence and no connection, asked from an earlier version. */
 const NO_LICENCE = {
 	...OVER,
 	connected: false,
@@ -65,28 +59,43 @@ const NO_LICENCE = {
 	notice: { kind: 'no_licence', members: 31, covered: 25, extra: 6 }
 };
 
-const over: ILicenceNotice = { kind: 'over_licence', members: 27, covered: 25, extra: 2 };
-const none: ILicenceNotice = { kind: 'no_licence', members: 31, covered: 25, extra: 6 };
-
 describe('parseLicenceSummary', () => {
-	it('reads the summary of an installation over its licence, and leaves the certificate ids behind', () => {
-		const summary = parseLicenceSummary({ ...OVER, somethingNew: 'x' }) as ILicenceSummary;
+	it('reads the summary of an installation with a licence, and leaves the certificate ids behind', () => {
+		const summary = parseLicenceSummary({ ...LICENSED, somethingNew: 'x' }) as ILicenceSummary;
 
-		expect(summary.state).toBe('over');
-		expect(summary.members).toEqual({ used: 27, employees: 25, agents: 2, covered: 25 });
-		expect(summary.notice).toEqual(over);
-		expect(summary.pricing).toEqual({ includedMembers: 25, additionalMemberMonthlyUsd: 5 });
+		expect(summary.state).toBe('covered');
+		expect(summary.members).toEqual({ used: 27, employees: 25, agents: 2 });
 		expect(summary.licence).toEqual({ planCode: 'team', tier: 'team', status: 'valid' });
 		expect(JSON.stringify(summary)).not.toContain('lic_1');
 		expect(summary).not.toHaveProperty('somethingNew');
 	});
 
-	it('reads an installation without a licence: nothing covered, the notice of its kind', () => {
+	it('reads an installation without a licence: its members, and no licence', () => {
 		const summary = parseLicenceSummary(NO_LICENCE) as ILicenceSummary;
 
 		expect(summary.licence).toBeNull();
-		expect(summary.members.covered).toBeNull();
-		expect(summary.notice).toEqual(none);
+		expect(summary.members).toEqual({ used: 31, employees: 31, agents: 0 });
+	});
+
+	it('reads "over" of an earlier version as any other licence: no number of members is too many', () => {
+		expect(parseLicenceSummary(OVER)).toEqual(parseLicenceSummary(LICENSED));
+	});
+
+	it.each([
+		['over its licence', OVER],
+		['without a licence', NO_LICENCE]
+	])('leaves the members notice and the price of an earlier version behind (%s)', (_name, answer) => {
+		const summary = parseLicenceSummary(answer);
+
+		expect(summary).not.toHaveProperty('notice');
+		expect(summary).not.toHaveProperty('pricing');
+		expect(summary?.members).not.toHaveProperty('covered');
+	});
+
+	it('needs no price in the answer', () => {
+		const summary = parseLicenceSummary({ ...LICENSED, pricing: undefined, notice: undefined });
+
+		expect(summary?.members.used).toBe(27);
 	});
 
 	it.each([
@@ -99,7 +108,6 @@ describe('parseLicenceSummary', () => {
 		expect(summary).toBe(CLOUD_LICENCE_SUMMARY);
 		expect(isCloudAnswer(summary)).toBe(true);
 		expect(isShowable(summary)).toBe(false);
-		expect(summary.notice).toBeNull();
 	});
 
 	it.each([
@@ -110,70 +118,15 @@ describe('parseLicenceSummary', () => {
 		['an unknown state', { ...OVER, state: 'blocked' }],
 		['no members', { ...OVER, members: undefined }],
 		['a negative count', { ...OVER, members: { ...OVER.members, used: -1 } }],
-		['a count that is not a whole number', { ...OVER, members: { ...OVER.members, used: 27.5 } }],
-		['no pricing', { ...OVER, pricing: null }],
-		['a price that is not a number', { ...OVER, pricing: { includedMembers: 25, additionalMemberMonthlyUsd: '5' } }]
+		['a count that is not a whole number', { ...OVER, members: { ...OVER.members, used: 27.5 } }]
 	])('answers null for %s', (_name, answer) => {
 		expect(parseLicenceSummary(answer)).toBeNull();
-	});
-
-	it('drops a notice it cannot read instead of the whole summary', () => {
-		const summary = parseLicenceSummary({ ...OVER, notice: { kind: 'pay_now', members: 27 } }) as ILicenceSummary;
-
-		expect(summary.state).toBe('over');
-		expect(summary.notice).toBeNull();
 	});
 
 	it('keeps an address only when it is text', () => {
 		const summary = parseLicenceSummary({ ...OVER, links: { connect: 7, addMembers: null } }) as ILicenceSummary;
 
 		expect(summary.links).toEqual({ connect: '', addMembers: '', pricing: '' });
-	});
-});
-
-describe('a licence that counts no members (members.covered: null)', () => {
-	/**
-	 * The Gauzy API's contract: with a licence, `covered` is `null` for an unlimited plan and for a document
-	 * that names no number or expired. Its own settings offer no "Add members" then.
-	 */
-	const UNCOUNTED = { ...OVER, state: 'covered', notice: null, members: { ...OVER.members, covered: null } };
-
-	it('offers no "Add members": there is nothing to add members to', () => {
-		const summary = parseLicenceSummary(UNCOUNTED) as ILicenceSummary;
-
-		expect(hasLicence(summary)).toBe(true);
-		expect(summary.members.covered).toBeNull();
-		expect(licenceActionOf(summary)).toBeNull();
-	});
-
-	it('says nothing about being over it, whatever the number of members', () => {
-		const summary = parseLicenceSummary({
-			...UNCOUNTED,
-			members: { used: 5000, employees: 4990, agents: 10, covered: null }
-		}) as ILicenceSummary;
-
-		expect(summary.notice).toBeNull();
-		expect(shouldShowNotice(summary.notice, {}, NOW)).toBe(false);
-	});
-
-	it('drops an "over the licence" notice from an answer that names no number: it contradicts itself', () => {
-		// The Gauzy API never answers `over` without a number; this is what an answer that did comes down to
-		const claimed = parseLicenceSummary({
-			...OVER,
-			members: { ...OVER.members, covered: null }
-		}) as ILicenceSummary;
-
-		expect(claimed.notice).toBeNull();
-		expect(shouldShowNotice(claimed.notice, {}, NOW)).toBe(false);
-		expect(licenceActionOf(claimed)).toBeNull();
-	});
-
-	it('keeps the notice of an installation without a licence, whose `covered` is null as well', () => {
-		const summary = parseLicenceSummary(NO_LICENCE) as ILicenceSummary;
-
-		expect(summary.members.covered).toBeNull();
-		expect(summary.notice).toEqual(none);
-		expect(licenceActionOf(summary)?.kind).toBe('see_licences');
 	});
 });
 
@@ -193,9 +146,9 @@ describe('what the Licence section says', () => {
 		expect(licencePlanOf(free)).toBe('');
 	});
 
-	it('offers "Add members" with a licence, "See licences" without one, each at the address of the answer', () => {
-		expect(licenceActionOf(parseLicenceSummary(OVER) as ILicenceSummary)).toEqual({
-			kind: 'add_members',
+	it('offers "Manage" with a licence, "See licences" without one, each at the address of the answer', () => {
+		expect(licenceActionOf(parseLicenceSummary(LICENSED) as ILicenceSummary)).toEqual({
+			kind: 'manage',
 			address: 'https://app.ever.co/o/acme/billing'
 		});
 		expect(licenceActionOf(parseLicenceSummary(NO_LICENCE) as ILicenceSummary)).toEqual({
@@ -204,21 +157,18 @@ describe('what the Licence section says', () => {
 		});
 	});
 
-	it('offers nothing where the licence covers any number of members, or on the cloud', () => {
-		const unlimited = parseLicenceSummary({
-			...OVER,
-			state: 'covered',
-			notice: null,
-			members: { ...OVER.members, covered: null }
-		}) as ILicenceSummary;
+	it.each([1, 25, 40, 5000])('offers the same action with a licence and %i members', (used) => {
+		const members = { used, employees: used, agents: 0, covered: 25 };
+		const summary = parseLicenceSummary({ ...OVER, members }) as ILicenceSummary;
 
-		expect(licenceActionOf(unlimited)).toBeNull();
-		expect(licenceActionOf(CLOUD_LICENCE_SUMMARY)).toBeNull();
+		expect(licenceActionOf(summary)).toEqual({
+			kind: 'manage',
+			address: 'https://app.ever.co/o/acme/billing'
+		});
 	});
 
-	it('names the action of each kind of notice', () => {
-		expect(noticeActionKindOf(over)).toBe('add_members');
-		expect(noticeActionKindOf(none)).toBe('see_licences');
+	it('offers nothing on the cloud', () => {
+		expect(licenceActionOf(CLOUD_LICENCE_SUMMARY)).toBeNull();
 	});
 
 	it.each([
@@ -230,117 +180,6 @@ describe('what the Licence section says', () => {
 		['a path', '/billing']
 	])('shows no address for %s', (_name, address) => {
 		expect(shownAddressOf(address)).toBe('');
-	});
-
-	it('writes a price as the language does, without cents on a whole amount', () => {
-		expect(formatUsdPrice(5, 'en')).toBe('$5');
-		expect(formatUsdPrice(4.5, 'en')).toBe('$4.50');
-		expect(formatUsdPrice(5, 'not a locale')).toBe('$5');
-	});
-});
-
-describe('when the members notice shows', () => {
-	it('shows a notice with a gap that was never dismissed', () => {
-		expect(shouldShowNotice(over, {}, NOW)).toBe(true);
-		expect(shouldShowNotice(none, {}, NOW)).toBe(true);
-	});
-
-	it('shows nothing without a notice, or without a gap', () => {
-		expect(shouldShowNotice(null, {}, NOW)).toBe(false);
-		expect(shouldShowNotice(undefined, {}, NOW)).toBe(false);
-		expect(shouldShowNotice({ ...over, extra: 0 }, {}, NOW)).toBe(false);
-	});
-
-	it('stays away for 30 days after it is dismissed, even when the gap grows', () => {
-		const dismissals = { over_licence: { at: NOW, extra: 2 } };
-
-		expect(shouldShowNotice({ ...over, extra: 2 }, dismissals, NOW + 29 * DAY)).toBe(false);
-		expect(shouldShowNotice({ ...over, extra: 9 }, dismissals, NOW + 29 * DAY)).toBe(false);
-		expect(shouldShowNotice({ ...over, extra: 9 }, dismissals, NOW + NOTICE_DISMISSAL_MS - 1)).toBe(false);
-	});
-
-	it('comes back after 30 days only if the gap grew', () => {
-		const dismissals = { over_licence: { at: NOW, extra: 2 } };
-		const later = NOW + NOTICE_DISMISSAL_MS;
-
-		expect(shouldShowNotice({ ...over, extra: 2 }, dismissals, later)).toBe(false);
-		expect(shouldShowNotice({ ...over, extra: 1 }, dismissals, later + 300 * DAY)).toBe(false);
-		expect(shouldShowNotice({ ...over, extra: 3 }, dismissals, later)).toBe(true);
-	});
-
-	it('keeps each kind of notice apart: dismissing one says nothing of the other', () => {
-		const dismissals = { over_licence: { at: NOW, extra: 2 } };
-
-		expect(shouldShowNotice(over, dismissals, NOW + DAY)).toBe(false);
-		expect(shouldShowNotice(none, dismissals, NOW + DAY)).toBe(true);
-	});
-});
-
-describe('dismissing', () => {
-	it('records the moment and the gap, per kind, under the person own key', () => {
-		const storage = memoryStorage();
-
-		dismissNotice(storage, 'user-1', over, NOW);
-		const dismissals = dismissNotice(storage, 'user-1', none, NOW + DAY);
-
-		expect(dismissals).toEqual({
-			over_licence: { at: NOW, extra: 2 },
-			no_licence: { at: NOW + DAY, extra: 6 }
-		});
-		expect([...storage.items.keys()]).toEqual([dismissalsKeyOf('user-1')]);
-		expect(readDismissals(storage, 'user-1')).toEqual(dismissals);
-	});
-
-	it('is one person own: another person on the same browser still sees the notice', () => {
-		const storage = memoryStorage();
-
-		dismissNotice(storage, 'user-1', over, NOW);
-
-		expect(shouldShowNotice(over, readDismissals(storage, 'user-1'), NOW + DAY)).toBe(false);
-		expect(readDismissals(storage, 'user-2')).toEqual({});
-		expect(shouldShowNotice(over, readDismissals(storage, 'user-2'), NOW + DAY)).toBe(true);
-	});
-
-	it.each([
-		['broken JSON', '{'],
-		['a list', '[1,2]'],
-		['a number', '7'],
-		['records of another shape', '{"over_licence":{"at":"yesterday"},"no_licence":7}']
-	])('reads %s as nothing dismissed', (_name, stored) => {
-		const storage = memoryStorage({ [dismissalsKeyOf('user-1')]: stored });
-
-		expect(readDismissals(storage, 'user-1')).toEqual({});
-		expect(parseDismissals(stored)).toEqual({});
-	});
-
-	it('reads a stored record as it is handed over (by another tab), keeping only the kinds it knows', () => {
-		const record = JSON.stringify({
-			over_licence: { at: NOW, extra: 2, by: 'someone' },
-			no_licence: { at: NOW + DAY, extra: 6 },
-			pay_now: { at: NOW, extra: 1 }
-		});
-
-		expect(parseDismissals(record)).toEqual({
-			over_licence: { at: NOW, extra: 2 },
-			no_licence: { at: NOW + DAY, extra: 6 }
-		});
-		expect(parseDismissals(null)).toEqual({});
-		expect(parseDismissals('')).toEqual({});
-	});
-
-	it('answers the dismissal where the browser stores nothing, so the notice hides for the visit', () => {
-		const refusing = {
-			getItem: () => {
-				throw new Error('blocked');
-			},
-			setItem: () => {
-				throw new Error('blocked');
-			}
-		};
-
-		expect(dismissNotice(refusing, 'user-1', over, NOW)).toEqual({ over_licence: { at: NOW, extra: 2 } });
-		expect(dismissNotice(null, 'user-1', over, NOW)).toEqual({ over_licence: { at: NOW, extra: 2 } });
-		expect(readDismissals(refusing, 'user-1')).toEqual({});
 	});
 });
 

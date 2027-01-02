@@ -32,15 +32,13 @@ jest.mock('@/core/constants/config/constants', () => ({
 
 import { useLicenceSummary } from './use-licence-summary';
 
-const OVER = parseLicenceSummary({
+const LICENSED = parseLicenceSummary({
 	selfHosted: true,
 	connectAvailable: true,
 	connected: true,
 	licence: { ids: [], planCode: 'team', tier: 'team', status: 'valid' },
-	members: { used: 27, employees: 25, agents: 2, covered: 25 },
-	state: 'over',
-	notice: { kind: 'over_licence', members: 27, covered: 25, extra: 2 },
-	pricing: { includedMembers: 25, additionalMemberMonthlyUsd: 5 },
+	members: { used: 27, employees: 25, agents: 2 },
+	state: 'covered',
 	links: { connect: '', addMembers: 'https://app.ever.co/billing', pricing: 'https://ever.team/pricing' }
 });
 
@@ -56,7 +54,7 @@ beforeEach(() => {
 	mockToken = 'person-token';
 	mockIsDemo = false;
 	mockRead.mockReset();
-	mockRead.mockResolvedValue(OVER);
+	mockRead.mockResolvedValue(LICENSED);
 });
 
 describe('useLicenceSummary', () => {
@@ -68,7 +66,7 @@ describe('useLicenceSummary', () => {
 			const { result } = renderHook(() => useLicenceSummary(), { wrapper });
 
 			await waitFor(() => expect(result.current).not.toBeNull());
-			expect(result.current).toEqual({ userId: 'user-1', summary: OVER });
+			expect(result.current).toEqual(LICENSED);
 			expect(mockRead).toHaveBeenCalledTimes(1);
 		}
 	);

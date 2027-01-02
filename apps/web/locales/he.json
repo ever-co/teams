@@ -8575,18 +8575,15 @@
 		"PLAN_EXPIRED": "{plan} (פג תוקף)",
 		"MEMBERS_LABEL": "חברים",
 		"MEMBERS": "{members, plural, one {חבר אחד} two {שני חברים} other {# חברים}}",
-		"MEMBERS_COVERED": "{members, plural, one {חבר אחד} two {שני חברים} other {# חברים}}, הרישיון מכסה {covered, number}",
 		"MEMBERS_COUNTED": "אנשים פעילים: {employees, number} · סוכנים פעילים: {agents, number}",
-		"ADD_MEMBERS": "הוספת חברים",
+		"MANAGE": "ניהול ב-Ever Platform",
 		"SEE_LICENCES": "הצגת הרישיונות",
 		"ADDRESS_HINT": "פתחו את הכתובת בכרטיסייה חדשה, או העתיקו אותה",
 		"OPEN": "פתיחה",
 		"OPENS_IN_NEW_TAB": "נפתח בכרטיסייה חדשה",
 		"COPY_ADDRESS": "העתקת הכתובת",
 		"ADDRESS_COPIED": "הכתובת הועתקה",
-		"ADDRESS_NOT_COPIED": "לא ניתן היה להעתיק את הכתובת. סמנו אותה והעתיקו ידנית.",
-		"NOTICE_OVER": "יש לכם {members, plural, one {חבר אחד} two {שני חברים} other {# חברים}}. הרישיון שלכם מכסה {covered, number}. הוסיפו {extra, plural, one {חבר אחד} two {שני חברים} other {# חברים}}: {price} לחבר לחודש.",
-		"NOTICE_NO_LICENCE": "יש לכם {members, plural, one {חבר אחד} two {שני חברים} other {# חברים}}. חינם תחת AGPL. משתמשים בו בעסק? רישיון מכסה {covered, plural, one {חבר אחד} two {שני חברים} other {# חברים}}, ועוד {price} לחודש לכל חבר נוסף."
+		"ADDRESS_NOT_COPIED": "לא ניתן היה להעתיק את הכתובת. סמנו אותה והעתיקו ידנית."
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "קריאה בלבד",

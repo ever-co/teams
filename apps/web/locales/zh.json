@@ -8575,18 +8575,15 @@
 		"PLAN_EXPIRED": "{plan}（已过期）",
 		"MEMBERS_LABEL": "成员",
 		"MEMBERS": "{members, plural, other {# 名成员}}",
-		"MEMBERS_COVERED": "{members, plural, other {# 名成员}}，许可证涵盖 {covered, number} 名",
 		"MEMBERS_COUNTED": "活跃人员：{employees, number} · 活跃智能体：{agents, number}",
-		"ADD_MEMBERS": "添加成员",
+		"MANAGE": "在 Ever Platform 上管理",
 		"SEE_LICENCES": "查看许可证",
 		"ADDRESS_HINT": "在新标签页中打开地址，或复制地址",
 		"OPEN": "打开",
 		"OPENS_IN_NEW_TAB": "将在新标签页中打开",
 		"COPY_ADDRESS": "复制地址",
 		"ADDRESS_COPIED": "地址已复制",
-		"ADDRESS_NOT_COPIED": "无法复制地址，请选中后手动复制。",
-		"NOTICE_OVER": "你有 {members, plural, other {# 名成员}}。你的许可证涵盖 {covered, number} 名。请添加 {extra, plural, other {# 名成员}}：每名成员每月 {price}。",
-		"NOTICE_NO_LICENCE": "你有 {members, plural, other {# 名成员}}。基于 AGPL 免费使用。用于公司业务？一份许可证涵盖 {covered, plural, other {# 名成员}}，每增加一名成员每月 {price}。"
+		"ADDRESS_NOT_COPIED": "无法复制地址，请选中后手动复制。"
 	},
 	"sharedReport": {
 		"READ_ONLY_BADGE": "只读",
