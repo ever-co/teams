@@ -12,6 +12,7 @@ import {
 	type DemoAccountCredentials
 } from '@/core/lib/demo/demo-accounts';
 import { TStatusItem } from '@/core/types/interfaces/task/task-card';
+import { parseTermsUpdate } from '@/core/lib/terms/terms-update';
 
 export const BREAKPOINTS = {
 	MOBILE: 768
@@ -436,6 +437,19 @@ export const TERMS_LINK = optionalBranding(
 export const PRIVACY_POLICY_LINK = optionalBranding(
 	readRuntimeEnv('PRIVACY_POLICY_LINK') || process.env.PRIVACY_POLICY_LINK || 'https://ever.team/privacy'
 );
+
+/**
+ * The new version of the Terms this deployment announces to its signed-in members, or null: nothing is announced unless
+ * the operator sets all three.
+ */
+export const TERMS_UPDATE = parseTermsUpdate({
+	version:
+		readRuntimeEnv('NEXT_PUBLIC_TERMS_UPDATE_NOTICE_VERSION') || process.env.NEXT_PUBLIC_TERMS_UPDATE_NOTICE_VERSION,
+	publishedOn:
+		readRuntimeEnv('NEXT_PUBLIC_TERMS_UPDATE_NOTICE_DATE') || process.env.NEXT_PUBLIC_TERMS_UPDATE_NOTICE_DATE,
+	changesUrl:
+		readRuntimeEnv('NEXT_PUBLIC_TERMS_UPDATE_NOTICE_URL') || process.env.NEXT_PUBLIC_TERMS_UPDATE_NOTICE_URL
+});
 
 /**
  * Which footer links the operator set, as opposed to the built-in Ever defaults above. Pages the egress audit's UI
