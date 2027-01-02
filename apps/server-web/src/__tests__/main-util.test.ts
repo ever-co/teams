@@ -3,7 +3,7 @@
  */
 import path from 'path';
 import url from 'url';
-import { isAppPage, isExternalLink, pickServerSettings } from '../main/util';
+import { everPlatformServerEnv, isAppPage, isExternalLink, pickServerSettings } from '../main/util';
 
 /**
  * Every window of the desktop wrapper has the preload, which reaches the main process (settings, server restart, file
@@ -66,5 +66,25 @@ describe('the server settings passed on to the web server', () => {
   it('answers nothing for no settings', () => {
     expect(pickServerSettings(undefined)).toEqual({});
     expect(pickServerSettings(null)).toEqual({});
+  });
+});
+
+describe('what the app sets for its web server', () => {
+  it('turns the Ever Platform section on by default', () => {
+    expect(everPlatformServerEnv({})).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'true' });
+    expect(everPlatformServerEnv({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: '  ' })).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'true' });
+  });
+
+  it('keeps a value the app was launched with', () => {
+    expect(everPlatformServerEnv({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'false' })).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'false' });
+  });
+
+  it('trims the launch value, which the web server reads only as an exact true or false', () => {
+    expect(everPlatformServerEnv({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: ' false ' })).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'false' });
+    expect(everPlatformServerEnv({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: '  true  ' })).toEqual({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'true' });
+  });
+
+  it('is not something the settings forms can store or change', () => {
+    expect(pickServerSettings({ NEXT_PUBLIC_EVER_CONNECT_ENABLED: 'false' })).toEqual({});
   });
 });

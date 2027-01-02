@@ -78,6 +78,27 @@ export function pickServerSettings(settings: Record<string, any> | null | undefi
   return picked;
 }
 
+/**
+ * What this app sets for the Ever Teams web server it runs, after the stored settings.
+ *
+ * `NEXT_PUBLIC_EVER_CONNECT_ENABLED`: `true` unless the app was launched with a value of its own (an operator's
+ * `false` stays). It shows Settings > Team > Ever Platform: whether the installation is connected to Ever Platform
+ * and, once it is, the organization's link. The settings forms cannot set this switch (`pickServerSettings`), so the
+ * section never showed in this app. It only makes the section and this web server's `/api/ever-connect/*` routes
+ * available: they forward to the Gauzy API this app is set to (never an Ever host, and never the installation's own
+ * connect or disconnect routes), and that API's Ever Platform module sends nothing before its operator connects.
+ *
+ * The launch value is trimmed (the web server reads only an exact `true` or `false`), and otherwise passed on as
+ * typed: the web server keeps the section off, and logs it once, for anything but `true`.
+ *
+ * @param launch The environment the app was launched with.
+ */
+export function everPlatformServerEnv(launch: Record<string, string | undefined> = process.env): Record<string, string> {
+  const raw = launch['NEXT_PUBLIC_EVER_CONNECT_ENABLED'];
+  const own = typeof raw === 'string' ? raw.trim() : '';
+  return { NEXT_PUBLIC_EVER_CONNECT_ENABLED: own !== '' ? own : 'true' };
+}
+
 /** Keys whose values a log must not carry: the server's session secret, and any token or password. */
 const SECRET_KEY = /secret|token|password/i;
 
