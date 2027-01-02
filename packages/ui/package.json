@@ -15,7 +15,7 @@
 		"./styles.css": "./dist/styles.css"
 	},
 	"sideEffects": false,
-	"license": "AGPL-3.0",
+	"license": "Apache-2.0",
 	"files": [
 		"dist/**"
 	],

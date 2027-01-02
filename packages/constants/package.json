@@ -10,7 +10,7 @@
 		"dev": "tsc --project tsconfig.json --traceResolution --watch",
 		"lint:errors": "eslint src --ext .ts --quiet"
 	},
-	"license": "AGPL-3.0",
+	"license": "Apache-2.0",
 	"dependencies": {
 		"@ever-teams/toolkit-types": "*",
 		"@ever-teams/types": "*"

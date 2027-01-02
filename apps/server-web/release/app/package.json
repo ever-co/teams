@@ -2,7 +2,7 @@
     "name": "ever-teams-server-web",
     "version": "0.1.0",
     "description": "Ever Teams Server Web",
-    "license": "AGPL-3.0",
+    "license": "Apache-2.0",
     "author": {
         "name": "Ever Co. LTD",
         "email": "ever@ever.co",
