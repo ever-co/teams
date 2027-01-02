@@ -134,6 +134,7 @@ describe('applyNoiseFilter', () => {
 
 			await expect(apply(track, false)).resolves.toBe(true);
 
+			expect(track.restartTrack).toHaveBeenCalledTimes(2);
 			expect(track.restartTrack).toHaveBeenLastCalledWith(expect.objectContaining({ noiseSuppression: false }));
 		});
 
