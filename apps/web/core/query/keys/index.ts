@@ -1296,6 +1296,11 @@ export const queryKeys = {
 		summary: (tenantId: string | undefined | null, userId: string | undefined | null) =>
 			['licence', 'summary', tenantId ?? null, userId ?? null] as const
 	},
+	// The notice about new Terms of Service: one answer per person, announced version and language
+	terms: {
+		update: (userId: string | undefined | null, version: string, locale: string) =>
+			['terms', 'update', userId ?? null, version, locale] as const
+	},
 	// Writing help of the rich editors: whether the deployment holds its own AI key (no id, one answer per server)
 	editorAssist: {
 		availability: ['editor-assist', 'availability'] as const

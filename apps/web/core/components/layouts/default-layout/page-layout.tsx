@@ -15,6 +15,7 @@ import { LicenceMembersNotice } from './licence-members-notice';
 import { PageContentScroller } from './page-content-scroller';
 import { TimeZoneNotice } from './time-zone-notice';
 import { TabOrganizationNotice } from './tab-organization-notice';
+import { TermsUpdateNotice } from './terms-update-notice';
 
 type PageLayoutProps = PropsWithChildren<{
 	/** Updates the browser tab title ("title | APP_NAME"). */
@@ -119,6 +120,7 @@ export function PageLayout({
 		timeZoneNotice = (
 			<>
 				<TabOrganizationNotice className={STACKED_NOTICE} />
+				<TermsUpdateNotice className={STACKED_NOTICE} />
 				<TimeZoneNotice className={STACKED_NOTICE} />
 				{/* Last and quiet: a suggestion to the workspace's administrators, never a condition of anything */}
 				<LicenceMembersNotice className={STACKED_NOTICE} />

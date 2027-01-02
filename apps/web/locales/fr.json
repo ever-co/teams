@@ -8543,6 +8543,17 @@
 		"TYPE_BREAK": "Pause",
 		"BREAK_HINT": "Une pause n'est jamais facturable et ne compte jamais comme temps travaillé."
 	},
+	"termsUpdateNotice": {
+		"TITLE": "Nos Conditions d'utilisation ont changé",
+		"IN_FORCE": "Vos Conditions actuelles restent en vigueur jusqu'à ce que vous acceptiez les nouvelles, ou jusqu'au {date}.",
+		"READ": "Lire les nouvelles Conditions",
+		"CHANGES": "Ce qui change",
+		"ACCEPT": "Accepter",
+		"ACCEPTING": "Acceptation…",
+		"LATER": "Plus tard",
+		"ACCEPT_FAILED": "Votre acceptation n'a pas pu être enregistrée. Veuillez réessayer.",
+		"OPENS_IN_NEW_TAB": "S'ouvre dans un nouvel onglet"
+	},
 	"tabOrganizationNotice": {
 		"TITLE": "Une autre organisation est ouverte dans un autre onglet",
 		"KEEPS_WORKING": "Cet onglet continue de travailler dans {organization}, avec son minuteur et ses pages.",

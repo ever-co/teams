@@ -1,15 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Notice } from '@/core/components/common/notice';
+import { NOTICE_QUIET_ACTION, Notice } from '@/core/components/common/notice';
 import { Button } from '@/core/components/duplicated-components/_button';
 import { Building } from '@/core/components/icons';
 import { useTabOrganization } from '@/core/hooks/auth/use-tab-organization';
 import { cn } from '@/core/lib/helpers';
-
-/** The quiet link of the notices, beside their main action. */
-const QUIET_ACTION =
-	'min-w-0 max-w-full cursor-pointer truncate rounded-sm text-xs font-medium text-muted-foreground underline decoration-foreground/25 underline-offset-2 outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50';
 
 /**
  * Says that another tab opened another organization (#5134). The organization and session cookies are shared by every
@@ -44,7 +40,7 @@ export function TabOrganizationNotice({ className }: Readonly<{ className?: stri
 		</>
 	);
 	const bringBack = canBringOwnOrganizationBack && (
-		<button type="button" onClick={bringOwnOrganizationBack} className={QUIET_ACTION}>
+		<button type="button" onClick={bringOwnOrganizationBack} className={NOTICE_QUIET_ACTION}>
 			{t('tabOrganizationNotice.BRING_BACK', { organization })}
 		</button>
 	);

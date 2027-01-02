@@ -37,6 +37,9 @@ jest.mock('./page-content-scroller', () => ({
 jest.mock('./time-zone-notice', () => ({
 	TimeZoneNotice: () => <div data-testid="time-zone-notice" />
 }));
+jest.mock('./terms-update-notice', () => ({
+	TermsUpdateNotice: () => <div data-testid="terms-update-notice" />
+}));
 // Says nothing while the tab works with the shared cookies (tab-organization-notice.test.tsx)
 jest.mock('./tab-organization-notice', () => ({
 	TabOrganizationNotice: () => null
@@ -84,6 +87,15 @@ describe('PageLayout time zone notice', () => {
 
 		rerender(<PageLayout notFound>page</PageLayout>);
 		expect(screen.queryByTestId('time-zone-notice')).toBeNull();
+	});
+
+	it('tells about new Terms at the same place, and only to a member in their own pages', () => {
+		const { rerender } = render(<PageLayout>page</PageLayout>);
+		const notice = screen.getByTestId('terms-update-notice');
+		expect(screen.getByTestId('global-header').contains(notice)).toBe(true);
+
+		rerender(<PageLayout publicTeam>page</PageLayout>);
+		expect(screen.queryByTestId('terms-update-notice')).toBeNull();
 	});
 
 	it("leaves the notice's height out of the header the timer rule reads", () => {

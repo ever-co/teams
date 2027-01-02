@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Notice } from '@/core/components/common/notice';
+import { NOTICE_QUIET_ACTION, Notice } from '@/core/components/common/notice';
 import { Button } from '@/core/components/duplicated-components/_button';
 import { Globe, Spinner } from '@/core/components/icons';
 import { useTimeZoneNotice } from '@/core/hooks/settings/use-time-zone-notice';
@@ -10,10 +10,6 @@ import { timeZoneLabelOf } from '@/core/lib/utils/settings-time-zone';
 import type { TimeZoneNotice as TTimeZoneNotice } from '@/core/lib/utils/time-zone-notice';
 
 type Translate = ReturnType<typeof useTranslations>;
-
-/** The quiet link of the notices, beside their main action. */
-const QUIET_ACTION =
-	'min-w-0 max-w-full cursor-pointer truncate rounded-sm text-xs font-medium text-muted-foreground underline decoration-foreground/25 underline-offset-2 outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50';
 
 function offsetLabelOf(offset: string, t: Translate): string {
 	return t('settings.preferences.UTC_OFFSET', { offset });
@@ -63,7 +59,7 @@ export function TimeZoneNotice({ className }: Readonly<{ className?: string }>) 
 	const actions = (
 		<span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
 			{notice.profileZone && (
-				<button type="button" onClick={keepProfileZone} disabled={isSaving} className={QUIET_ACTION}>
+				<button type="button" onClick={keepProfileZone} disabled={isSaving} className={NOTICE_QUIET_ACTION}>
 					{t('timeZoneNotice.KEEP', { zone: timeZoneLabelOf(notice.profileZone) })}
 				</button>
 			)}

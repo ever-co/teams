@@ -28,6 +28,8 @@ jest.mock('./global-header', () => ({
 		/>
 	)
 }));
+// Says nothing unless the deployment announces new Terms (terms-update-notice.test.tsx)
+jest.mock('./terms-update-notice', () => ({ TermsUpdateNotice: () => null }));
 // The time zone notice reads the signed-in user: its own test covers it
 jest.mock('./time-zone-notice', () => ({ TimeZoneNotice: () => null }));
 jest.mock('./tab-organization-notice', () => ({ TabOrganizationNotice: () => null }));

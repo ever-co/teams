@@ -8543,6 +8543,17 @@
 		"TYPE_BREAK": "Przerwa",
 		"BREAK_HINT": "Przerwa nigdy nie jest rozliczana i nigdy nie liczy się jako czas pracy."
 	},
+	"termsUpdateNotice": {
+		"TITLE": "Nasz Regulamin się zmienił",
+		"IN_FORCE": "Twój obecny Regulamin obowiązuje, dopóki nie zaakceptujesz nowego, lub do {date}.",
+		"READ": "Przeczytaj nowy Regulamin",
+		"CHANGES": "Co się zmienia",
+		"ACCEPT": "Akceptuję",
+		"ACCEPTING": "Akceptowanie…",
+		"LATER": "Później",
+		"ACCEPT_FAILED": "Nie udało się zapisać twojej akceptacji. Spróbuj ponownie.",
+		"OPENS_IN_NEW_TAB": "Otwiera się w nowej karcie"
+	},
 	"tabOrganizationNotice": {
 		"TITLE": "Inna organizacja jest otwarta w innej karcie",
 		"KEEPS_WORKING": "Ta karta nadal pracuje w {organization}, ze swoim licznikiem czasu i swoimi stronami.",

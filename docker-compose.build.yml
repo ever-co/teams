@@ -19,6 +19,10 @@ x-webapp-runtime-env: &webapp-runtime-env
   COMPANY_LINK: ${COMPANY_LINK:-https://ever.co}
   TERMS_LINK: ${TERMS_LINK:-https://ever.team/tos}
   PRIVACY_POLICY_LINK: ${PRIVACY_POLICY_LINK:-https://ever.team/privacy}
+  # A notice about new Terms for signed-in members; shown only when all three are set (.env.docker says how)
+  NEXT_PUBLIC_TERMS_UPDATE_NOTICE_VERSION: ${NEXT_PUBLIC_TERMS_UPDATE_NOTICE_VERSION:-}
+  NEXT_PUBLIC_TERMS_UPDATE_NOTICE_DATE: ${NEXT_PUBLIC_TERMS_UPDATE_NOTICE_DATE:-}
+  NEXT_PUBLIC_TERMS_UPDATE_NOTICE_URL: ${NEXT_PUBLIC_TERMS_UPDATE_NOTICE_URL:-}
   MAIN_PICTURE: ${MAIN_PICTURE:-/assets/cover/auth-bg-cover.png}
   MAIN_PICTURE_DARK: ${MAIN_PICTURE_DARK:-/assets/cover/auth-bg-cover-dark.png}
   # Site Metadata Variables

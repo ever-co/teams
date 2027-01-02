@@ -2105,12 +2105,17 @@ describe('Ever Teams feature surface preservation', () => {
 		// ever-gauzy #12344).
 		// 422 files and 540 verbs with a question to the approved company sources (/api/assistant/consultation GET and
 		// POST; #5994).
-		expect(routes.filter((value) => /\/route\.[jt]s$/.test(value))).toHaveLength(422);
+		// 425 files and 543 verbs with the notice for new Terms (/api/terms/pending GET, seen POST, accept POST; #6062).
+		expect(routes.filter((value) => /\/route\.[jt]s$/.test(value))).toHaveLength(425);
 		expect(
 			routes.filter((value) => /\/route\.[jt]s::(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(value))
-		).toHaveLength(540);
+		).toHaveLength(543);
 		expect(routes).toEqual(
 			expect.arrayContaining([
+				// Proxy mode twins of Gauzy's record of the Terms a person saw and accepted (#6062)
+				'apps/web/app/api/terms/pending/route.ts::GET',
+				'apps/web/app/api/terms/seen/route.ts::POST',
+				'apps/web/app/api/terms/accept/route.ts::POST',
 				// Proxy mode twin of Gauzy's e-mail verification status (#5677)
 				'apps/web/app/api/auth/verify/status/route.ts::GET',
 				// Proxy mode twins of Gauzy's embed credentials and allowed origins (ever-gauzy #12065, #12066; #5437)

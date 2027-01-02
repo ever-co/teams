@@ -4,6 +4,10 @@ import { cn } from '@/core/lib/helpers';
 import { Button } from '@/core/components/duplicated-components/_button';
 import { OrbTone, orbToneColor, ToastOrb } from './toast-orb';
 
+/** The quiet link of a notice, beside its main action or under its text. */
+export const NOTICE_QUIET_ACTION =
+	'min-w-0 max-w-full cursor-pointer truncate rounded-sm text-xs font-medium text-muted-foreground underline decoration-foreground/25 underline-offset-2 outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50';
+
 interface NoticeBaseProps {
 	tone: OrbTone;
 	glyph?: ReactNode;

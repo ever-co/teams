@@ -8543,6 +8543,17 @@
 		"TYPE_BREAK": "Pause",
 		"BREAK_HINT": "Eine Pause ist nie abrechenbar und zählt nie als Arbeitszeit."
 	},
+	"termsUpdateNotice": {
+		"TITLE": "Unsere Nutzungsbedingungen haben sich geändert",
+		"IN_FORCE": "Deine bisherigen Bedingungen gelten, bis du die neuen annimmst, oder bis zum {date}.",
+		"READ": "Neue Bedingungen lesen",
+		"CHANGES": "Was sich ändert",
+		"ACCEPT": "Annehmen",
+		"ACCEPTING": "Wird angenommen…",
+		"LATER": "Später",
+		"ACCEPT_FAILED": "Deine Zustimmung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+		"OPENS_IN_NEW_TAB": "Öffnet sich in einem neuen Tab"
+	},
 	"tabOrganizationNotice": {
 		"TITLE": "In einem anderen Tab ist eine andere Organisation geöffnet",
 		"KEEPS_WORKING": "Dieser Tab arbeitet weiter in {organization}, mit seinem Timer und seinen Seiten.",

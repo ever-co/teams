@@ -8543,6 +8543,17 @@
 		"TYPE_BREAK": "Descanso",
 		"BREAK_HINT": "Un descanso nunca es facturable ni cuenta como tiempo trabajado."
 	},
+	"termsUpdateNotice": {
+		"TITLE": "Nuestros Términos de servicio han cambiado",
+		"IN_FORCE": "Tus Términos actuales siguen vigentes hasta que aceptes los nuevos, o hasta el {date}.",
+		"READ": "Leer los nuevos Términos",
+		"CHANGES": "Qué cambia",
+		"ACCEPT": "Aceptar",
+		"ACCEPTING": "Aceptando…",
+		"LATER": "Más tarde",
+		"ACCEPT_FAILED": "No se pudo registrar tu aceptación. Inténtalo de nuevo.",
+		"OPENS_IN_NEW_TAB": "Se abre en una pestaña nueva"
+	},
 	"tabOrganizationNotice": {
 		"TITLE": "Hay otra organización abierta en otra pestaña",
 		"KEEPS_WORKING": "Esta pestaña sigue trabajando en {organization}, con su temporizador y sus páginas.",

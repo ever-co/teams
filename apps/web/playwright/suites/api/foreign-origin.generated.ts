@@ -1570,6 +1570,18 @@ export const foreignOriginRoutes: ForeignOriginRoute[] = [
 		file: 'apps/web/app/api/tenant/route.ts'
 	},
 	{
+		path: '/api/terms/accept',
+		verb: 'POST',
+		guard: 'proxy-helper',
+		file: 'apps/web/app/api/terms/accept/route.ts'
+	},
+	{
+		path: '/api/terms/seen',
+		verb: 'POST',
+		guard: 'proxy-helper',
+		file: 'apps/web/app/api/terms/seen/route.ts'
+	},
+	{
 		path: '/api/time-goals',
 		verb: 'POST',
 		guard: 'proxy-helper',

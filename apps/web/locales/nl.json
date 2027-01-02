@@ -8543,6 +8543,17 @@
 		"TYPE_BREAK": "Pauze",
 		"BREAK_HINT": "Een pauze is nooit factureerbaar en telt nooit als gewerkte tijd."
 	},
+	"termsUpdateNotice": {
+		"TITLE": "Onze Servicevoorwaarden zijn gewijzigd",
+		"IN_FORCE": "Je huidige voorwaarden blijven van kracht totdat je de nieuwe accepteert, of tot {date}.",
+		"READ": "Lees de nieuwe voorwaarden",
+		"CHANGES": "Wat er verandert",
+		"ACCEPT": "Accepteren",
+		"ACCEPTING": "Bezig met accepteren…",
+		"LATER": "Later",
+		"ACCEPT_FAILED": "Je acceptatie kon niet worden vastgelegd. Probeer het opnieuw.",
+		"OPENS_IN_NEW_TAB": "Opent in een nieuw tabblad"
+	},
 	"tabOrganizationNotice": {
 		"TITLE": "Er is een andere organisatie geopend in een ander tabblad",
 		"KEEPS_WORKING": "Dit tabblad blijft werken in {organization}, met zijn timer en zijn pagina’s.",
