@@ -830,5 +830,29 @@
 	{
 		"id": "removed:navigation:packages/toolkit/builder/components/auth/authentication.tsx::router.push=<dynamic:returnUrl>::#1",
 		"reason": "The return address comes from the URL, so it goes through returnPathOf first. The push stays: router.push(returnPathOf(returnUrl, window.location.origin))."
+	},
+	{
+		"id": "removed:testNames:apps/web/core/components/layouts/default-layout/licence-members-notice.test.tsx::says an installation without a licence and more than 25 members, in the exact words, with \"See licences\"::#1",
+		"reason": "Renamed to 'says an installation without a licence and more than 25 members, in the exact words, with \"See memberships\"' with the new wording of the paid plans: the same check."
+	},
+	{
+		"id": "removed:testNames:apps/web/core/components/settings/pages/workspace/workspace-licence-section.test.tsx::shows a connected workspace on the free plan as free under AGPL::#1",
+		"reason": "Renamed to 'shows a connected workspace on the free plan as free and open source' with the new wording of the paid plans: the same check."
+	},
+	{
+		"id": "removed:testNames:apps/web/core/components/settings/pages/workspace/workspace-licence-section.test.tsx::shows a licence that counts no members by its plan and its members: no \"licence covers\", no action::#1",
+		"reason": "Renamed to 'shows a licence that counts no members by its plan and its members: no \"membership covers\", no action' with the new wording of the paid plans: the same check."
+	},
+	{
+		"id": "removed:testNames:apps/web/core/components/settings/pages/workspace/workspace-licence-section.test.tsx::shows a workspace over its licence: connected, its plan, \"N members, licence covers M\", and \"Add members\"::#1",
+		"reason": "Renamed to 'shows a workspace over its licence: connected, its plan, \"N members, membership covers M\", and \"Add members\"' with the new wording of the paid plans: the same check."
+	},
+	{
+		"id": "removed:testNames:apps/web/core/components/settings/pages/workspace/workspace-licence-section.test.tsx::shows a workspace without a licence: not connected, free under AGPL, its members, and \"See licences\"::#1",
+		"reason": "Renamed to 'shows a workspace without a licence: not connected, free and open source, its members, and \"See memberships\"' with the new wording of the paid plans: the same check."
+	},
+	{
+		"id": "removed:testNames:apps/web/core/lib/licence/licence-suggestions.test.ts::offers \"Add members\" with a licence, \"See licences\" without one, each at the address of the answer::#1",
+		"reason": "Renamed to 'offers \"Add members\" with a licence, \"See memberships\" without one, each at the address of the answer' with the new wording of the paid plans: the same check."
 	}
 ]

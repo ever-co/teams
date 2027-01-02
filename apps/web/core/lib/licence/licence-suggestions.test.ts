@@ -193,7 +193,7 @@ describe('what the Licence section says', () => {
 		expect(licencePlanOf(free)).toBe('');
 	});
 
-	it('offers "Add members" with a licence, "See licences" without one, each at the address of the answer', () => {
+	it('offers "Add members" with a licence, "See memberships" without one, each at the address of the answer', () => {
 		expect(licenceActionOf(parseLicenceSummary(OVER) as ILicenceSummary)).toEqual({
 			kind: 'add_members',
 			address: 'https://app.ever.co/o/acme/billing'

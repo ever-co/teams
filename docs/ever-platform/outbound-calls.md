@@ -23,7 +23,7 @@ Notes:
 - Call 7 only informs. A self-hosted workspace works in full with no account, no licence and no connection,
   for any number of members: nothing in the app reads the summary to refuse, disable or limit anything. Its
   administrators see one dismissible notice when the workspace has more members than its licence covers (or
-  more than a licence includes, when it has none), and a read-only *Licence* section in *Settings → Workspace*.
+  more than a licence includes, when it has none), and a read-only *Membership* section in *Settings → Workspace*.
 - Whether Ever operates the deployment is never read from `NEXT_PUBLIC_WEB_APP_URL` or the branding links:
   their defaults name Ever's hosted app, on a self-hosted installation too (`docker-compose.yml`). Such an
   installation asks its own Gauzy API, which says "cloud" itself where Ever operates it. The address of the
@@ -34,7 +34,7 @@ Notes:
   an address as text, with a button that copies it and a button that opens it, never as a link, image or form
   target: no page of a self-hosted app refers to an Ever host because of it, and the browser requests nothing
   from one while the page is only shown.
-- *Open*, beside that address in the *Licence* section, opens it in a new tab when a person presses it, and at
+- *Open*, beside that address in the *Membership* section, opens it in a new tab when a person presses it, and at
   no other time. The new tab gets no handle on the app's page and is not told which page it was opened from;
   the address carries no token and no e-mail address.
 - Calls 2 to 7 go to the Gauzy API the web app already uses for everything else. The web app never calls Ever

@@ -14,7 +14,7 @@
 	},
 	"name": "@ever-teams/mobile",
 	"version": "0.2.0",
-	"license": "GPL-3.0",
+	"license": "Apache-2.0",
 	"author": {
 		"name": "Ever Co. LTD",
 		"email": "ever@ever.co",

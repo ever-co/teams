@@ -209,7 +209,7 @@ export function shownAddressOf(address: string): string {
  * - none for an installation with a licence and `members.covered: null` (an unlimited plan, or a document that
  *   names no number or expired): there is nothing to add members to. The Gauzy API's own settings offer no
  *   "Add members" there either;
- * - "See licences" for an installation without a licence;
+ * - "See memberships" for an installation without a licence;
  * - none where the address is missing.
  */
 export function licenceActionOf(summary: ILicenceSummary): LicenceAction | null {
@@ -227,7 +227,7 @@ export function licenceActionOf(summary: ILicenceSummary): LicenceAction | null 
 	return { kind, address: shown };
 }
 
-/** The action a notice names: over a licence "Add members", without one "See licences". */
+/** The action a notice names: over a licence "Add members", without one "See memberships". */
 export function noticeActionKindOf(notice: ILicenceNotice): LicenceActionKind {
 	return notice.kind === 'over_licence' ? 'add_members' : 'see_licences';
 }

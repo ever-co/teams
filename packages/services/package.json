@@ -1,7 +1,7 @@
 {
 	"name": "@ever-teams/services",
 	"version": "0.1.0",
-	"license": "AGPL-3.0",
+	"license": "Apache-2.0",
 	"description": "Ever Teams API services for internal use",
 	"private": true,
 	"main": "./dist/index.js",

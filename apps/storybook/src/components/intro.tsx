@@ -243,7 +243,7 @@ function App() {
 				<hr className="my-8" />
 
 				<div className="text-center p-8 bg-slate-100  rounded-lg my-8">
-					<p className="text-slate-600 ">Built with ❤️ by the Ever Co. team • Licensed under AGPL-3.0</p>
+					<p className="text-slate-600 ">Built with ❤️ by the Ever Co. team • Licensed under Apache-2.0</p>
 				</div>
 			</div>
 		</div>
