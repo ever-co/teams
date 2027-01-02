@@ -7,9 +7,8 @@ export const activeLanguageIdState = atom<string | null>(null);
 
 export const languagesFetchingState = atom<boolean>(false);
 
-export const activeLanguageState = atom<ILanguageItemList | null>((get) => {
-	const languages = get(languageListState);
-	const activeId = get(activeLanguageIdState);
-	return languages.find((language) => language.code === activeId) || languages[0] || null;
-});
+/** The language whose code is active, else the first one listed, else none. */
+export const activeLanguageState = atom<ILanguageItemList | null>(
+	(get) => get(languageListState).find(({ code }) => code === get(activeLanguageIdState)) ?? get(languageListState)[0] ?? null
+);
 export const currentLanguageState = atom('en');

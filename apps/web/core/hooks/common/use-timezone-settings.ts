@@ -1,32 +1,27 @@
 'use client';
 
-import { setActiveTimezoneCookie } from '@/core/lib/helpers/index';
-import { activeTimezoneState, timezoneListState, activeTimezoneIdState, timezonesFetchingState } from '@/core/stores';
 import { useCallback } from 'react';
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
+import { setActiveTimezoneCookie } from '@/core/lib/helpers/index';
+import { activeTimezoneIdState, activeTimezoneState, timezoneListState, timezonesFetchingState } from '@/core/stores';
 
+/**
+ * Time zone preference of the signed-in user: the known zones, the active one, and a setter that writes both the
+ * store and the cookie (so the server renders the same zone on the next request).
+ */
 export function useTimezoneSettings() {
-	const [timezones] = useAtom(timezoneListState);
+	const timezones = useAtomValue(timezoneListState);
+	const timezonesFetching = useAtomValue(timezonesFetchingState);
 	const activeTimezone = useAtomValue(activeTimezoneState);
-	const [, setActiveTimezoneId] = useAtom(activeTimezoneIdState);
-	const [timezonesFetching] = useAtom(timezonesFetchingState);
-
-	// useEffect(() => {
-	// 	setTimezone(timezones);
-	// }, [setTimezone, timezones]);
+	const storeActiveTimezone = useSetAtom(activeTimezoneIdState);
 
 	const setActiveTimezone = useCallback(
-		(timezoneId: (typeof timezones)[0]) => {
-			setActiveTimezoneId(timezoneId);
-			setActiveTimezoneCookie(timezoneId);
+		(zone: string) => {
+			storeActiveTimezone(zone);
+			setActiveTimezoneCookie(zone);
 		},
-		[setActiveTimezoneId]
+		[storeActiveTimezone]
 	);
 
-	return {
-		timezones,
-		timezonesFetching,
-		activeTimezone,
-		setActiveTimezone
-	};
+	return { timezones, timezonesFetching, activeTimezone, setActiveTimezone };
 }
